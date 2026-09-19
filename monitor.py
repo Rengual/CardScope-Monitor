@@ -1,26 +1,28 @@
 import json
 import os
-import re
-import hashlib
 from pathlib import Path
 
 import requests
-from bs4 import BeautifulSoup
 
 
-URL = "https://cardsrfun.de/en/collections/30th-celebration"
+COLLECTION_URL = "https://cardsrfun.de/en/collections/30th-celebration"
+PRODUCTS_URL = (
+    "https://cardsrfun.de/en/collections/30th-celebration/products.json"
+    "?limit=250"
+)
+
 STATUS_FILE = Path("status.json")
 
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}"
-
 
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/140.0 Safari/537.36"
-    )
+    ),
+    "Accept": "application/json",
 }
 
 
@@ -29,203 +31,208 @@ def load_old_status():
         return {}
 
     try:
-        return json.loads(STATUS_FILE.read_text(encoding="utf-8"))
+        return json.loads(
+            STATUS_FILE.read_text(encoding="utf-8")
+        )
     except Exception:
         return {}
 
 
 def save_status(status):
     STATUS_FILE.write_text(
-        json.dumps(status, ensure_ascii=False, indent=2),
-        encoding="utf-8"
+        json.dumps(
+            status,
+            ensure_ascii=False,
+            indent=2
+        ),
+        encoding="utf-8",
     )
 
 
-def send_ntfy(title, message, priority="high"):
-    headers = {
-        "Title": title,
-        "Priority": priority,
-        "Tags": "pokemon,rotating_light",
-        "Click": URL,
-    }
-
+def send_ntfy(title, message, priority="urgent"):
     response = requests.post(
         NTFY_URL,
         data=message.encode("utf-8"),
-        headers=headers,
+        headers={
+            "Title": title,
+            "Priority": priority,
+            "Tags": "pokemon,rotating_light",
+            "Click": COLLECTION_URL,
+        },
         timeout=20,
     )
 
     response.raise_for_status()
 
 
-def clean_text(text):
-    return re.sub(r"\s+", " ", text).strip()
-
-
 def get_products():
     response = requests.get(
-        URL,
+        PRODUCTS_URL,
         headers=HEADERS,
         timeout=30,
     )
 
     response.raise_for_status()
 
-    soup = BeautifulSoup(response.text, "html.parser")
+    data = response.json()
 
-    products = {}
+    products = data.get("products", [])
 
-    # Shopify-Produktkarten
-    for card in soup.select(
-        ".card-wrapper, .product-card-wrapper, .product-card, li.grid__item"
-    ):
-        link = card.select_one("a[href*='/products/']")
-        if not link:
-            continue
-
-        href = link.get("href", "").strip()
-
-        if not href:
-            continue
-
-        if href.startswith("/"):
-            product_url = "https://cardsrfun.de" + href
-        else:
-            product_url = href
-
-        title_element = card.select_one(
-            ".card__heading, .card-information__text, "
-            ".full-unstyled-link, h3, h2"
+    if not products:
+        raise RuntimeError(
+            "CardsRfun hat keine Produkte zurückgegeben."
         )
 
-        title = (
-            clean_text(title_element.get_text(" ", strip=True))
-            if title_element
-            else clean_text(link.get_text(" ", strip=True))
+    result = {}
+
+    for product in products:
+        product_id = str(product["id"])
+
+        title = product.get("title", "Unbekanntes Produkt")
+
+        handle = product.get("handle", "")
+
+        product_url = (
+            f"https://cardsrfun.de/en/products/{handle}"
         )
 
-        if not title:
-            continue
+        variants = product.get("variants", [])
 
-        card_text = clean_text(card.get_text(" ", strip=True))
+        for variant in variants:
 
-        # Status erkennen
-        lower = card_text.lower()
+            variant_id = str(variant["id"])
 
-        if "out of stock" in lower or "nicht vorrätig" in lower:
-            status = "out_of_stock"
+            variant_title = variant.get(
+                "title",
+                "Default",
+            )
 
-        elif "coming soon" in lower or "bald erhältlich" in lower:
-            status = "coming_soon"
+            available = bool(
+                variant.get("available", False)
+            )
 
-        elif (
-            "add to cart" in lower
-            or "in den warenkorb" in lower
-            or "in stock" in lower
-            or "auf lager" in lower
-            or "geringer bestand" in lower
-            or "limited stock" in lower
-        ):
-            status = "available"
+            price = variant.get(
+                "price",
+                "",
+            )
 
-        else:
-            status = "unknown"
+            key = f"{product_id}-{variant_id}"
 
-        product_id = hashlib.sha256(
-            product_url.encode("utf-8")
-        ).hexdigest()[:16]
+            result[key] = {
+                "title": title,
+                "variant": variant_title,
+                "url": product_url,
+                "available": available,
+                "price": price,
+            }
 
-        products[product_id] = {
-            "title": title,
-            "url": product_url,
-            "status": status,
-        }
-
-    return products
+    return result
 
 
 def main():
+
     old = load_old_status()
+
     current = get_products()
 
-    if not current:
-        raise RuntimeError(
-            "Keine Produkte gefunden. "
-            "CardsRfun hat möglicherweise das Seitenlayout geändert."
-        )
+    print(
+        f"{len(current)} Produktvarianten gefunden."
+    )
 
     # Erster Lauf:
-    # Nur den aktuellen Zustand speichern, KEINE 15 Spam-Nachrichten.
+    # Nur aktuellen Zustand speichern.
     if not old:
         save_status(current)
-        print(f"{len(current)} Produkte initial gespeichert.")
+
+        print(
+            "Erster Lauf: Status gespeichert. "
+            "Keine Benachrichtigungen gesendet."
+        )
+
         return
 
     notifications = []
 
-    # Neue Produkte
-    for product_id, product in current.items():
-        if product_id not in old:
-            notifications.append(
-                (
-                    "🆕 Neues 30th Celebration Produkt",
-                    f"{product['title']}\n\n"
-                    f"Status: {product['status']}\n"
-                    f"{product['url']}"
+    # Neue Produkte / Varianten
+    for key, product in current.items():
+
+        if key not in old:
+
+            if product["available"]:
+
+                notifications.append(
+                    (
+                        "🆕🚨 Neues Produkt direkt verfügbar!",
+                        format_message(product),
+                    )
                 )
-            )
+
             continue
 
-        previous = old[product_id]
+        previous = old[key]
 
-        old_status = previous.get("status")
-        new_status = product.get("status")
+        was_available = bool(
+            previous.get("available", False)
+        )
 
-        # Nicht verfügbar -> verfügbar
-        if (
-            old_status != "available"
-            and new_status == "available"
-        ):
+        is_available = bool(
+            product.get("available", False)
+        )
+
+        # RESTOCK
+        if not was_available and is_available:
+
             notifications.append(
                 (
-                    "🚨 30th Celebration JETZT VERFÜGBAR!",
-                    f"{product['title']}\n\n"
-                    f"CardsRfun meldet: AUF LAGER\n\n"
-                    f"{product['url']}"
+                    "🚨 Pokémon 30th Celebration RESTOCK!",
+                    format_message(product),
                 )
             )
 
-        # Statusänderungen Richtung bestellbar
-        elif (
-            old_status in ("coming_soon", "unknown")
-            and new_status == "available"
-        ):
-            notifications.append(
-                (
-                    "🚨 30th Celebration JETZT BESTELLBAR!",
-                    f"{product['title']}\n\n"
-                    f"{product['url']}"
-                )
-            )
-
-    # Benachrichtigungen senden
+    # Benachrichtigungen schicken
     for title, message in notifications:
+
+        print()
         print(title)
         print(message)
 
         send_ntfy(
-            title=title,
-            message=message,
-            priority="urgent",
+            title,
+            message,
         )
 
     save_status(current)
 
+    print()
     print(
-        f"Prüfung abgeschlossen: "
-        f"{len(current)} Produkte, "
-        f"{len(notifications)} Benachrichtigungen."
+        f"Fertig. "
+        f"{len(notifications)} Benachrichtigungen gesendet."
+    )
+
+
+def format_message(product):
+
+    variant = product["variant"]
+
+    if variant == "Default":
+        variant_text = ""
+    else:
+        variant_text = f"\nVariante: {variant}"
+
+    price = product.get("price", "")
+
+    if price:
+        price_text = f"\nPreis: {price} €"
+    else:
+        price_text = ""
+
+    return (
+        f"{product['title']}"
+        f"{variant_text}"
+        f"{price_text}"
+        f"\n\n"
+        f"JETZT BESTELLBAR!\n\n"
+        f"{product['url']}"
     )
 
 
