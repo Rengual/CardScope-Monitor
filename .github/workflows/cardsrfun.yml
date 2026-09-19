@@ -1,0 +1,39 @@
+name: CardsRfun 30th Celebration Monitor
+
+on:
+  schedule:
+    # Alle 5 Minuten
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python installieren
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Benötigte Pakete installieren
+        run: pip install requests beautifulsoup4
+
+      - name: CardsRfun prüfen
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python monitor.py
+
+      - name: Status speichern
+        run: |
+          git config user.name "CardsRfun Monitor"
+          git config user.email "actions@github.com"
+          git add status.json
+          git diff --cached --quiet || git commit -m "Update monitor status"
+          git push
