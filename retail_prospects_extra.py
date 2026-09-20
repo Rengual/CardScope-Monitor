@@ -34,10 +34,10 @@ EXTRA_PROSPECTS = [
         "name": "Spielekiste Potsdam",
         "base": "https://spielekiste-potsdam.com",
         "discovery": "/Pokemon_2",
-        "listing_only": True,
-        "max_workers": 1,
+        "max_workers": 2,
         "prospect_discoveries": [
             {"path": "/Pokemon_2"},
+            {"path": "/Sammelkarten-Trading-Card-Games-/-TCG"},
             {"path": "/?qs=30th"},
         ],
     },
