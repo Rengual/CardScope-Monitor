@@ -91,7 +91,7 @@ def send_ntfy(title, message, click_url=None, priority="urgent"):
     headers = {
         # HTTP header values are encoded by requests as latin-1; keep the
         # metadata ASCII-only and put emoji in the message body instead.
-        "Title": title.encode("ascii", "ignore").decode() or "Pokemon 30th Monitor",
+        "Title": title.encode("ascii", "ignore").decode().strip() or "Pokemon 30th Monitor",
         "Priority": priority,
         "Tags": "pokemon,rotating_light",
     }
@@ -153,7 +153,7 @@ def product_is_relevant(title, page_text, shop, url=""):
     explicit_language = (
         f"{title_text} {url} "
         + " ".join(re.findall(
-            r"(?:language|langue|sprache|taal)\\s*[:\\-]?\\s*.{0,40}",
+            r"(?:language|langue|sprache|taal)\s*[:\-]?\s*.{0,40}",
             page_text,
             re.I
         ))
@@ -165,13 +165,13 @@ def product_is_relevant(title, page_text, shop, url=""):
     if shop.get("assume_english") or "/en/" in lower_url or lower_url.startswith("https://en."):
         return True
 
-    if re.search(r"\\b(?:language|langue|sprache|taal)\\s*[:\\-]?\\s*(?:english|englisch|engels|anglais|inglés|ingles)\\b", explicit_language, re.I):
+    if re.search(r"\b(?:language|langue|sprache|taal)\s*[:\-]?\s*(?:english|englisch|engels|anglais|inglés|ingles)\b", explicit_language, re.I):
         return True
 
-    if re.search(r"\\b(?:english|englisch|engels|anglais|inglés|ingles)\\b", title_text, re.I):
+    if re.search(r"\b(?:english|englisch|engels|anglais|inglés|ingles)\b", title_text, re.I):
         return True
 
-    if re.search(r"(?:^|[\\s\\-_(/])(?:en|eng)(?:[\\s\\-_)/]|$)", title_text.lower()):
+    if re.search(r"(?:^|[\s\-_(/])(?:en|eng)(?:[\s\-_)/]|$)", title_text.lower()):
         return True
 
     # Some EU shops label the English product in the structured data rather
@@ -350,7 +350,7 @@ def inspect_product(shop, url, link_title):
     # Only reject an explicit non-English language in the product title/URL or
     # an explicit language specification, not unrelated shop navigation.
     explicit_language = " ".join(re.findall(
-        r"(?:language|langue|sprache|taal)\\s*[:\\-]?\\s*.{0,40}",
+        r"(?:language|langue|sprache|taal)\s*[:\-]?\s*.{0,40}",
         page_text,
         re.I
     ))
