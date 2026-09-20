@@ -36,12 +36,12 @@ SHOPS = [
     {"id": "cardcorner", "name": "Card-Corner", "base": "https://www.card-corner.de", "discovery": "/pokemon-30th-celebration", "assume_english": False},
     {"id": "geeksheaven", "name": "GeeksHeaven", "base": "https://geeksheaven.de", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
     {"id": "rubygator", "name": "RubyGator", "base": "https://rubygator.nl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
-    {"id": "spellenhuis", "name": "Spellenhuis", "base": "https://www.spellenhuis.nl", "discovery": "/trading-cards/pokemon/", "assume_english": False, "max_workers": 1},
+    {"id": "spellenhuis", "name": "Spellenhuis", "base": "https://www.spellenhuis.nl", "discovery": "/trading-cards/pokemon/", "assume_english": False, "max_workers": 1, "listing_only": True},
     {"id": "danihagebeuk", "name": "DaniHagebeukTCG", "base": "https://danihagebeuktcg.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
     {"id": "poketcgcenter", "name": "PokéTCGCenter", "base": "https://poketcgcenter.com", "discovery": "/?s=30th+Celebration", "assume_english": False},
     {"id": "pokeelite", "name": "PokéElite TCG", "base": "https://pokeelitetcg.com", "discovery": "/en/collections/30-aniversario", "assume_english": False},
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/all", "assume_english": False},
-    {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en/search?query=30th%20Celebration", "assume_english": False},
+    {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/search?query=30th%20Celebration", "assume_english": False},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
     {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
@@ -201,6 +201,12 @@ def fetch(url, attempts=3):
         try:
             r = SESSION.get(url, timeout=25)
             if r.status_code in (403, 429, 500, 502, 503, 504):
+                retry_after = r.headers.get("Retry-After")
+                if r.status_code == 429 and retry_after and attempt < attempts - 1:
+                    try:
+                        time.sleep(min(float(retry_after), 20.0))
+                    except ValueError:
+                        time.sleep(min(2 ** attempt, 20.0))
                 raise requests.HTTPError(f"HTTP {r.status_code}")
             r.raise_for_status()
             if not r.text.strip():
@@ -342,8 +348,10 @@ def shopify_variant_state(url, page_html, soup, shop):
         english_variants = variants
 
     available = [v for v in english_variants if v.get("available") is True]
-    preorder = "preorder" in page_text.lower() or "pre-order" in page_text.lower() or "vorbestell" in page_text.lower()
-    state = "IN_STOCK" if available else ("PREORDER" if preorder else "OUT_OF_STOCK")
+    lower_page = page_text.lower()
+    coming_soon = any(x in lower_page for x in COMING_SOON_MARKERS)
+    preorder = "preorder" in lower_page or "pre-order" in lower_page or "vorbestell" in lower_page
+    state = "COMING_SOON" if coming_soon else ("IN_STOCK" if available else ("PREORDER" if preorder else "OUT_OF_STOCK"))
 
     if available:
         variant_text = " ".join(variant_language(v, []) for v in available).lower()
@@ -396,7 +404,6 @@ def inspect_product(shop, url, link_title):
         "state": state,
         "available": state in {"IN_STOCK", "LOW_STOCK"},
         "price": price,
-        "checked_at": int(time.time()),
     }
 
 
@@ -504,7 +511,7 @@ def main():
 
     # First run: save baseline, no stock notifications.
     if not old_products:
-        save_status({"products": current, "shops": old_shops, "version": 2})
+        save_status({"products": current, "shops": old_shops, "version": 3})
         print(f"Erster Lauf: {len(current)} englische Produkte gespeichert.")
         return
 
@@ -526,10 +533,9 @@ def main():
         old_state = previous.get("state")
         new_state = product.get("state")
 
-        restock = old_state in {"OUT_OF_STOCK", "UNKNOWN", "PREORDER"} and new_state in {"IN_STOCK", "LOW_STOCK"}
-        preorder_live = old_state == "PREORDER" and new_state in {"IN_STOCK", "LOW_STOCK"}
+        restock = old_state in {"OUT_OF_STOCK", "UNKNOWN", "PREORDER", "COMING_SOON"} and new_state in {"IN_STOCK", "LOW_STOCK"}
 
-        if restock or preorder_live:
+        if restock:
             notifications.append((
                 "🚨 30th Celebration RESTOCK!",
                 format_message(product, "RESTOCK / VORBESTELLUNG JETZT BESTELLBAR"),
