@@ -298,8 +298,8 @@ def detect_official_variant(product_id, title):
         ))
     if product_id == "EX_BOX":
         return one_of((
-            ("SYLVEON_EX", r"\bsylveon\s*ex\b"),
-            ("GRENINJA_EX", r"\bgreninja\s*ex\b"),
+            ("SYLVEON_EX", r"\bsylveon\b"),
+            ("GRENINJA_EX", r"\bgreninja\b"),
         ))
     if product_id == "BATTLE_DECK":
         return one_of((
