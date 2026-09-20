@@ -1477,11 +1477,11 @@
       "url": "https://www.bazaarofmagic.eu/en-WW/p/pokemon-30th-celebration-premium-figure-collection-set-of-2/9166187"
     },
     "https://www.bazaarofmagic.eu/en-WW/p/pokemon-30th-celebration-premium-poster-collection/9166199": {
-      "available": true,
+      "available": false,
       "price": "57.95",
       "shop": "Bazaar of Magic",
       "shop_id": "bazaarofmagic",
-      "state": "IN_STOCK",
+      "state": "OUT_OF_STOCK",
       "title": "Pokemon 30Th Celebration Premium Poster Collection",
       "url": "https://www.bazaarofmagic.eu/en-WW/p/pokemon-30th-celebration-premium-poster-collection/9166199"
     },
@@ -1993,35 +1993,35 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789912946,
+      "last_success": 1789913139,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardbuddys": {
       "failures": 0,
-      "last_success": 1789912944,
+      "last_success": 1789913133,
       "name": "CardBuddys",
       "ok": true,
       "product_count": 0
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789912932,
+      "last_success": 1789913125,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardcosmos": {
       "failures": 0,
-      "last_success": 1789912979,
+      "last_success": 1789913172,
       "name": "cardcosmos",
       "ok": true,
       "product_count": 0
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789912911,
+      "last_success": 1789913098,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 12
@@ -2036,99 +2036,99 @@
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789912932,
+      "last_success": 1789913122,
       "name": "CollGamers",
       "ok": true,
       "product_count": 5
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789912929,
+      "last_success": 1789913123,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "eternalgame": {
       "failures": 0,
-      "last_success": 1789912939,
+      "last_success": 1789913128,
       "name": "EternalGame",
       "ok": true,
       "product_count": 0
     },
     "farmersshop": {
-      "failures": 1,
+      "failures": 2,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789912945,
+      "last_failure": 1789913135,
       "name": "Farmers Shop",
       "ok": false,
       "product_count": 0
     },
     "gamesisland": {
       "failures": 0,
-      "last_success": 1789912934,
+      "last_success": 1789913127,
       "name": "Games Island",
       "ok": true,
       "product_count": 0
     },
     "gatetothegames": {
       "failures": 0,
-      "last_success": 1789912973,
+      "last_success": 1789913165,
       "name": "Gate to the Games",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789912909,
+      "last_success": 1789913103,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789912926,
+      "last_success": 1789913121,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789912910,
+      "last_success": 1789913099,
       "name": "King Cards",
       "ok": true,
       "product_count": 11
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789912912,
+      "last_success": 1789913102,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "lotticards": {
       "failures": 0,
-      "last_success": 1789912948,
+      "last_success": 1789913138,
       "name": "LottiCards",
       "ok": true,
       "product_count": 0
     },
     "magicfeel": {
       "failures": 0,
-      "last_success": 1789912947,
+      "last_success": 1789913138,
       "name": "Magic Feel",
       "ok": true,
       "product_count": 0
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789912885,
+      "last_success": 1789913078,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789912899,
+      "last_success": 1789913088,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
@@ -2143,67 +2143,65 @@
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789912921,
+      "last_success": 1789913115,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokeherze": {
       "failures": 0,
-      "last_success": 1789912936,
+      "last_success": 1789913125,
       "name": "PokeHerze",
       "ok": true,
       "product_count": 0
     },
     "pokeice": {
-      "failures": 1,
-      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTPSConnectionPool(host='pokeice.com', port=443): Max retries exceeded with url: /shop-pokemon/ (Caused by NewConnectionError(\"HTTPSConnection(host='pokeice.com', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")))",
-      "last_failure": 1789912963,
+      "failures": 0,
+      "last_success": 1789913148,
       "name": "PokeIce",
-      "ok": false,
+      "ok": true,
       "product_count": 0
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789912976,
+      "last_success": 1789913168,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 30
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789912924,
+      "last_success": 1789913119,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789912911,
+      "last_success": 1789913102,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789912913,
+      "last_success": 1789913108,
       "name": "RubyGator",
       "ok": true,
       "product_count": 9
     },
     "smythstoys": {
       "failures": 0,
-      "last_success": 1789912947,
+      "last_success": 1789913137,
       "name": "Smyths Toys",
       "ok": true,
       "product_count": 0
     },
     "spellenhuis": {
-      "failures": 1,
-      "last_error": "HTTP 403",
-      "last_failure": 1789912900,
+      "failures": 0,
+      "last_success": 1789913105,
       "name": "Spellenhuis",
-      "ok": false,
+      "ok": true,
       "product_count": 20
     },
     "squarecard": {
@@ -2224,30 +2222,30 @@
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789912945,
+      "last_success": 1789913136,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789912929,
+      "last_success": 1789913122,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
     },
     "traderonline": {
-      "failures": 1,
+      "failures": 2,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789912942,
+      "last_failure": 1789913130,
       "name": "Trader-Online",
       "ok": false,
       "product_count": 0
     },
     "vedes": {
-      "failures": 1,
+      "failures": 2,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789912947,
+      "last_failure": 1789913136,
       "name": "VEDES",
       "ok": false,
       "product_count": 0
