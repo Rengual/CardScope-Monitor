@@ -295,7 +295,7 @@ def fetch(url, attempts=2, reader_fallback=False):
         for proxy_url in reader_proxy_urls(url):
             try:
                 if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
-                raise TimeoutError("globales Laufzeitlimit erreicht")
+                    raise TimeoutError("globales Laufzeitlimit erreicht")
                 r = get_session().get(proxy_url, timeout=(5, 10))
                 r.raise_for_status()
                 if not r.text.strip():
