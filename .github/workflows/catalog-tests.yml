@@ -1,0 +1,31 @@
+name: Pokémon Product Catalog Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "product_catalog.py"
+      - "test_product_catalog.py"
+      - "run_monitor_v5.py"
+      - "merge_status.py"
+      - ".github/workflows/catalog-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v6
+
+      - name: Python installieren
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Produktkatalog testen
+        run: python -m unittest -v test_product_catalog.py
