@@ -369,6 +369,10 @@ def shopify_variant_state(url, page_html, soup, shop):
 def inspect_listing_product(shop, url, link_title, listing_text):
     title = normalized_text(link_title)
     text = normalized_text(listing_text)
+    if not title and shop.get("id") == "spellenhuis":
+        slug = urlparse(url).path.rstrip("/").split("/")[-1]
+        title = normalized_text(slug.replace("-", " "))
+
     if not product_is_relevant(title, text, shop, url) and shop.get("id") != "spellenhuis":
         return None
     if is_excluded_language(title + " " + url):
@@ -376,7 +380,7 @@ def inspect_listing_product(shop, url, link_title, listing_text):
     # Spellenhuis exposes 30th products on category/listing pages, but its
     # cards do not repeat the product-page language field. For 30th products,
     # accept the listing unless the title explicitly marks another language.
-    if shop.get("id") == "spellenhuis" and "30th" in title.lower():
+    if shop.get("id") == "spellenhuis" and ("30th" in title.lower() or "30th" in url.lower()):
         english_listing = True
     else:
         english_listing = product_is_relevant(title, text, shop, url)
