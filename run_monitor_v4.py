@@ -19,10 +19,10 @@ import run_monitor_v3
 monitor = run_monitor_v3.monitor
 BLOCKED = set(run_monitor_v3.BLOCKED)
 DEGRADED_PROSPECT_IDS = set(run_monitor_v3.DEGRADED_PROSPECT_IDS)
-# PokeIce recovered in the broad verification run. Keep transient/slow sources
-# out of the five-minute path and retry them on the 30-minute degraded cadence.
+# PokeIce recovered in the broad verification run. Keep blocked/transient/slow
+# sources out of the five-minute path and retry them on the 30-minute cadence.
 DEGRADED_PROSPECT_IDS.discard("pokeice")
-DEGRADED_PROSPECT_IDS.update({"mueller", "evocards", "hawaiicards"})
+DEGRADED_PROSPECT_IDS.update({"mueller", "evocards", "hawaiicards", "tcglove"})
 PROSPECT_IDS = set(german_prospects.PROSPECT_IDS)
 
 
