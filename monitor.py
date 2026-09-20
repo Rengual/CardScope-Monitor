@@ -436,12 +436,12 @@ def discover_product_links(shop, known_product_urls=None):
                     # Do not require lxml/xml parsers on the GitHub runner.
                     # AllOrigins and some shop proxies can also return an XML
                     # content-type for a sitemap. Extract <loc> values directly.
-                    for href in re.findall(r"<loc[^>]*>\\s*(.*?)\\s*</loc>", response.text, re.I | re.S):
+                    for href in re.findall(r"<loc[^>]*>\s*(.*?)\s*</loc>", response.text, re.I | re.S):
                         href = normalized_text(re.sub(r"<[^>]+>", "", href))
                         href_lower = href.lower()
                         if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
                             continue
-                        if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\\b30th\\b", href_lower)):
+                        if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\b30th\b", href_lower)):
                             continue
                         url = urljoin(fallback_url, href).split("?")[0].split("#")[0]
                         if urlparse(url).netloc == urlparse(shop["base"]).netloc:
@@ -458,7 +458,7 @@ def discover_product_links(shop, known_product_urls=None):
                         title = normalized_text(item.get("title", ""))
                         handle = normalized_text(item.get("handle", ""))
                         context = f"{title} {handle}".lower()
-                        if not re.search(r"\\b30th\\b|30th-celebration|30th-anniversary", context):
+                        if not re.search(r"\b30th\b|30th-celebration|30th-anniversary", context):
                             continue
                         if handle:
                             url = urljoin(fallback_url, f"/products/{handle}").split("?")[0].split("#")[0]
@@ -474,7 +474,7 @@ def discover_product_links(shop, known_product_urls=None):
                         label = normalized_text(a.get_text(" ", strip=True))
                         if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
                             continue
-                        if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\\b30th\\b", label.lower())):
+                        if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\b30th\b", label.lower())):
                             continue
                         url = urljoin(fallback_url, href).split("?")[0].split("#")[0]
                         if urlparse(url).netloc == urlparse(shop["base"]).netloc:
