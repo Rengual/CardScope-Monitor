@@ -366,6 +366,43 @@ def shopify_variant_state(url, page_html, soup, shop):
     return state, title, price
 
 
+def inspect_listing_product(shop, url, link_title, listing_text):
+    title = normalized_text(link_title)
+    text = normalized_text(listing_text)
+    if not product_is_relevant(title, text, shop, url):
+        return None
+    if is_excluded_language(title + " " + url):
+        return None
+    lower = text.lower()
+    if any(x in lower for x in COMING_SOON_MARKERS):
+        state = "COMING_SOON"
+    elif any(x in lower for x in PREORDER_MARKERS):
+        state = "PREORDER"
+    elif any(x in lower for x in LOW_STOCK_MARKERS):
+        state = "LOW_STOCK"
+    elif any(x in lower for x in STOCK_FALSE):
+        state = "OUT_OF_STOCK"
+    elif any(x in lower for x in STOCK_TRUE):
+        state = "IN_STOCK"
+    else:
+        state = "UNKNOWN"
+    price = ""
+    m = re.search(r"(?:€|EUR)\s*([0-9]+[.,][0-9]{1,2})", text, re.I)
+    if not m:
+        m = re.search(r"([0-9]+[.,][0-9]{1,2})\s*(?:€|EUR)", text, re.I)
+    if m:
+        price = m.group(1).replace(",", ".")
+    return {
+        "shop": shop["name"],
+        "shop_id": shop["id"],
+        "title": title,
+        "url": url,
+        "state": state,
+        "available": state in {"IN_STOCK", "LOW_STOCK"},
+        "price": price,
+    }
+
+
 def inspect_product(shop, url, link_title):
     response = fetch(url)
     soup = BeautifulSoup(response.text, "html.parser")
@@ -439,23 +476,56 @@ def main():
                 raise RuntimeError("verdächtig leere Produktsuche")
 
             shop_products = {}
-            # Product pages are I/O-bound. Parallelize them so the full cycle
-            # can fit reliably inside the 5-minute schedule. Rate-limited shops
-            # can opt into a smaller worker count.
-            max_workers = int(shop.get("max_workers", 6))
-            with ThreadPoolExecutor(max_workers=max_workers) as executor:
-                futures = {
-                    executor.submit(inspect_product, shop, url, link_title): (url, link_title)
-                    for url, link_title in links.items()
-                }
-                for future in as_completed(futures):
-                    url, link_title = futures[future]
-                    try:
-                        product = future.result()
-                        if product:
-                            shop_products[url] = product
-                    except Exception as exc:
-                        print(f"Produktfehler {url}: {exc}")
+
+            # Spellenhuis rate-limits individual product pages with HTTP 429.
+            # For listing_only shops we therefore inspect the already fetched
+            # category/search page and never open the individual product URLs.
+            if shop.get("listing_only"):
+                discovery_url = urljoin(shop["base"], shop["discovery"])
+                listing_response = fetch(discovery_url)
+                listing_soup = BeautifulSoup(listing_response.text, "html.parser")
+                for url, link_title in links.items():
+                    anchor = None
+                    target_path = urlparse(url).path.rstrip("/")
+                    for candidate in listing_soup.find_all("a", href=True):
+                        candidate_url = urljoin(discovery_url, candidate["href"]).split("?")[0].split("#")[0]
+                        if urlparse(candidate_url).path.rstrip("/") == target_path:
+                            anchor = candidate
+                            break
+                    if not anchor:
+                        continue
+                    container = anchor
+                    for _ in range(6):
+                        parent = container.parent
+                        if parent is None:
+                            break
+                        parent_text = normalized_text(parent.get_text(" ", strip=True))
+                        if len(parent_text) <= 1200:
+                            container = parent
+                        else:
+                            break
+                    product = inspect_listing_product(
+                        shop, url, link_title, container.get_text(" ", strip=True)
+                    )
+                    if product:
+                        shop_products[url] = product
+            else:
+                # Product pages are I/O-bound. Parallelize them so the full
+                # cycle can fit reliably inside the 5-minute schedule.
+                max_workers = int(shop.get("max_workers", 6))
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    futures = {
+                        executor.submit(inspect_product, shop, url, link_title): (url, link_title)
+                        for url, link_title in links.items()
+                    }
+                    for future in as_completed(futures):
+                        url, link_title = futures[future]
+                        try:
+                            product = future.result()
+                            if product:
+                                shop_products[url] = product
+                        except Exception as exc:
+                            print(f"Produktfehler {url}: {exc}")
 
 
             if not shop_products:
