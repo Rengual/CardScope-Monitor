@@ -225,6 +225,10 @@ def fetch(url, attempts=3):
         try:
             r = SESSION.get(url, timeout=25)
             if r.status_code in (403, 423, 429, 500, 502, 503, 504):
+                # 403/423 are persistent access blocks on the affected shops;
+                # retrying immediately only wastes a cycle.
+                if r.status_code in (403, 423):
+                    raise requests.HTTPError(f"HTTP {r.status_code}")
                 retry_after = r.headers.get("Retry-After")
                 if r.status_code == 429 and retry_after and attempt < attempts - 1:
                     try:
@@ -629,7 +633,7 @@ def inspect_product(shop, url, link_title):
         state, title, price = state_data
         # Card-Corner can expose stale variant availability. Prefer explicit
         # product-page sold-out/coming-soon markers for this JTL-Shop.
-        if shop.get("id") == "cardcorner":
+        if shop.get("id") in {"cardcorner", "rubygator"}:
             detail_state = availability_from_text(detail_text)
             if detail_state in {"OUT_OF_STOCK", "COMING_SOON"}:
                 state = detail_state
