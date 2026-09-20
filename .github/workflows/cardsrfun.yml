@@ -151,7 +151,6 @@ jobs:
           set -e
           rm -rf control-center
           mkdir -p control-center
-          cp dashboard/index.html control-center/index.html
           if [[ -f status.json ]]; then
             cp status.json control-center/status.json
           else
@@ -160,6 +159,44 @@ jobs:
           if [[ -f monitor_health.json ]]; then
             cp monitor_health.json control-center/monitor_health.json
           fi
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          template = Path("dashboard/index.html").read_text(encoding="utf-8")
+          status = json.loads(Path("control-center/status.json").read_text(encoding="utf-8"))
+          health_path = Path("control-center/monitor_health.json")
+          health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.exists() else None
+
+          def js_json(value):
+              return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+          embedded = """<script>
+          window.__CONTROL_CENTER_STATUS__ = %s;
+          window.__CONTROL_CENTER_HEALTH__ = %s;
+          (() => {
+            const originalFetch = window.fetch ? window.fetch.bind(window) : null;
+            window.fetch = async (input, options) => {
+              const url = String(input || "");
+              if (url.includes("monitor_health.json")) {
+                return new Response(JSON.stringify(window.__CONTROL_CENTER_HEALTH__), {status: 200, headers: {"Content-Type": "application/json"}});
+              }
+              if (url.includes("status.json")) {
+                return new Response(JSON.stringify(window.__CONTROL_CENTER_STATUS__), {status: 200, headers: {"Content-Type": "application/json"}});
+              }
+              if (originalFetch) return originalFetch(input, options);
+              throw new Error("fetch unavailable");
+            };
+          })();
+          </script>""" % (js_json(status), js_json(health))
+
+          if "</head>" not in template:
+              raise SystemExit("dashboard/index.html enthält kein </head>")
+          snapshot = template.replace("</head>", embedded + "\n</head>", 1)
+          Path("control-center/index.html").write_text(snapshot, encoding="utf-8")
+          print(f"Control Center gebaut: {len(status.get('shops', {}))} Shops, {len(status.get('products', {}))} Produkte")
+          PY
 
       - name: Control Center bereitstellen
         if: always()
