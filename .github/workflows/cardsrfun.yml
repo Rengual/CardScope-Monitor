@@ -127,6 +127,8 @@ jobs:
               f"**Modus:** {mode}",
               f"**Shops:** {ok}/{total}",
               f"**Produkte im Status:** {products}",
+              "",
+              "**Control Center:** als Workflow-Artefakt `pokemon-30th-control-center` verfügbar.",
           ]
           if failed:
               summary += ["", "### Problemshops"]
@@ -142,3 +144,28 @@ jobs:
               print(f"::error::Monitor FAILED: nur {ok}/{total} Shops erfolgreich.")
               raise SystemExit(1)
           PY
+
+      - name: Control Center Snapshot bauen
+        if: always()
+        run: |
+          set -e
+          rm -rf control-center
+          mkdir -p control-center
+          cp dashboard/index.html control-center/index.html
+          if [[ -f status.json ]]; then
+            cp status.json control-center/status.json
+          else
+            printf '{"products":{},"shops":{}}\n' > control-center/status.json
+          fi
+          if [[ -f monitor_health.json ]]; then
+            cp monitor_health.json control-center/monitor_health.json
+          fi
+
+      - name: Control Center bereitstellen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokemon-30th-control-center
+          path: control-center/
+          if-no-files-found: error
+          retention-days: 7
