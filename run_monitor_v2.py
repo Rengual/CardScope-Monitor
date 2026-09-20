@@ -12,12 +12,48 @@ monitor = run_monitor.monitor
 BASE_DISCOVER = monitor.discover_product_links
 BASE_INSPECT = monitor.inspect_product
 BASE_PROCESS_SHOP = monitor.process_shop
+BASE_IS_EXCLUDED_LANGUAGE = monitor.is_excluded_language
+BASE_SHOPIFY_VARIANT_STATE = monitor.shopify_variant_state
 PREDICTIVE_PRODUCTS = {}
 WP_SEARCH_PRODUCTS = {}
 BLOCKED = {"tcgdistro", "pocketgames", "catchyourcards"}
 LOG_CONTEXT = threading.local()
 PRINT_LOCK = threading.Lock()
 ORIGINAL_PRINT = builtins.print
+
+
+# Expand the generic stock vocabulary with phrases confirmed on German TCG,
+# toy and hobby shops. Negative/coming-soon markers are evaluated before
+# positive markers by monitor.availability_from_text(), so phrases such as
+# "nicht verfügbar" cannot be mistaken for "verfügbar".
+monitor.STOCK_TRUE.update({
+    "sofort verfügbar",
+    "sofort lieferbar",
+    "bestellbar / lieferbar",
+    "online verfügbar",
+    "lieferbar in",
+})
+monitor.STOCK_FALSE.update({
+    "momentan nicht verfügbar",
+    "aktuell nicht auf lager",
+    "derzeit nicht auf lager",
+    "nicht verfügbar",
+    "nicht lieferbar",
+})
+monitor.LOW_STOCK_MARKERS.update({
+    "knapper lagerbestand",
+    "begrenzter vorrat",
+    "wenig auf lager",
+})
+monitor.PREORDER_MARKERS.update({
+    "vorverkauf",
+    "vorverkaufsartikel",
+    "vorbestellbar",
+})
+monitor.COMING_SOON_MARKERS.update({
+    "verfügbar ab:",
+    "verfügbar ab ",
+})
 
 
 def contextual_print(*args, **kwargs):
@@ -67,6 +103,51 @@ def handle_from_url(url):
         return ""
     i = parts.index("products")
     return parts[i + 1] if i + 1 < len(parts) else ""
+
+
+def strict_is_excluded_language(text):
+    """Reject explicit German SKU markers without confusing a .de host/locale."""
+    if BASE_IS_EXCLUDED_LANGUAGE(text):
+        return True
+    t = monitor.normalized_text(text).lower()
+    # Common title markers: (DE), [DE], | DE, - DE, / DE.
+    if re.search(r"(?:\(|\[|\||(?:^|\s)[-–—/]\s*)de(?:\)|\]|\s|$)", t, re.I):
+        return True
+    if re.search(r"\b(?:deutsche\s+(?:version|ausgabe)|sprache\s*[:\-]?\s*deutsch)\b", t, re.I):
+        return True
+    # Product-handle language suffix, e.g. .../pokemon-30-jahre-etb-de.
+    for token in re.findall(r"https?://[^\s]+", t):
+        path = urlparse(token).path.lower()
+        if re.search(r"/(?:products?|product-page|p)/[^/?#]*(?:-|_)de(?:/|$)", path):
+            return True
+    return False
+
+
+monitor.is_excluded_language = strict_is_excluded_language
+
+
+def strict_shopify_variant_state(url, page_html, soup, shop):
+    """Explicit product-page sold-out status overrides a generic preorder label."""
+    result = BASE_SHOPIFY_VARIANT_STATE(url, page_html, soup, shop)
+    if not result:
+        return result
+    state, title, price = result
+    detail_text = monitor.product_detail_text(soup)
+    detail_state = monitor.availability_from_text(detail_text)
+
+    # Some shops keep "pre-order" in the product title after the allocation is
+    # sold through. In that case the page's explicit sold-out marker is the
+    # authoritative signal.
+    if detail_state == "OUT_OF_STOCK" and state in {"PREORDER", "COMING_SOON"}:
+        state = "OUT_OF_STOCK"
+    elif detail_state == "COMING_SOON" and state == "PREORDER":
+        state = "COMING_SOON"
+    elif detail_state == "LOW_STOCK" and state == "IN_STOCK":
+        state = "LOW_STOCK"
+    return state, title, price
+
+
+monitor.shopify_variant_state = strict_shopify_variant_state
 
 
 def is_30th(text):
