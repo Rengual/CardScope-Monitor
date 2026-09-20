@@ -202,26 +202,26 @@
         },
         {
           "available": false,
-          "official_variant": "ESPEON_EX",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "24.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Battle Deck Espeon ex (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-battle-deck-espeon-ex-english/"
         },
         {
           "available": false,
-          "official_variant": "UMBREON_EX",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "24.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Battle Deck Umbreon ex (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-battle-deck-umbreon-ex-english/"
         },
         {
@@ -276,7 +276,7 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Binder Collection",
       "franchise": "POKEMON",
       "language": "EN",
-      "listing_count": 19,
+      "listing_count": 20,
       "listings": [
         {
           "available": true,
@@ -301,6 +301,18 @@
           "state": "OUT_OF_STOCK",
           "title": "Pokemon - 30th Celebrations - Binder Collection – Englisch (EN)",
           "url": "https://www.breakthecase.de/products/pokemon-30th-celebrations-binder-collection-englisch-en"
+        },
+        {
+          "available": true,
+          "official_variant": "STANDARD",
+          "pack_quantity": 1,
+          "packaging": "SINGLE",
+          "price": "99.95",
+          "shop": "Card Game World",
+          "shop_id": "cardgameworld",
+          "state": "IN_STOCK",
+          "title": "Pokémon 30th Celebration Binder Collection - Eng",
+          "url": "https://cardgameworld.be/en/home/2993-pokemon-30th-celebration-binder-collection-eng-0196214145146.html"
         },
         {
           "available": false,
@@ -503,7 +515,7 @@
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Binder Collection (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-binder-collection-english/"
         }
       ],
@@ -514,10 +526,10 @@
       "sealed": true,
       "set_id": "pokemon-tcg-30th-celebration",
       "set_name": "Pokémon TCG: 30th Celebration",
-      "shop_count": 17,
+      "shop_count": 18,
       "state_counts": {
         "COMING_SOON": 2,
-        "IN_STOCK": 2,
+        "IN_STOCK": 3,
         "OUT_OF_STOCK": 13,
         "UNKNOWN": 2
       },
@@ -782,7 +794,7 @@
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Booster Bundle (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-booster-bundle-english/"
         },
         {
@@ -1062,7 +1074,7 @@
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Ditto Premium Collection (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-ditto-premium-collection-english/"
         }
       ],
@@ -1091,7 +1103,7 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
       "franchise": "POKEMON",
       "language": "EN",
-      "listing_count": 47,
+      "listing_count": 48,
       "listings": [
         {
           "available": false,
@@ -1212,6 +1224,18 @@
           "state": "OUT_OF_STOCK",
           "title": "Pokemon - 30th Celebrations - Elite Trainer Box – Englisch (EN)",
           "url": "https://www.breakthecase.de/products/pokemon-30th-celebrations-elite-trainer-box-englisch-en"
+        },
+        {
+          "available": true,
+          "official_variant": "STANDARD",
+          "pack_quantity": 1,
+          "packaging": "SINGLE",
+          "price": "199.95",
+          "shop": "Card Game World",
+          "shop_id": "cardgameworld",
+          "state": "IN_STOCK",
+          "title": "Pokémon 30th Celebration - Elite Trainer Box - ENG",
+          "url": "https://cardgameworld.be/en/home/2981-pokemon-30th-celebration-elite-trainer-box-eng-0196214144828.html"
         },
         {
           "available": false,
@@ -1665,10 +1689,10 @@
       "sealed": true,
       "set_id": "pokemon-tcg-30th-celebration",
       "set_name": "Pokémon TCG: 30th Celebration",
-      "shop_count": 34,
+      "shop_count": 35,
       "state_counts": {
         "COMING_SOON": 4,
-        "IN_STOCK": 3,
+        "IN_STOCK": 4,
         "OUT_OF_STOCK": 32,
         "PREORDER": 5,
         "UNKNOWN": 3
@@ -2388,26 +2412,26 @@
         },
         {
           "available": false,
-          "official_variant": "MEW",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "46.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Figure Collection Mew (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-figure-collection-mew-english/"
         },
         {
           "available": false,
-          "official_variant": "MEWTWO",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "49.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Figure Collection Mewtwo (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-figure-collection-mewtwo-english/"
         }
       ],
@@ -2509,7 +2533,7 @@
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Eevee Knock Out Collection (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-eevee-knock-out-collection-english/"
         }
       ],
@@ -3098,7 +3122,7 @@
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Mini Tin (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-mini-tin-english/"
         },
         {
@@ -3548,7 +3572,7 @@
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Poster Collection (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-poster-collection-english/"
         },
         {
@@ -3941,26 +3965,26 @@
         },
         {
           "available": false,
-          "official_variant": "ALOLAN_EXEGGUTOR",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "19.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Alolan Exeggutor Sticker Collection (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-alolan-exeggutor-sticker-collection-english/"
         },
         {
           "available": false,
-          "official_variant": "LUCARIO",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "19.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Lucario Sticker Collection (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-lucario-sticker-collection-english/"
         }
       ],
@@ -4670,26 +4694,26 @@
         },
         {
           "available": false,
-          "official_variant": "DAY",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "199.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Ultra-Premium Collection Day: Pikachu ex & Espeon ex (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-ultra-premium-collection-day-pikachu-ex-espeon-ex-english/"
         },
         {
           "available": false,
-          "official_variant": "NIGHT",
+          "official_variant": "UNSPECIFIED",
           "pack_quantity": 1,
           "packaging": "SINGLE",
           "price": "199.99",
           "shop": "TcG Love",
           "shop_id": "tcglove",
           "state": "OUT_OF_STOCK",
-          "title": "30th Celebration Ultra-Premium Collection Night: Pikachu ex & Umbreon ex (English)",
+          "title": "",
           "url": "https://tcg-love.de/30th-celebration-ultra-premium-collection-night-pikachu-ex-umbreon-ex-english/"
         },
         {
@@ -4741,7 +4765,7 @@
   },
   "catalog_meta": {
     "canonical_products": 14,
-    "listings": 362,
+    "listings": 364,
     "official_families_present": 14,
     "official_family_count": 14,
     "official_whitelist": true,
@@ -5148,6 +5172,56 @@
       "state": "IN_STOCK",
       "title": "Pokémon - 30th Celebration - 2 Pack Blister (Evee) Eng",
       "url": "https://cardgameworld.be/en/home/2980-pokemon-30th-celebration-2-pack-blister-evee-eng-0196214152281.html"
+    },
+    "https://cardgameworld.be/en/home/2981-pokemon-30th-celebration-elite-trainer-box-eng-0196214144828.html": {
+      "available": true,
+      "canonical_id": "p30-elite-trainer-box",
+      "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
+      "catalog_version": 5,
+      "franchise": "POKEMON",
+      "identity_core": "standard",
+      "language": "EN",
+      "official_product": true,
+      "official_product_id": "ELITE_TRAINER_BOX",
+      "official_product_name": "Elite Trainer Box",
+      "official_variant": "STANDARD",
+      "pack_quantity": 1,
+      "packaging": "SINGLE",
+      "price": "199.95",
+      "product_type": "ELITE_TRAINER_BOX",
+      "sealed": true,
+      "set_id": "pokemon-tcg-30th-celebration",
+      "set_name": "Pokémon TCG: 30th Celebration",
+      "shop": "Card Game World",
+      "shop_id": "cardgameworld",
+      "state": "IN_STOCK",
+      "title": "Pokémon 30th Celebration - Elite Trainer Box - ENG",
+      "url": "https://cardgameworld.be/en/home/2981-pokemon-30th-celebration-elite-trainer-box-eng-0196214144828.html"
+    },
+    "https://cardgameworld.be/en/home/2993-pokemon-30th-celebration-binder-collection-eng-0196214145146.html": {
+      "available": true,
+      "canonical_id": "p30-binder-collection",
+      "canonical_title": "Pokémon TCG: 30th Celebration – Binder Collection",
+      "catalog_version": 5,
+      "franchise": "POKEMON",
+      "identity_core": "standard",
+      "language": "EN",
+      "official_product": true,
+      "official_product_id": "BINDER_COLLECTION",
+      "official_product_name": "Binder Collection",
+      "official_variant": "STANDARD",
+      "pack_quantity": 1,
+      "packaging": "SINGLE",
+      "price": "99.95",
+      "product_type": "BINDER_COLLECTION",
+      "sealed": true,
+      "set_id": "pokemon-tcg-30th-celebration",
+      "set_name": "Pokémon TCG: 30th Celebration",
+      "shop": "Card Game World",
+      "shop_id": "cardgameworld",
+      "state": "IN_STOCK",
+      "title": "Pokémon 30th Celebration Binder Collection - Eng",
+      "url": "https://cardgameworld.be/en/home/2993-pokemon-30th-celebration-binder-collection-eng-0196214145146.html"
     },
     "https://cardgameworld.be/products/2984-pokemon-30th-celebration-greninja-ex-box-eng-0196214147157.html": {
       "available": true,
@@ -10080,12 +10154,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Tech Sticker Collection",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "alolan exeggutor",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "TECH_STICKER_COLLECTION",
       "official_product_name": "Tech Sticker Collection",
-      "official_variant": "ALOLAN_EXEGGUTOR",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "19.99",
@@ -10096,7 +10170,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Alolan Exeggutor Sticker Collection (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-alolan-exeggutor-sticker-collection-english/"
     },
     "https://tcg-love.de/30th-celebration-battle-deck-espeon-ex-english/": {
@@ -10105,12 +10179,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Battle Deck",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "espeon ex",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "BATTLE_DECK",
       "official_product_name": "Battle Deck",
-      "official_variant": "ESPEON_EX",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "24.99",
@@ -10121,7 +10195,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Battle Deck Espeon ex (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-battle-deck-espeon-ex-english/"
     },
     "https://tcg-love.de/30th-celebration-battle-deck-umbreon-ex-english/": {
@@ -10130,12 +10204,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Battle Deck",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "umbreon ex",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "BATTLE_DECK",
       "official_product_name": "Battle Deck",
-      "official_variant": "UMBREON_EX",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "24.99",
@@ -10146,7 +10220,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Battle Deck Umbreon ex (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-battle-deck-umbreon-ex-english/"
     },
     "https://tcg-love.de/30th-celebration-binder-collection-english/": {
@@ -10171,7 +10245,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Binder Collection (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-binder-collection-english/"
     },
     "https://tcg-love.de/30th-celebration-booster-bundle-english/": {
@@ -10196,7 +10270,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Booster Bundle (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-booster-bundle-english/"
     },
     "https://tcg-love.de/30th-celebration-ditto-premium-collection-english/": {
@@ -10221,7 +10295,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Ditto Premium Collection (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-ditto-premium-collection-english/"
     },
     "https://tcg-love.de/30th-celebration-eevee-knock-out-collection-english/": {
@@ -10246,7 +10320,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Eevee Knock Out Collection (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-eevee-knock-out-collection-english/"
     },
     "https://tcg-love.de/30th-celebration-figure-collection-mew-english/": {
@@ -10255,12 +10329,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Figure Collection—Mew & Mewtwo",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "mew",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "FIGURE_COLLECTION",
       "official_product_name": "Figure Collection—Mew & Mewtwo",
-      "official_variant": "MEW",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "46.99",
@@ -10271,7 +10345,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Figure Collection Mew (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-figure-collection-mew-english/"
     },
     "https://tcg-love.de/30th-celebration-figure-collection-mewtwo-english/": {
@@ -10280,12 +10354,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Figure Collection—Mew & Mewtwo",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "mewtwo",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "FIGURE_COLLECTION",
       "official_product_name": "Figure Collection—Mew & Mewtwo",
-      "official_variant": "MEWTWO",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "49.99",
@@ -10296,7 +10370,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Figure Collection Mewtwo (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-figure-collection-mewtwo-english/"
     },
     "https://tcg-love.de/30th-celebration-lucario-sticker-collection-english/": {
@@ -10305,12 +10379,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Tech Sticker Collection",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "lucario",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "TECH_STICKER_COLLECTION",
       "official_product_name": "Tech Sticker Collection",
-      "official_variant": "LUCARIO",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "19.99",
@@ -10321,7 +10395,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Lucario Sticker Collection (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-lucario-sticker-collection-english/"
     },
     "https://tcg-love.de/30th-celebration-mini-tin-english/": {
@@ -10346,7 +10420,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Mini Tin (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-mini-tin-english/"
     },
     "https://tcg-love.de/30th-celebration-poster-collection-english/": {
@@ -10371,7 +10445,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Poster Collection (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-poster-collection-english/"
     },
     "https://tcg-love.de/30th-celebration-ultra-premium-collection-day-pikachu-ex-espeon-ex-english/": {
@@ -10380,12 +10454,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Ultra-Premium Collection—Day & Night",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "day",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "ULTRA_PREMIUM_COLLECTION",
       "official_product_name": "Ultra-Premium Collection—Day & Night",
-      "official_variant": "DAY",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "199.99",
@@ -10396,7 +10470,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Ultra-Premium Collection Day: Pikachu ex & Espeon ex (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-ultra-premium-collection-day-pikachu-ex-espeon-ex-english/"
     },
     "https://tcg-love.de/30th-celebration-ultra-premium-collection-night-pikachu-ex-umbreon-ex-english/": {
@@ -10405,12 +10479,12 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Ultra-Premium Collection—Day & Night",
       "catalog_version": 5,
       "franchise": "POKEMON",
-      "identity_core": "night",
+      "identity_core": "standard",
       "language": "EN",
       "official_product": true,
       "official_product_id": "ULTRA_PREMIUM_COLLECTION",
       "official_product_name": "Ultra-Premium Collection—Day & Night",
-      "official_variant": "NIGHT",
+      "official_variant": "UNSPECIFIED",
       "pack_quantity": 1,
       "packaging": "SINGLE",
       "price": "199.99",
@@ -10421,7 +10495,7 @@
       "shop": "TcG Love",
       "shop_id": "tcglove",
       "state": "OUT_OF_STOCK",
-      "title": "30th Celebration Ultra-Premium Collection Night: Pikachu ex & Umbreon ex (English)",
+      "title": "",
       "url": "https://tcg-love.de/30th-celebration-ultra-premium-collection-night-pikachu-ex-umbreon-ex-english/"
     },
     "https://variety-cards.de/products/pokemon-30th-celebration-anniversary-elite-trainer-box-englisch-vorbestellung-lieferung-21-09": {
@@ -13957,14 +14031,14 @@
     },
     "cardgameworld": {
       "failures": 0,
-      "last_success": 1789938647,
+      "last_success": 1789939277,
       "name": "Card Game World",
       "ok": true,
-      "product_count": 2
+      "product_count": 4
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789939036,
+      "last_success": 1789939270,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 24
@@ -13985,7 +14059,7 @@
     },
     "cardtree": {
       "failures": 0,
-      "last_success": 1789938661,
+      "last_success": 1789939273,
       "name": "CardTree",
       "ok": true,
       "product_count": 0
@@ -13998,9 +14072,9 @@
       "product_count": 0
     },
     "catchyourcards": {
-      "failures": 67,
+      "failures": 68,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://catchyourcards.nl/type-spel/mini-tin/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://catchyourcards.nl/type-spel/mini-tin/ | https://catchyourcards-nl.translate.goog/type-spel/mini-tin/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://catchyourcards-nl.translate.goog/type-spel/mini-tin/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
-      "last_failure": 1789938478,
+      "last_failure": 1789939266,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0,
@@ -14021,9 +14095,9 @@
       "product_count": 0
     },
     "cherrytcg": {
-      "failures": 24,
+      "failures": 25,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 423); reader fallbacks failed: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon: 403 Client Error: Forbidden for url: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon | https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 423 Client Error: Locked for url: https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en)",
-      "last_failure": 1789938582,
+      "last_failure": 1789939268,
       "name": "CherryTCG",
       "ok": false,
       "product_count": 0,
@@ -14170,9 +14244,9 @@
       "product_count": 0
     },
     "galaxus": {
-      "failures": 12,
+      "failures": 13,
       "last_error": "3/3 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789938610,
+      "last_failure": 1789939271,
       "last_success": 1789928393,
       "name": "Galaxus",
       "ok": false,
@@ -14306,9 +14380,9 @@
       "product_count": 0
     },
     "kaufland": {
-      "failures": 12,
+      "failures": 13,
       "last_error": "5/5 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789938578,
+      "last_failure": 1789939266,
       "last_success": 1789928390,
       "name": "Kaufland",
       "ok": false,
@@ -14372,9 +14446,9 @@
       "product_count": 0
     },
     "lootcave": {
-      "failures": 12,
+      "failures": 13,
       "last_error": "2/2 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789938584,
+      "last_failure": 1789939268,
       "last_success": 1789928392,
       "name": "Lootcave",
       "ok": false,
@@ -14446,7 +14520,7 @@
     },
     "mueller": {
       "failures": 0,
-      "last_success": 1789938493,
+      "last_success": 1789939264,
       "name": "MÜLLER",
       "ok": true,
       "product_count": 0
@@ -14459,9 +14533,9 @@
       "product_count": 0
     },
     "nettoonline": {
-      "failures": 12,
+      "failures": 13,
       "last_error": "4/4 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789938575,
+      "last_failure": 1789939262,
       "last_success": 1789928388,
       "name": "Netto Online",
       "ok": false,
@@ -14553,9 +14627,9 @@
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 67,
+      "failures": 68,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789938501,
+      "last_failure": 1789939271,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0,
@@ -14599,7 +14673,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1789938483,
+      "last_success": 1789939260,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
@@ -14809,7 +14883,7 @@
     },
     "starzcollectibles": {
       "failures": 0,
-      "last_success": 1789938560,
+      "last_success": 1789939263,
       "name": "Starz Collectibles",
       "ok": true,
       "product_count": 0
@@ -14822,9 +14896,9 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 89,
+      "failures": 90,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789938477,
+      "last_failure": 1789939273,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0,
@@ -14839,7 +14913,7 @@
     },
     "tcglove": {
       "failures": 0,
-      "last_success": 1789938562,
+      "last_success": 1789939276,
       "name": "TcG Love",
       "ok": true,
       "product_count": 14
