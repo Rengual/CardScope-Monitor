@@ -43,13 +43,13 @@ SHOPS = [
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/products.json?limit=250", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap_products_1.xml?from=all&to=zzzz", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
-    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": False, "discovery_pages": 1, "discovery_keyword_filter": True},
-    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False},
-    {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 6, "discovery_keyword_filter": True},
+    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": False, "discovery_pages": 1, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
+    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
+    {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 6, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml"]},
 ]
 
 ENGLISH_MARKERS = {
@@ -90,6 +90,7 @@ COMING_SOON_MARKERS = {
 
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
+CATALOG_PRODUCTS = {}
 
 
 def load_status():
@@ -469,16 +470,27 @@ def availability_from_text(text):
     lower = normalized_text(text).lower()
     if any(x in lower for x in COMING_SOON_MARKERS):
         return "COMING_SOON"
-    if any(x in lower for x in PREORDER_MARKERS):
-        if any(x in lower for x in STOCK_TRUE):
-            return "PREORDER"
-    if any(x in lower for x in LOW_STOCK_MARKERS):
-        return "LOW_STOCK"
     if any(x in lower for x in STOCK_FALSE):
         return "OUT_OF_STOCK"
+    if any(x in lower for x in LOW_STOCK_MARKERS):
+        return "LOW_STOCK"
+    if any(x in lower for x in PREORDER_MARKERS):
+        return "PREORDER"
     if any(x in lower for x in STOCK_TRUE):
         return "IN_STOCK"
     return "UNKNOWN"
+
+
+def product_detail_text(soup):
+    candidates = []
+    for selector in ("main", "article", "[role='main']", ".product", ".product-detail", ".product-page"):
+        for node in soup.select(selector):
+            text = normalized_text(node.get_text(" ", strip=True))
+            if text and len(text) < 12000:
+                candidates.append(text)
+    if candidates:
+        return min(candidates, key=len)
+    return normalized_text(soup.get_text(" ", strip=True))
 
 
 def variant_language(variant, option_names):
@@ -603,8 +615,9 @@ def inspect_product(shop, url, link_title):
     title_tag = soup.find("h1")
     title = normalized_text(title_tag.get_text(" ", strip=True) if title_tag else link_title)
     page_text = normalized_text(soup.get_text(" ", strip=True))
+    detail_text = product_detail_text(soup)
 
-    relevant = product_is_relevant(title, page_text, shop, url)
+    relevant = product_is_relevant(title, detail_text, shop, url)
     # Relevance is a hard gate. A shop-wide "assume English" setting must
     # never turn unrelated TCG products into 30th alerts.
     if not relevant:
@@ -615,7 +628,7 @@ def inspect_product(shop, url, link_title):
     if state_data:
         state, title, price = state_data
     else:
-        state = availability_from_text(page_text)
+        state = availability_from_text(detail_text)
         price = extract_price(soup, response.text)
 
     # Only reject an explicit non-English language in the product title/URL or
