@@ -2,7 +2,7 @@ import re
 import unicodedata
 from collections import Counter
 from copy import deepcopy
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 CATALOG_VERSION = 1
 SET_ID = "pokemon-30th-anniversary"
@@ -17,19 +17,15 @@ NON_POKEMON_MARKERS = (
     "dragon ball", "digimon", "flesh and blood", "fab tcg",
 )
 
-POKEMON_MARKERS = (
-    "pokemon", "pokémon", "pokemon tcg", "pokémon tcg", "pikachu",
-)
-
 TYPE_RULES = (
     ("ELITE_TRAINER_BOX", (r"\belite trainer box\b", r"\betb\b")),
     ("ULTRA_PREMIUM_COLLECTION", (r"\bultra[ -]?premium collection\b", r"\bupc\b")),
-    ("BOOSTER_BUNDLE", (r"\bbooster bundle(?: box)?\b", r"\bbundle booster\b")),
+    ("BOOSTER_BUNDLE", (r"\bbooster bundles?(?: box)?\b", r"\bbundle booster\b")),
     ("BOOSTER_BOX", (r"\bbooster (?:box|display)\b", r"\bdisplay box\b")),
     ("MINI_TIN", (r"\bmini[ -]?tin\b",)),
     ("TIN", (r"\btin\b",)),
     ("BLISTER", (r"\bblister\b",)),
-    ("BOOSTER_PACK", (r"\bbooster pack\b", r"\bsingle booster\b")),
+    ("BOOSTER_PACK", (r"\bbooster packs?\b", r"\bsingle booster\b")),
     ("PREMIUM_COLLECTION", (r"\bpremium collection\b",)),
     ("COLLECTION", (r"\bcollection(?: box)?\b", r"\bkollektion\b")),
     ("BUNDLE", (r"\bbundle\b",)),
@@ -53,9 +49,11 @@ TYPE_LABELS = {
 TYPE_TOKEN_PATTERNS = {
     "ELITE_TRAINER_BOX": (r"\belite trainer box\b", r"\betb\b"),
     "ULTRA_PREMIUM_COLLECTION": (r"\bultra[ -]?premium collection\b", r"\bupc\b"),
-    "BOOSTER_BUNDLE": (r"\bbooster bundle(?: box)?\b", r"\bbundle booster\b"),
+    "BOOSTER_BUNDLE": (
+        r"\bbooster bundles?(?: box)?\b", r"\bbundle booster\b", r"\bbundles?\b", r"\bbox\b",
+    ),
     "BOOSTER_BOX": (r"\bbooster (?:box|display)\b", r"\bdisplay box\b"),
-    "BOOSTER_PACK": (r"\bbooster pack\b", r"\bsingle booster\b"),
+    "BOOSTER_PACK": (r"\bbooster packs?\b", r"\bsingle booster\b"),
     "MINI_TIN": (r"\bmini[ -]?tin\b",),
     "TIN": (r"\btin\b",),
     "BLISTER": (r"\bblister\b",),
@@ -112,10 +110,18 @@ def detect_product_type(title):
 
 
 def detect_language(title, url=""):
-    text = compact_text(f"{title} {url}")
+    # Storefront locale paths (/de/, /nl/, ...) describe the website, not the
+    # product language. Product-language words in the title/slug take priority.
+    title_text = compact_text(title)
+    path = compact_text(urlsplit(str(url or "")).path.replace("/", " "))
+    context = f"{title_text} {path}"
+
+    if re.search(r"\b(?:english|englisch|engels|anglais|ingles)\b", context):
+        return "EN"
+
     language_rules = (
-        ("DE", r"\b(?:german|deutsch)\b|(?:^|[/_\-( ])de(?:[/_\-) ]|$)"),
-        ("JA", r"\b(?:japanese|japanisch|japan)\b|(?:^|[/_\-( ])jp(?:[/_\-) ]|$)"),
+        ("DE", r"\b(?:german|deutsch)\b"),
+        ("JA", r"\b(?:japanese|japanisch)\b"),
         ("FR", r"\b(?:french|francais|franzosisch)\b"),
         ("ES", r"\b(?:spanish|spanisch|espanol)\b"),
         ("IT", r"\b(?:italian|italienisch)\b"),
@@ -125,8 +131,9 @@ def detect_language(title, url=""):
         ("PT", r"\b(?:portuguese|portugiesisch)\b"),
     )
     for code, pattern in language_rules:
-        if re.search(pattern, text, re.I):
+        if re.search(pattern, context, re.I):
             return code
+
     # The monitor already admits only English products. EN is therefore the
     # safe default when a listing does not repeat the language in its title.
     return "EN"
@@ -134,13 +141,17 @@ def detect_language(title, url=""):
 
 def detect_packaging(title):
     text = compact_text(title)
-    is_case = bool(re.search(r"\b(?:sealed )?case\b|\bkarton\b|\bmaster case\b", text))
+    bulk_box = bool(re.search(
+        r"\bbox\s*(?:of\s*)?x?\s*\d{1,3}\s*(?:etbs?|upcs?|bundles?|tins?|packs?)\b",
+        text,
+    ))
+    is_case = bool(re.search(r"\b(?:sealed )?case\b|\bkarton\b|\bmaster case\b", text)) or bulk_box
     quantity = 1
 
     quantity_patterns = (
         r"\b(?:case|karton|box)\s*(?:of\s*)?x?\s*(\d{1,3})\b",
-        r"\bx\s*(\d{1,3})\s*(?:etb|upc|boxes?|bundles?|tins?|packs?)\b",
-        r"\b(\d{1,3})\s*x\s*(?:etb|upc|boxes?|bundles?|tins?|packs?)\b",
+        r"\bx\s*(\d{1,3})\s*(?:etbs?|upcs?|boxes?|bundles?|tins?|packs?)\b",
+        r"\b(\d{1,3})\s*x\s*(?:etbs?|upcs?|boxes?|bundles?|tins?|packs?)\b",
     )
     for pattern in quantity_patterns:
         match = re.search(pattern, text, re.I)
@@ -156,6 +167,25 @@ def detect_packaging(title):
         # does not state the number of units.
         quantity = 0
     return ("CASE" if is_case else "SINGLE"), quantity
+
+
+def collapse_shopify_collection_path(url):
+    """Map collection-prefixed Shopify links to the product's stable URL."""
+    raw = str(url or "")
+    parts = urlsplit(raw)
+    path = parts.path
+    lower = path.lower()
+    marker = "/products/"
+    if marker not in lower:
+        return raw
+
+    marker_index = lower.index(marker)
+    prefix = path[:marker_index]
+    handle_path = path[marker_index:]
+    locale_match = re.match(r"^/([a-z]{2}(?:-[a-z]{2})?)/", prefix, re.I)
+    locale_prefix = f"/{locale_match.group(1)}" if locale_match else ""
+    new_path = locale_prefix + handle_path
+    return urlunsplit((parts.scheme, parts.netloc, new_path, parts.query, parts.fragment))
 
 
 def _strip_noise(title, product_type, packaging, quantity):
@@ -199,8 +229,6 @@ def canonical_identity(title, url=""):
     packaging, quantity = detect_packaging(title)
     core = _strip_noise(title, product_type, packaging, quantity)
 
-    # A locale segment in a URL must never make two otherwise identical
-    # products distinct. Product identity is based on product semantics only.
     type_slug = product_type.lower().replace("_", "-")
     packaging_slug = packaging.lower()
     quantity_slug = str(quantity) if quantity else "unknown"
