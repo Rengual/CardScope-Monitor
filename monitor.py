@@ -43,12 +43,12 @@ SHOPS = [
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap_products_1.xml?from=all&to=zzzz", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-etb", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": True, "fallback_discoveries": ["/products.json?limit=250", "/sitemap_products_1.xml?from=all&to=zzzz", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
-    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": False, "discovery_pages": 1, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
-    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
+    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/collections/pre-orders", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
+    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "reader_fallback": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
     {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 6, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml"]},
 ]
 
@@ -219,15 +219,19 @@ def product_is_relevant(title, page_text, shop, url=""):
     return False
 
 
-def fetch(url, attempts=3):
+def reader_proxy_url(url):
+    return "https://r.jina.ai/http://" + url.split("://", 1)[-1]
+
+
+def fetch(url, attempts=3, reader_fallback=False):
     last_error = None
+    blocked_status = None
     for attempt in range(attempts):
         try:
             r = SESSION.get(url, timeout=25)
             if r.status_code in (403, 423, 429, 500, 502, 503, 504):
-                # 403/423 are persistent access blocks on the affected shops;
-                # retrying immediately only wastes a cycle.
                 if r.status_code in (403, 423):
+                    blocked_status = r.status_code
                     raise requests.HTTPError(f"HTTP {r.status_code}")
                 retry_after = r.headers.get("Retry-After")
                 if r.status_code == 429 and retry_after and attempt < attempts - 1:
@@ -242,9 +246,32 @@ def fetch(url, attempts=3):
             return r
         except Exception as exc:
             last_error = exc
+            if blocked_status in (403, 423):
+                break
             if attempt < attempts - 1:
                 time.sleep(2 ** attempt)
+
+    if reader_fallback and blocked_status in (403, 423):
+        try:
+            r = SESSION.get(reader_proxy_url(url), timeout=30)
+            r.raise_for_status()
+            if not r.text.strip():
+                raise RuntimeError("empty reader response")
+            r._reader_fallback = True
+            return r
+        except Exception as exc:
+            last_error = RuntimeError(f"direct HTTP {blocked_status}; reader fallback failed: {exc}")
+
     raise last_error
+
+
+def discovery_links_from_markdown(text):
+    found = []
+    for label, href in re.findall(r"\[([^\]]{0,300})\]\((https?://[^)\s]+|/[^)\s]+)\)", text):
+        found.append((href, normalized_text(label)))
+    for href in re.findall(r"https?://[^\s)<>]+(?:/products/|/product/|/product-page/|/p/)[^\s)<>]+", text, re.I):
+        found.append((href, ""))
+    return found
 
 
 def discover_product_links(shop):
@@ -264,7 +291,7 @@ def discover_product_links(shop):
         discovery_url = urljoin(shop["base"], discovery_path)
         last_url = discovery_url
         try:
-            response = fetch(discovery_url)
+            response = fetch(discovery_url, reader_fallback=shop.get("reader_fallback", False))
         except Exception as exc:
             last_error = exc
             continue
@@ -296,6 +323,24 @@ def discover_product_links(shop):
                 continue
             links.setdefault(url, label)
 
+        if getattr(response, "_reader_fallback", False):
+            for href, label in discovery_links_from_markdown(response.text):
+                href_lower = href.lower()
+                label_lower = label.lower()
+                is_product_url = any(marker in href_lower for marker in ("/products/", "/product/", "/product-page/", "/p/"))
+                is_30th_url = "30th-celebration" in href_lower or "30th-anniversary" in href_lower
+                is_30th_label = bool(re.search(r"\b30th\b", label_lower))
+                if not is_product_url:
+                    continue
+                if shop.get("broad_discovery"):
+                    if shop.get("discovery_keyword_filter") and not (is_30th_label or is_30th_url):
+                        continue
+                elif not (is_30th_label or is_30th_url):
+                    continue
+                url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
+                if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                    links.setdefault(url, label)
+
         for link in soup.find_all("link", href=True):
             href = link.get("href", "")
             if "/products/" in href or "/p/" in href:
@@ -307,7 +352,7 @@ def discover_product_links(shop):
         for fallback in shop.get("fallback_discoveries", []):
             fallback_url = urljoin(shop["base"], fallback)
             try:
-                response = fetch(fallback_url)
+                response = fetch(fallback_url, reader_fallback=shop.get("reader_fallback", False))
                 content_type = response.headers.get("Content-Type", "").lower()
 
                 # Shopify product sitemaps contain <loc> entries rather than
@@ -371,7 +416,7 @@ def discover_product_links(shop):
         for product_path in shop.get("fallback_product_urls", []):
             product_url = urljoin(shop["base"], product_path).split("?")[0].split("#")[0]
             try:
-                response = fetch(product_url, attempts=2)
+                response = fetch(product_url, attempts=2, reader_fallback=shop.get("reader_fallback", False))
                 soup = BeautifulSoup(response.text, "html.parser")
                 title_tag = soup.find("h1")
                 label = normalized_text(title_tag.get_text(" ", strip=True) if title_tag else "")
@@ -614,7 +659,7 @@ def inspect_listing_product(shop, url, link_title, listing_text):
 
 
 def inspect_product(shop, url, link_title):
-    response = fetch(url)
+    response = fetch(url, reader_fallback=shop.get("reader_fallback", False))
     soup = BeautifulSoup(response.text, "html.parser")
     title_tag = soup.find("h1")
     title = normalized_text(title_tag.get_text(" ", strip=True) if title_tag else link_title)
