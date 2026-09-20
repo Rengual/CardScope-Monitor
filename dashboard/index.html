@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Pokémon 30th Control Center</title>
+  <style>
+    :root{--bg:#08111f;--panel:#0f1b2d;--panel2:#13243a;--line:#243852;--text:#f4f7fb;--muted:#91a4bd;--green:#37d399;--yellow:#f5c451;--red:#ff6b6b;--purple:#a98cff;--blue:#63a8ff;--cyan:#58d6e8;--shadow:0 18px 55px rgba(0,0,0,.28)}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top left,#102744 0,#08111f 38%,#050b14 100%);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,select{font:inherit}.shell{max-width:1500px;margin:auto;padding:24px}.top{display:flex;gap:20px;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{display:flex;gap:14px;align-items:center}.ball{width:46px;height:46px;border-radius:50%;background:linear-gradient(#ef5350 0 46%,#202938 46% 54%,#f4f7fb 54%);position:relative;box-shadow:0 0 0 4px rgba(255,255,255,.05)}.ball:after{content:"";position:absolute;width:12px;height:12px;border:4px solid #202938;border-radius:50%;background:#f4f7fb;left:13px;top:13px}.title h1{font-size:24px;line-height:1.1;margin:0}.title div{color:var(--muted);margin-top:4px}.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.pill{border:1px solid var(--line);background:rgba(15,27,45,.75);padding:8px 11px;border-radius:999px;color:var(--muted)}.health{font-weight:800;color:#04130d}.health.OK{background:var(--green);border-color:transparent}.health.DEGRADED{background:var(--yellow);border-color:transparent;color:#201500}.health.FAILED{background:var(--red);border-color:transparent;color:#240505}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer}.btn:hover{filter:brightness(1.12)}
+    .cards{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:12px;margin-bottom:16px}.card{background:linear-gradient(180deg,rgba(19,36,58,.95),rgba(12,24,40,.95));border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}.card .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.card .num{font-size:27px;font-weight:800;margin-top:5px}.card .sub{font-size:12px;color:var(--muted);margin-top:2px}.num.green{color:var(--green)}.num.yellow{color:var(--yellow)}.num.red{color:var(--red)}.num.purple{color:var(--purple)}
+    .tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:18px 0}.tab{border:0;background:none;color:var(--muted);padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent;font-weight:700}.tab.active{color:var(--text);border-bottom-color:var(--blue)}
+    .view{display:none}.view.active{display:block}.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.panel{background:rgba(15,27,45,.94);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);min-width:0}.panel h2{margin:0 0 14px;font-size:16px}.panelhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.muted{color:var(--muted)}
+    .statebars{display:grid;gap:10px}.statebar{display:grid;grid-template-columns:120px 1fr 45px;gap:10px;align-items:center}.track{height:10px;border-radius:999px;background:#07101d;overflow:hidden}.fill{height:100%;border-radius:999px}.fill.in{background:var(--green)}.fill.low{background:var(--cyan)}.fill.pre{background:var(--purple)}.fill.soon{background:var(--yellow)}.fill.out{background:#55677e}.fill.unknown{background:var(--red)}
+    .problem{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:10px 0;border-bottom:1px solid rgba(36,56,82,.6)}.problem:last-child{border-bottom:0}.problem b{font-size:13px}.error{grid-column:1/-1;color:#f4a3a3;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiny{font-size:12px;color:var(--muted)}
+    .toolbar{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)) auto;gap:9px;margin-bottom:12px}.control{border:1px solid var(--line);background:#0a1626;color:var(--text);border-radius:10px;padding:10px 11px;outline:none}.control:focus{border-color:var(--blue)}
+    .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px}.table{width:100%;border-collapse:collapse;min-width:900px}.table th{position:sticky;top:0;background:#12233a;text-align:left;color:#a9bad0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:11px 12px;z-index:1}.table td{padding:11px 12px;border-top:1px solid rgba(36,56,82,.62);vertical-align:middle}.table tr:hover td{background:rgba(99,168,255,.045)}.producttitle{font-weight:700;max-width:500px}.shopname{color:#c4d2e5}.price{font-variant-numeric:tabular-nums;font-weight:700}.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.tag.IN_STOCK{background:rgba(55,211,153,.13);color:var(--green)}.tag.LOW_STOCK{background:rgba(88,214,232,.13);color:var(--cyan)}.tag.PREORDER{background:rgba(169,140,255,.13);color:var(--purple)}.tag.COMING_SOON{background:rgba(245,196,81,.13);color:var(--yellow)}.tag.OUT_OF_STOCK{background:rgba(145,164,189,.13);color:#9eafc5}.tag.UNKNOWN{background:rgba(255,107,107,.13);color:var(--red)}.shopok{color:var(--green);font-weight:800}.shopbad{color:var(--red);font-weight:800}.link{color:var(--blue);text-decoration:none}.link:hover{text-decoration:underline}.empty{padding:28px;text-align:center;color:var(--muted)}
+    .footer{color:var(--muted);font-size:12px;text-align:center;padding:22px 0 8px}.note{font-size:12px;color:var(--muted);margin-top:8px}.loading{position:fixed;inset:0;background:rgba(4,9,16,.92);display:flex;align-items:center;justify-content:center;z-index:99}.loading.hide{display:none}.loadbox{text-align:center}.spinner{width:38px;height:38px;border-radius:50%;border:3px solid #1e334d;border-top-color:var(--blue);animation:spin .8s linear infinite;margin:auto auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:1150px){.cards{grid-template-columns:repeat(4,1fr)}.grid2{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr 1fr}.toolbar .search{grid-column:1/-1}.toolbar .export{grid-column:3}}@media(max-width:650px){.shell{padding:14px}.top{align-items:flex-start;flex-direction:column}.topright{justify-content:flex-start}.cards{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.toolbar .search,.toolbar .export{grid-column:auto}.statebar{grid-template-columns:95px 1fr 35px}.title h1{font-size:20px}}
+  </style>
+</head>
+<body>
+  <div class="loading" id="loading"><div class="loadbox"><div class="spinner"></div><div>Control Center lädt …</div></div></div>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="ball"></div><div class="title"><h1>Pokémon 30th Control Center</h1><div>Shop-, Produkt- und Monitorübersicht</div></div></div>
+      <div class="topright"><span class="pill health" id="healthBadge">—</span><span class="pill" id="lastCheck">Letzter Check: —</span><button class="btn" id="refreshBtn">↻ Aktualisieren</button></div>
+    </header>
+
+    <section class="cards">
+      <div class="card"><div class="label">Shops</div><div class="num" id="shopsTotal">—</div><div class="sub" id="shopCoverage">—</div></div>
+      <div class="card"><div class="label">Shops OK</div><div class="num green" id="shopsOk">—</div><div class="sub">erreichbar</div></div>
+      <div class="card"><div class="label">Problemshops</div><div class="num red" id="shopsBad">—</div><div class="sub">prüfen / blockiert</div></div>
+      <div class="card"><div class="label">Produkte</div><div class="num" id="productsTotal">—</div><div class="sub">bekannte Listings</div></div>
+      <div class="card"><div class="label">Jetzt verfügbar</div><div class="num green" id="inStockTotal">—</div><div class="sub">inkl. Low Stock</div></div>
+      <div class="card"><div class="label">Vorbestellung</div><div class="num purple" id="preorderTotal">—</div><div class="sub">PREORDER</div></div>
+      <div class="card"><div class="label">Coming Soon</div><div class="num yellow" id="soonTotal">—</div><div class="sub">noch nicht bestellbar</div></div>
+    </section>
+
+    <nav class="tabs"><button class="tab active" data-view="overview">Übersicht</button><button class="tab" data-view="products">Produkte</button><button class="tab" data-view="shops">Shops</button></nav>
+
+    <section class="view active" id="view-overview">
+      <div class="grid2">
+        <div class="panel"><div class="panelhead"><h2>Produktstatus</h2><span class="tiny" id="actionableText"></span></div><div class="statebars" id="stateBars"></div><div class="note">Preise werden in der jeweiligen Shop-Währung gespeichert; deshalb zeigt das Dashboard bewusst kein pauschales €-Symbol.</div></div>
+        <div class="panel"><div class="panelhead"><h2>Problemshops</h2><span class="tiny" id="problemCount"></span></div><div id="problemList"></div></div>
+      </div>
+      <div class="panel" style="margin-top:14px"><div class="panelhead"><h2>Aktuell interessant</h2><span class="tiny">IN STOCK · LOW STOCK · PREORDER</span></div><div class="tablewrap"><table class="table"><thead><tr><th>Produkt</th><th>Shop</th><th>Status</th><th>Preis</th><th>Link</th></tr></thead><tbody id="hotProducts"></tbody></table></div></div>
+    </section>
+
+    <section class="view" id="view-products">
+      <div class="panel">
+        <div class="toolbar">
+          <input class="control search" id="productSearch" placeholder="Produkt oder Shop suchen …">
+          <select class="control" id="stateFilter"><option value="">Alle Status</option><option>IN_STOCK</option><option>LOW_STOCK</option><option>PREORDER</option><option>COMING_SOON</option><option>OUT_OF_STOCK</option><option>UNKNOWN</option></select>
+          <select class="control" id="shopFilter"><option value="">Alle Shops</option></select>
+          <select class="control" id="productSort"><option value="priority">Status-Priorität</option><option value="shop">Shop A–Z</option><option value="title">Produkt A–Z</option><option value="priceAsc">Preis aufsteigend</option><option value="priceDesc">Preis absteigend</option></select>
+          <button class="btn export" id="exportBtn">CSV Export</button>
+        </div>
+        <div class="tiny" id="productResultCount" style="margin:0 0 9px"></div>
+        <div class="tablewrap"><table class="table"><thead><tr><th>Produkt</th><th>Shop</th><th>Status</th><th>Preis</th><th>Link</th></tr></thead><tbody id="productRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-shops">
+      <div class="panel">
+        <div class="toolbar" style="grid-template-columns:minmax(220px,2fr) minmax(150px,1fr) minmax(160px,1fr)">
+          <input class="control search" id="shopSearch" placeholder="Shop suchen …">
+          <select class="control" id="shopHealthFilter"><option value="">Alle</option><option value="ok">Nur OK</option><option value="bad">Nur Probleme</option></select>
+          <select class="control" id="shopSort"><option value="health">Probleme zuerst</option><option value="name">Name A–Z</option><option value="products">Produkte absteigend</option><option value="failures">Fehler absteigend</option></select>
+        </div>
+        <div class="tiny" id="shopResultCount" style="margin:0 0 9px"></div>
+        <div class="tablewrap"><table class="table"><thead><tr><th>Shop</th><th>Health</th><th>Produkte</th><th>Fehler</th><th>Letzter Erfolg</th><th>Letzter Fehler</th><th>Fehlertext</th></tr></thead><tbody id="shopRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <footer class="footer">Pokémon 30th Monitor · Control Center liest ausschließlich die vom Monitor erzeugten Statusdaten.</footer>
+  </main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let statusData={products:{},shops:{}}, healthData=null, products=[], shops=[];
+const priority={IN_STOCK:0,LOW_STOCK:1,PREORDER:2,COMING_SOON:3,OUT_OF_STOCK:4,UNKNOWN:5};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const fmtPrice=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n):'—'};
+const fmtTime=v=>{const n=Number(v);return n?new Date(n*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'—'};
+const statusTag=s=>`<span class="tag ${esc(s||'UNKNOWN')}">${esc(s||'UNKNOWN')}</span>`;
+
+async function getJson(paths, optional=false){let last;for(const p of paths){try{const r=await fetch(p+'?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json();last=new Error(`${p}: HTTP ${r.status}`)}catch(e){last=e}}if(optional)return null;throw last||new Error('Keine Datenquelle erreichbar')}
+async function load(){
+  $('#loading').classList.remove('hide');
+  try{
+    statusData=await getJson(['status.json','../status.json']);
+    healthData=await getJson(['monitor_health.json','../monitor_health.json'],true);
+    products=Object.values(statusData.products||{}).map(p=>({...p,state:p.state||'UNKNOWN'}));
+    shops=Object.entries(statusData.shops||{}).map(([id,s])=>({id,...s}));
+    renderAll();
+  }catch(e){document.body.innerHTML=`<div class="shell"><div class="panel"><h2>Control Center konnte die Daten nicht laden</h2><p class="muted">${esc(e.message)}</p><p>Im Workflow-Artefakt müssen <code>index.html</code> und <code>status.json</code> im selben Ordner liegen.</p></div></div>`}
+  finally{$('#loading')?.classList.add('hide')}
+}
+
+function deriveHealth(){const ok=shops.filter(s=>s.ok===true).length,total=shops.length,bad=total-ok,ratio=total?ok/total:0;return {health:bad===0?'OK':ratio<.5?'FAILED':'DEGRADED',successful_shops:ok,total_shops:total,failed_shops:bad}}
+function renderSummary(){
+  const h=healthData||deriveHealth(), ok=shops.filter(s=>s.ok===true).length, bad=shops.length-ok;
+  const count=s=>products.filter(p=>p.state===s).length, instock=count('IN_STOCK'), low=count('LOW_STOCK'), pre=count('PREORDER'), soon=count('COMING_SOON');
+  $('#shopsTotal').textContent=shops.length; $('#shopsOk').textContent=ok; $('#shopsBad').textContent=bad; $('#productsTotal').textContent=products.length; $('#inStockTotal').textContent=instock+low; $('#preorderTotal').textContent=pre; $('#soonTotal').textContent=soon;
+  $('#shopCoverage').textContent=shops.length?`${Math.round(ok/shops.length*100)} % gesund`:'—';
+  const hb=$('#healthBadge');hb.textContent=h.health||'UNKNOWN';hb.className='pill health '+(h.health||'FAILED');
+  const stamps=shops.flatMap(s=>[Number(s.last_success)||0,Number(s.last_failure)||0]);const latest=Math.max(0,...stamps);$('#lastCheck').textContent='Letzter Check: '+fmtTime(latest);
+  $('#actionableText').textContent=`${instock+low+pre} aktuell bestell-/vorbestellbar`;
+}
+function renderStateBars(){
+  const states=[['IN_STOCK','in'],['LOW_STOCK','low'],['PREORDER','pre'],['COMING_SOON','soon'],['OUT_OF_STOCK','out'],['UNKNOWN','unknown']]; const max=Math.max(1,...states.map(([s])=>products.filter(p=>p.state===s).length));
+  $('#stateBars').innerHTML=states.map(([s,c])=>{const n=products.filter(p=>p.state===s).length;return `<div class="statebar"><span>${s.replaceAll('_',' ')}</span><div class="track"><div class="fill ${c}" style="width:${n/max*100}%"></div></div><b>${n}</b></div>`}).join('');
+}
+function problemShops(){return shops.filter(s=>s.ok!==true).sort((a,b)=>(b.failures||0)-(a.failures||0)||String(a.name).localeCompare(String(b.name),'de'))}
+function renderProblems(){const bad=problemShops();$('#problemCount').textContent=`${bad.length} Shops`;$('#problemList').innerHTML=bad.length?bad.slice(0,12).map(s=>`<div class="problem"><b>${esc(s.name||s.id)}</b><span class="tiny">${Number(s.failures)||0} Fehler</span><div class="error" title="${esc(s.last_error||'')}">${esc(s.last_error||'Kein Fehlertext gespeichert')}</div></div>`).join(''):'<div class="empty">Alle Shops sind OK.</div>'}
+function productRow(p){return `<tr><td><div class="producttitle">${esc(p.title||'Ohne Titel')}</div></td><td class="shopname">${esc(p.shop||p.shop_id||'—')}</td><td>${statusTag(p.state)}</td><td class="price">${fmtPrice(p.price)}</td><td><a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">Öffnen ↗</a></td></tr>`}
+function renderHot(){const hot=products.filter(p=>['IN_STOCK','LOW_STOCK','PREORDER'].includes(p.state)).sort((a,b)=>(priority[a.state]??9)-(priority[b.state]??9)||Number(a.price||Infinity)-Number(b.price||Infinity));$('#hotProducts').innerHTML=hot.length?hot.slice(0,25).map(productRow).join(''):'<tr><td colspan="5" class="empty">Aktuell keine bestellbaren oder vorbestellbaren Produkte erkannt.</td></tr>'}
+function filteredProducts(){const q=$('#productSearch').value.trim().toLowerCase(),state=$('#stateFilter').value,shop=$('#shopFilter').value,sort=$('#productSort').value;let a=products.filter(p=>(!q||`${p.title} ${p.shop} ${p.shop_id}`.toLowerCase().includes(q))&&(!state||p.state===state)&&(!shop||p.shop_id===shop));a.sort((x,y)=>{if(sort==='shop')return String(x.shop).localeCompare(String(y.shop),'de');if(sort==='title')return String(x.title).localeCompare(String(y.title),'de');if(sort==='priceAsc')return (Number(x.price)||Infinity)-(Number(y.price)||Infinity);if(sort==='priceDesc')return (Number(y.price)||-Infinity)-(Number(x.price)||-Infinity);return (priority[x.state]??9)-(priority[y.state]??9)||String(x.shop).localeCompare(String(y.shop),'de')});return a}
+function renderProducts(){const a=filteredProducts();$('#productResultCount').textContent=`${a.length} von ${products.length} Produkten`;$('#productRows').innerHTML=a.length?a.map(productRow).join(''):'<tr><td colspan="5" class="empty">Keine Produkte für diesen Filter.</td></tr>'}
+function renderShopFilter(){const uniq=[...new Map(products.map(p=>[p.shop_id,p.shop||p.shop_id])).entries()].filter(x=>x[0]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'de'));$('#shopFilter').innerHTML='<option value="">Alle Shops</option>'+uniq.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('')}
+function shopRow(s){return `<tr><td><b>${esc(s.name||s.id)}</b><div class="tiny">${esc(s.id)}</div></td><td class="${s.ok===true?'shopok':'shopbad'}">${s.ok===true?'● OK':'● PROBLEM'}</td><td>${Number(s.product_count)||0}</td><td>${Number(s.failures)||0}</td><td>${fmtTime(s.last_success)}</td><td>${fmtTime(s.last_failure)}</td><td><div class="error" style="max-width:440px" title="${esc(s.last_error||'')}">${esc(s.last_error||'—')}</div></td></tr>`}
+function filteredShops(){const q=$('#shopSearch').value.trim().toLowerCase(),hf=$('#shopHealthFilter').value,sort=$('#shopSort').value;let a=shops.filter(s=>(!q||`${s.name} ${s.id}`.toLowerCase().includes(q))&&(!hf||(hf==='ok'?(s.ok===true):(s.ok!==true))));a.sort((x,y)=>{if(sort==='name')return String(x.name).localeCompare(String(y.name),'de');if(sort==='products')return (Number(y.product_count)||0)-(Number(x.product_count)||0);if(sort==='failures')return (Number(y.failures)||0)-(Number(x.failures)||0);return Number(x.ok===true)-Number(y.ok===true)||(Number(y.failures)||0)-(Number(x.failures)||0)});return a}
+function renderShops(){const a=filteredShops();$('#shopResultCount').textContent=`${a.length} von ${shops.length} Shops`;$('#shopRows').innerHTML=a.length?a.map(shopRow).join(''):'<tr><td colspan="7" class="empty">Keine Shops für diesen Filter.</td></tr>'}
+function exportCsv(){const a=filteredProducts(),rows=[['Produkt','Shop','Shop-ID','Status','Preis','URL'],...a.map(p=>[p.title,p.shop,p.shop_id,p.state,p.price,p.url])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),x=document.createElement('a');x.href=u;x.download='pokemon-30th-control-center.csv';x.click();URL.revokeObjectURL(u)}
+function renderAll(){renderSummary();renderStateBars();renderProblems();renderHot();renderShopFilter();renderProducts();renderShops()}
+
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{$$('.tab').forEach(x=>x.classList.remove('active'));$$('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#view-'+b.dataset.view).classList.add('active')}));
+['productSearch','stateFilter','shopFilter','productSort'].forEach(id=>$('#'+id).addEventListener('input',renderProducts));['shopSearch','shopHealthFilter','shopSort'].forEach(id=>$('#'+id).addEventListener('input',renderShops));$('#exportBtn').addEventListener('click',exportCsv);$('#refreshBtn').addEventListener('click',load);
+load();
+</script>
+</body>
+</html>
