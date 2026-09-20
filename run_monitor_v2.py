@@ -15,11 +15,12 @@ PREDICTIVE_PRODUCTS = {}
 WP_SEARCH_PRODUCTS = {}
 BLOCKED = {"tcgdistro", "pocketgames", "catchyourcards"}
 LOG_CONTEXT = threading.local()
+PRINT_LOCK = threading.Lock()
 ORIGINAL_PRINT = builtins.print
 
 
 def contextual_print(*args, **kwargs):
-    """Prefix worker-thread output with the shop name so parallel logs stay readable."""
+    """Prefix worker-thread output with the shop name and serialize writes."""
     shop_name = getattr(LOG_CONTEXT, "shop_name", None)
     if shop_name:
         if args and isinstance(args[0], str) and args[0].startswith("\n"):
@@ -27,7 +28,8 @@ def contextual_print(*args, **kwargs):
         else:
             args = (f"[{shop_name}]",) + args
     kwargs.setdefault("flush", True)
-    ORIGINAL_PRINT(*args, **kwargs)
+    with PRINT_LOCK:
+        ORIGINAL_PRINT(*args, **kwargs)
 
 
 builtins.print = contextual_print
