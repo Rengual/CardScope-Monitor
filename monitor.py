@@ -43,7 +43,7 @@ SHOPS = [
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/collections/frontpage", "/de/collections/frontpage"]},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
@@ -203,7 +203,7 @@ def fetch(url, attempts=3):
     for attempt in range(attempts):
         try:
             r = SESSION.get(url, timeout=25)
-            if r.status_code in (403, 429, 500, 502, 503, 504):
+            if r.status_code in (403, 423, 429, 500, 502, 503, 504):
                 retry_after = r.headers.get("Retry-After")
                 if r.status_code == 429 and retry_after and attempt < attempts - 1:
                     try:
@@ -333,6 +333,24 @@ def discover_product_links(shop):
                             links.setdefault(url, label)
                 if links:
                     break
+            except Exception as exc:
+                last_error = exc
+
+    # Some Shopify stores protect collection/search endpoints with HTTP 423
+    # while individual product pages remain reachable. Keep a small safety net
+    # of currently confirmed 30th product URLs for such shops. Dynamic
+    # collection discovery remains the primary path, so new products are still
+    # discovered automatically whenever the catalog endpoint is accessible.
+    if not links:
+        for product_path in shop.get("fallback_product_urls", []):
+            product_url = urljoin(shop["base"], product_path).split("?")[0].split("#")[0]
+            try:
+                response = fetch(product_url, attempts=2)
+                soup = BeautifulSoup(response.text, "html.parser")
+                title_tag = soup.find("h1")
+                label = normalized_text(title_tag.get_text(" ", strip=True) if title_tag else "")
+                if label:
+                    links.setdefault(product_url, label)
             except Exception as exc:
                 last_error = exc
 
