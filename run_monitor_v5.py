@@ -1,14 +1,64 @@
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
+import product_catalog
 import run_monitor_v4
 
 
 monitor = run_monitor_v4.monitor
 HEALTH_FILE = Path("monitor_health.json")
+
+
+# ---------------------------------------------------------------------------
+# Product identity / relevance guard.
+# Keep the existing monitor relevance checks, but explicitly reject titles or
+# URLs that identify a different TCG/franchise. This closes generic 30th
+# Anniversary false positives such as Spider-Man anniversary booster packs.
+# ---------------------------------------------------------------------------
+_base_product_is_relevant = monitor.product_is_relevant
+
+
+def _product_is_relevant_with_catalog_guard(title, page_text, shop, url=""):
+    if not _base_product_is_relevant(title, page_text, shop, url):
+        return False
+    return product_catalog.candidate_allowed(title, url=url, page_text=page_text)
+
+
+monitor.product_is_relevant = _product_is_relevant_with_catalog_guard
+
+
+# Shopify products are frequently linked both as /products/<handle> and as
+# /collections/<collection>/products/<handle>. They are the same listing.
+# Preserve an optional locale prefix (/de/, /en/, ...), but remove the
+# collection path so one shop cannot create multiple records for one product.
+_base_canonical_product_url = run_monitor_v4._canonical_product_url
+
+
+def _canonical_product_url_v5(url):
+    clean = _base_canonical_product_url(url)
+    if not clean:
+        return clean
+    parts = urlsplit(clean)
+    path = parts.path
+    lower = path.lower()
+    marker = "/products/"
+    if marker in lower:
+        marker_index = lower.index(marker)
+        prefix = path[:marker_index]
+        handle_path = path[marker_index:]
+        # /de/collections/foo/products/x -> /de/products/x
+        locale_match = re.match(r"^/([a-z]{2}(?:-[a-z]{2})?)/", prefix, re.I)
+        locale_prefix = f"/{locale_match.group(1)}" if locale_match else ""
+        path = locale_prefix + handle_path
+    return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
+
+
+run_monitor_v4._canonical_product_url = _canonical_product_url_v5
 
 
 # ---------------------------------------------------------------------------
@@ -51,6 +101,27 @@ def _process_shop_with_health(shop, shop_old, known_product_urls=None):
         _detail_stats[shop_id] = {"attempts": 0, "failures": 0}
 
     result = _base_process_shop(shop, shop_old, known_product_urls=known_product_urls)
+
+    # Every successful path (detail page, listing-only and catalog fallback)
+    # passes through process_shop. Enrich here once so downstream alerts and
+    # persisted status use the same canonical identity fields.
+    enriched_products = {}
+    rejected = []
+    for url, product in (result.get("products") or {}).items():
+        enriched = product_catalog.enrich_product(product)
+        if enriched is None:
+            rejected.append(product)
+            continue
+        enriched_products[url] = enriched
+    if rejected:
+        for product in rejected:
+            print(
+                f"[{shop.get('name', shop_id)}] KATALOG-FILTER: "
+                f"{product.get('title', product.get('url', 'unbekannt'))}"
+            )
+    result["products"] = enriched_products
+    if isinstance(result.get("status"), dict) and result.get("successful"):
+        result["status"]["product_count"] = len(enriched_products)
 
     with _detail_lock:
         stats = dict(_detail_stats.get(shop_id, {}))
@@ -123,6 +194,24 @@ def _send_new_preorder_alerts(before, after):
             print("NTFY-Fehler (neues Preorder):", exc)
 
 
+def _enrich_status_file():
+    status = monitor.load_status()
+    enriched, rejected = product_catalog.enrich_status(status)
+    monitor.save_status(enriched)
+    meta = enriched.get("catalog_meta", {})
+    print(
+        "PRODUKT-KATALOG: "
+        f"{meta.get('listings', 0)} Listings -> "
+        f"{meta.get('canonical_products', 0)} kanonische Produkte"
+    )
+    for item in rejected:
+        print(
+            "KATALOG-FILTER ALT: "
+            f"{item.get('shop_id', '?')} | {item.get('title', '')} | {item.get('url', '')}"
+        )
+    return enriched
+
+
 def _write_health(mode, process_error=None):
     status = monitor.load_status()
     shop_status = status.get("shops", {})
@@ -163,13 +252,15 @@ def _write_health(mode, process_error=None):
         "failed_shops": len(failed),
         "success_ratio": round(ratio, 4),
         "products": len(status.get("products", {})),
+        "catalog_products": len(status.get("catalog", {})),
         "failed": failed,
         "process_error": str(process_error or ""),
     }
     HEALTH_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
         f"MONITOR-HEALTH: {health} | Modus={mode} | "
-        f"Shops={ok_count}/{total} | Produkte={payload['products']}"
+        f"Shops={ok_count}/{total} | Listings={payload['products']} | "
+        f"Katalog={payload['catalog_products']}"
     )
 
 
@@ -177,14 +268,18 @@ def main():
     mode = os.environ.get("MONITOR_MODE", "full").strip().lower()
     run_monitor_v4._apply_mode(mode)
 
-    # Normalize first so canonical URL cleanup cannot look like a new product.
+    # Normalize first so URL cleanup cannot look like a new product. Then
+    # migrate/filter the persisted state into catalog version 5 before change
+    # detection, so removing an old false positive cannot trigger alerts.
     run_monitor_v4._normalize_status_file()
+    _enrich_status_file()
     before = monitor.load_status().get("products", {})
 
     process_error = None
     try:
         _base_v4_main()
-        after = monitor.load_status().get("products", {})
+        enriched = _enrich_status_file()
+        after = enriched.get("products", {})
         _send_new_preorder_alerts(before, after)
     except Exception as exc:
         process_error = exc
