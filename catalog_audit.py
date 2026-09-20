@@ -4,6 +4,8 @@ from pathlib import Path
 
 import product_catalog
 
+# This audit intentionally runs against the current committed monitor snapshot.
+
 
 def main():
     status = json.loads(Path("status.json").read_text(encoding="utf-8"))
