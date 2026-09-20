@@ -11,6 +11,7 @@ from retail_prospects_wave8 import WAVE8_PROSPECTS, WAVE8_DIRECT_SEEDS
 from retail_prospects_wave9 import WAVE9_PROSPECTS, WAVE9_DIRECT_SEEDS
 from retail_prospects_wave10 import WAVE10_PROSPECTS, WAVE10_DIRECT_SEEDS
 from retail_prospects_wave11 import WAVE11_PROSPECTS, WAVE11_DIRECT_SEEDS
+from retail_prospects_wave12 import WAVE12_PROSPECTS, WAVE12_DIRECT_SEEDS
 
 
 # Add all expansion batches before v3 installs the shared prospect hooks.
@@ -26,6 +27,7 @@ for shop in (
     + WAVE9_PROSPECTS
     + WAVE10_PROSPECTS
     + WAVE11_PROSPECTS
+    + WAVE12_PROSPECTS
 ):
     if shop["id"] not in existing:
         german_prospects.PROSPECTS.append(shop)
@@ -95,7 +97,13 @@ monitor.shopify_variant_state = _shopify_orderable_preorder_state
 # Some retailers expose known 30th product pages more reliably than their
 # internal search. Keep discovery, but always add those concrete pages as seeds.
 DIRECT_SEEDS = {}
-for seed_map in (WAVE8_DIRECT_SEEDS, WAVE9_DIRECT_SEEDS, WAVE10_DIRECT_SEEDS, WAVE11_DIRECT_SEEDS):
+for seed_map in (
+    WAVE8_DIRECT_SEEDS,
+    WAVE9_DIRECT_SEEDS,
+    WAVE10_DIRECT_SEEDS,
+    WAVE11_DIRECT_SEEDS,
+    WAVE12_DIRECT_SEEDS,
+):
     for shop_id, urls in seed_map.items():
         DIRECT_SEEDS.setdefault(shop_id, []).extend(urls)
 
