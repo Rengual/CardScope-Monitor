@@ -14,6 +14,8 @@ on:
       - main
     paths:
       - ".github/workflows/private-control-center-sync.yml"
+      - ".github/control-center-sync-trigger"
+      - "dashboard/index.html"
 
 permissions:
   contents: read
@@ -40,8 +42,10 @@ jobs:
           from pathlib import Path
 
           status = json.loads(Path('status.json').read_text(encoding='utf-8'))
+          index_html = Path('dashboard/index.html').read_text(encoding='utf-8')
           shops = status.get('shops', {})
           products = status.get('products', {})
+          catalog = status.get('catalog', {})
 
           ok = 0
           failed = []
@@ -73,15 +77,23 @@ jobs:
               'failed_shops': len(failed),
               'success_ratio': round(ratio, 4),
               'products': len(products),
+              'catalog_products': len(catalog),
               'failed': failed,
               'latest_shop_timestamp': latest,
           }
-          payload = {'status': status, 'health': health}
+          payload = {
+              'status': status,
+              'health': health,
+              'index_html': index_html,
+          }
           Path('/tmp/control-center-payload.json').write_text(
               json.dumps(payload, ensure_ascii=False, separators=(',', ':')),
               encoding='utf-8',
           )
-          print(f'Private snapshot: {ok}/{total} Shops, {len(products)} Produkte, {health_name}')
+          print(
+              f'Private snapshot: {ok}/{total} Shops, '
+              f'{len(products)} Listings, {len(catalog)} Katalogprodukte, {health_name}'
+          )
           PY
 
       - name: Snapshot sicher übertragen
