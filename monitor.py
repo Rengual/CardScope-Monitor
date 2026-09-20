@@ -62,11 +62,31 @@ EXCLUDED_LANGUAGE_MARKERS = {
     "italian", "italienisch", "korean", "koreanisch", "chinese", "chinesisch",
     "portuguese", "portugiesisch", "polish", "polnisch",
 }
-STOCK_TRUE = {"in stock", "add to cart", "in den warenkorb", "auf lager", "auf lagernd", "available", "add"}
-STOCK_FALSE = {"sold out", "out of stock", "ausverkauft", "nicht vorrätig", "unavailable"}
-PREORDER_MARKERS = {"pre-order", "preorder", "vorbestellen", "vorbestellung", "pre-commande", "reserva", "preventa"}
-LOW_STOCK_MARKERS = {"low stock", "very low stock", "geringer bestand", "nur noch", "few left", "limited stock"}
-COMING_SOON_MARKERS = {"coming soon", "demnächst", "bald verfügbar", "verkauf startet bald", "noch nicht verfügbar", "not yet available"}
+STOCK_TRUE = {
+    "in stock", "add to cart", "in den warenkorb", "auf lager", "auf lagernd",
+    "available", "add", "op voorraad", "beschikbaar", "dostępny",
+    "dostępność - 3 dni", "in voorraad",
+}
+STOCK_FALSE = {
+    "sold out", "out of stock", "ausverkauft", "nicht vorrätig", "unavailable",
+    "uitverkocht", "niet op voorraad", "agotado", "indisponible",
+    "brak w magazynie", "wyprzedane", "no disponible",
+}
+PREORDER_MARKERS = {
+    "pre-order", "preorder", "pre order", "vorbestellen", "vorbestellung",
+    "pre-commande", "précommande", "reserva", "preventa",
+}
+LOW_STOCK_MARKERS = {
+    "low stock", "very low stock", "geringer bestand", "nur noch", "few left",
+    "limited stock", "only 1 left", "only 2 left", "only 3 left",
+    "beperkte voorraad",
+}
+COMING_SOON_MARKERS = {
+    "coming soon", "demnächst", "bald verfügbar", "bald erhältlich",
+    "bald vorbestellbar", "verkauf startet bald", "noch nicht verfügbar",
+    "not yet available", "binnenkort", "bientôt disponible",
+    "prochainement", "wkrótce", "zapytaj o dostępność",
+}
 
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
@@ -647,7 +667,10 @@ def main():
             print(f"{len(links)} Produktlinks gefunden")
             # A nearly empty result is suspicious and must not erase valid history.
             if len(links) < 1:
-                raise RuntimeError("verdächtig leere Produktsuche")
+                if shop.get("allow_empty"):
+                    print("Leere Produktsuche bei allow_empty=True – Shop wird als erreichbar gewertet")
+                else:
+                    raise RuntimeError("verdächtig leere Produktsuche")
 
             shop_products = {}
 
