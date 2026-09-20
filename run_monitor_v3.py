@@ -24,6 +24,7 @@ DEGRADED_PROSPECT_IDS = {
     "farmersshop",
     "vedes",
     "mueller",
+    "pokeice",
 }
 
 # Gildis' 30th category page used to be retained as if it were a product.
