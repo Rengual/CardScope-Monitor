@@ -43,12 +43,12 @@ SHOPS = [
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-etb", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": True, "fallback_discoveries": ["/products.json?limit=250", "/sitemap_products_1.xml?from=all&to=zzzz", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-etb", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap_products_1.xml?from=all&to=zzzz", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
-    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/collections/pre-orders", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
-    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "reader_fallback": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
+    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/collections/pre-orders", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
+    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
     {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 4, "discovery_timeout": 120, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml"]},
 ]
 
@@ -315,7 +315,7 @@ def discovery_links_from_markdown(text):
     return found
 
 
-def discover_product_links(shop):
+def discover_product_links(shop, known_product_urls=None):
     discovery_paths = [shop["discovery"]]
     page_count = int(shop.get("discovery_pages", 1))
     if page_count > 1:
@@ -330,6 +330,16 @@ def discover_product_links(shop):
     links = {}
     last_url = None
     last_error = None
+
+    # Persistently retain previously discovered product URLs. This lets us
+    # keep checking known products even when a shop blocks discovery endpoints.
+    known_product_urls = known_product_urls or []
+    for known_url in known_product_urls:
+        if urlparse(known_url).netloc != urlparse(shop["base"]).netloc:
+            continue
+        known_path = urlparse(known_url).path.lower()
+        if any(marker in known_path for marker in ("/products/", "/product/", "/product-page/", "/p/")):
+            links.setdefault(known_url.split("?")[0].split("#")[0], "")
     discovery_started = time.monotonic()
     discovery_timeout = int(shop.get("discovery_timeout", 0))
 
@@ -771,7 +781,7 @@ def format_message(product, transition):
     )
 
 
-def process_shop(shop, shop_old):
+def process_shop(shop, shop_old, known_product_urls=None):
     """Check one shop independently so slow shops cannot block the others."""
     shop_products = {}
     try:
@@ -779,7 +789,7 @@ def process_shop(shop, shop_old):
             raise TimeoutError("globales Laufzeitlimit erreicht")
 
         print(f"\n=== {shop['name']} ===")
-        links = discover_product_links(shop)
+        links = discover_product_links(shop, known_product_urls=known_product_urls)
         print(f"{len(links)} Produktlinks gefunden")
 
         if len(links) < 1:
@@ -886,9 +896,20 @@ def main():
     # blocked shop no longer delays every shop behind it.
     shop_workers = max(1, min(int(os.environ.get("SHOP_WORKERS", "8")), len(SHOPS)))
     results = []
+    known_urls_by_shop = {}
+    for url, product in old_products.items():
+        shop_id = product.get("shop_id")
+        if shop_id:
+            known_urls_by_shop.setdefault(shop_id, []).append(url)
+
     with ThreadPoolExecutor(max_workers=shop_workers) as executor:
         futures = {
-            executor.submit(process_shop, shop, old_shops.get(shop["id"], {})): shop
+            executor.submit(
+                process_shop,
+                shop,
+                old_shops.get(shop["id"], {}),
+                known_urls_by_shop.get(shop["id"], []),
+            ): shop
             for shop in SHOPS
         }
         for future in as_completed(futures):
