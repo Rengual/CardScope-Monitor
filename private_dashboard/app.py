@@ -15,6 +15,7 @@ DATA_DIR = Path(os.environ.get("CONTROL_CENTER_DATA_DIR", "/tmp/pokemon-30th-con
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 STATUS_FILE = DATA_DIR / "status.json"
 HEALTH_FILE = DATA_DIR / "monitor_health.json"
+UI_FILE = DATA_DIR / "index.html"
 
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 OIDC_AUDIENCE = "pokemon-30th-control-center"
@@ -51,7 +52,11 @@ def _load_json(primary: Path, fallback: Path, default):
 
 
 def _status():
-    return _load_json(STATUS_FILE, APP_DIR / "status.json", {"products": {}, "shops": {}})
+    return _load_json(
+        STATUS_FILE,
+        APP_DIR / "status.json",
+        {"products": {}, "shops": {}, "catalog": {}},
+    )
 
 
 def _derive_health(status):
@@ -81,6 +86,7 @@ def _derive_health(status):
         "failed_shops": len(failed),
         "success_ratio": round(ratio, 4),
         "products": len(status.get("products", {})) if isinstance(status, dict) else 0,
+        "catalog_products": len(status.get("catalog", {})) if isinstance(status, dict) else 0,
         "failed": failed,
         "latest_shop_timestamp": latest,
     }
@@ -187,6 +193,12 @@ def update_snapshot():
     if not isinstance(health, dict):
         health = _derive_health(status)
 
+    index_html = payload.get("index_html")
+    if index_html is not None:
+        if not isinstance(index_html, str) or "<html" not in index_html.lower() or "</html>" not in index_html.lower():
+            return jsonify({"ok": False, "error": "invalid index_html payload"}), 400
+        UI_FILE.write_text(index_html, encoding="utf-8")
+
     STATUS_FILE.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
     HEALTH_FILE.write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
     return jsonify({
@@ -194,14 +206,17 @@ def update_snapshot():
         "repository": claims.get("repository"),
         "run_id": claims.get("run_id"),
         "products": len(status.get("products", {})),
+        "catalog_products": len(status.get("catalog", {})),
         "shops": len(status.get("shops", {})),
+        "ui_updated": isinstance(index_html, str),
     })
 
 
 @app.get("/")
 @login_required
 def index():
-    return send_file(APP_DIR / "index.html", mimetype="text/html")
+    ui = UI_FILE if UI_FILE.exists() else APP_DIR / "index.html"
+    return send_file(ui, mimetype="text/html")
 
 
 @app.get("/status.json")
