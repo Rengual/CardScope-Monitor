@@ -219,7 +219,13 @@ def discover_product_links(shop):
 
     for a in soup.find_all("a", href=True):
         href = a["href"]
-        if "/products/" not in href and "/product/" not in href:
+        href_lower = href.lower()
+        if (
+            "/products/" not in href_lower
+            and "/product/" not in href_lower
+            and "30th-celebration" not in href_lower
+            and "30th-anniversary" not in href_lower
+        ):
             continue
         url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
         if urlparse(url).netloc != urlparse(shop["base"]).netloc:
@@ -359,12 +365,11 @@ def inspect_product(shop, url, link_title):
 
     # Only reject an explicit non-English language in the product title/URL or
     # an explicit language specification, not unrelated shop navigation.
-    explicit_language = " ".join(re.findall(
-        r"(?:language|langue|sprache|taal)\s*[:\-]?\s*.{0,40}",
-        page_text,
-        re.I
-    ))
-    if is_excluded_language(f"{title} {url} {explicit_language}"):
+    # Language filters elsewhere on the page must never invalidate an
+    # explicitly English shop/product. Only reject an explicit language marker
+    # attached to the product title/URL. For mixed-language shops, the relevance
+    # check above already requires English evidence.
+    if is_excluded_language(f"{title} {url}"):
         return None
 
     return {
