@@ -49,13 +49,7 @@ jobs:
       - name: Pokémon 30th Shops prüfen
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python -u run_monitor_v2.py
-
-      - name: Lagerbegriffe auditieren
-        if: github.event_name == 'push'
-        env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python -u audit_stock_labels.py
+        run: python -u run_monitor_v3.py
 
       - name: Status speichern
         run: |
