@@ -260,5 +260,32 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertEqual(enriched["catalog_meta"]["official_family_count"], 14)
 
 
+    def test_official_retailer_aliases_are_normalized(self):
+        cases = {
+            "POSTER_COLLECTION": "Pokemon 30th Anniversary Celebration Poster Box Englisch",
+            "TECH_STICKER_COLLECTION": "Pokemon 30th Celebration Tech Sticker Blister Lucario EN",
+            "TWO_PACK_BLISTER": "Pokemon 30th Celebration 2 Booster Blister Eevee EN",
+            "EX_BOX": "Pokemon 30th Celebration ex Collection EN",
+            "ULTRA_PREMIUM_COLLECTION": "Pokemon 30 Jahre Ultra-Premium-Kollektionen Nacht englisch",
+        }
+        for expected, title in cases.items():
+            with self.subTest(expected=expected, title=title):
+                self.assertEqual(catalog.detect_product_type(title), expected)
+                self.assertTrue(catalog.candidate_allowed(title))
+
+    def test_ex_tin_is_not_an_official_family(self):
+        product = {
+            "shop": "Example",
+            "shop_id": "example",
+            "title": "Pokemon 30th Celebration Sylveon ex Tin English",
+            "url": "https://example.test/products/pokemon-30th-sylveon-ex-tin-en",
+            "state": "PREORDER",
+            "available": False,
+            "price": "39.99",
+        }
+        self.assertIsNone(catalog.enrich_product(product))
+        self.assertFalse(catalog.candidate_allowed(product["title"], product["url"]))
+
+
 if __name__ == "__main__":
     unittest.main()

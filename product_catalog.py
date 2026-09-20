@@ -17,8 +17,9 @@ OFFICIAL_PRODUCTS = (
         "id": "TECH_STICKER_COLLECTION",
         "name": "Tech Sticker Collection",
         "patterns": (
-            r"\btech[ -]?sticker[ -]?(?:collection|kollektion)\b",
-            r"\bsticker[ -]?(?:collection|kollektion)\b",
+            r"\btech[ -]?sticker[ -]?(?:collection|kollektionen?)\b",
+            r"\bsticker[ -]?(?:collection|kollektionen?)\b",
+            r"\btech[ -]?sticker[ -]?(?:blister|box)\b",
         ),
     },
     {
@@ -27,28 +28,33 @@ OFFICIAL_PRODUCTS = (
         "patterns": (
             r"\b(?:2|two)[ -]?(?:pack[ -]?)?blister\b",
             r"\b2er[ -]?blister\b",
+            r"\b2[ -]?booster[ -]?blister\b",
         ),
     },
     {
         "id": "KNOCK_OUT_COLLECTION",
         "name": "Knock Out Collection",
-        "patterns": (r"\bknock[ -]?out[ -]?(?:collection|kollektion)\b",),
+        "patterns": (r"\bknock[ -]?out[ -]?(?:collection|kollektionen?)\b",),
     },
     {
         "id": "BINDER_COLLECTION",
         "name": "Binder Collection",
-        "patterns": (r"\bbinder[ -]?(?:collection|kollektion)\b",),
+        "patterns": (r"\bbinder[ -]?(?:collection|kollektionen?)\b",),
     },
     {
         "id": "POSTER_COLLECTION",
         "name": "Poster Collection",
-        "patterns": (r"\bposter[ -]?(?:collection|kollektion)\b",),
+        "patterns": (
+            r"\bposter[ -]?(?:collection|kollektionen?)\b",
+            r"\bposter[ -]?box\b",
+        ),
     },
     {
         "id": "EX_BOX",
         "name": "Pokémon ex Box",
         "patterns": (
             r"\bex[ -]?box\b",
+            r"\bex[ -]?(?:collection|kollektionen?)\b",
             r"\b(?:sylveon|greninja)[ -]?ex\b.*\bbox\b",
             r"\bbox\b.*\b(?:sylveon|greninja)[ -]?ex\b",
         ),
@@ -93,27 +99,27 @@ OFFICIAL_PRODUCTS = (
         "id": "DITTO_PREMIUM_COLLECTION",
         "name": "Ditto Premium Collection",
         "patterns": (
-            r"\bditto\b.*\bpremium[ -]?(?:collection|kollektion)\b",
-            r"\bpremium[ -]?(?:collection|kollektion)\b.*\bditto\b",
-            r"\bditto[ -]?(?:collection|kollektion)\b",
+            r"\bditto\b.*\bpremium[ -]?(?:collection|kollektionen?)\b",
+            r"\bpremium[ -]?(?:collection|kollektionen?)\b.*\bditto\b",
+            r"\bditto[ -]?(?:collection|kollektionen?)\b",
         ),
     },
     {
         "id": "ULTRA_PREMIUM_COLLECTION",
         "name": "Ultra-Premium Collection—Day & Night",
         "patterns": (
-            r"\bultra[ -]?premium[ -]?(?:collection|kollektion)\b",
+            r"\bultra[ -]?premium[ -]?(?:collection|kollektionen?)\b",
             r"\bupc\b",
-            r"\bpremium[ -]?(?:collection|kollektion)\b.*\b(?:day|night|tag|nacht)\b",
-            r"\b(?:day|night|tag|nacht)\b.*\bpremium[ -]?(?:collection|kollektion)\b",
+            r"\bpremium[ -]?(?:collection|kollektionen?)\b.*\b(?:day|night|tag|nacht)\b",
+            r"\b(?:day|night|tag|nacht)\b.*\bpremium[ -]?(?:collection|kollektionen?)\b",
         ),
     },
     {
         "id": "FIGURE_COLLECTION",
         "name": "Figure Collection—Mew & Mewtwo",
         "patterns": (
-            r"\bfigure[ -]?(?:collection|kollektion)\b",
-            r"\bfigur[ -]?(?:collection|kollektion)\b",
+            r"\bfigure[ -]?(?:collection|kollektionen?)\b",
+            r"\bfigur[ -]?(?:collection|kollektionen?)\b",
         ),
     },
 )
@@ -125,7 +131,7 @@ TYPE_LABELS["OTHER"] = "Nicht offiziell zugeordnet"
 NON_POKEMON_MARKERS = (
     "spider man", "spider-man", "marvel", "magic the gathering", "mtg",
     "yu-gi-oh", "yugioh", "one piece", "lorcana", "star wars",
-    "dragon ball", "digimon", "flesh and blood", "fab tcg",
+    "dragon ball", "digimon", "flesh and blood", "fab tcg", "jurassic park",
 )
 
 STATE_PRIORITY = {
