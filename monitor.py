@@ -43,13 +43,13 @@ SHOPS = [
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/products.json?limit=250", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
-    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/collections/all", "assume_english": False, "broad_discovery": True, "allow_empty": False, "discovery_pages": 6, "discovery_keyword_filter": True},
-    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/30th-celebration/", "assume_english": False},
-    {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": False, "discovery_pages": 6, "discovery_keyword_filter": True},
+    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": False, "discovery_pages": 1, "discovery_keyword_filter": True},
+    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False},
+    {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 6, "discovery_keyword_filter": True},
 ]
 
 ENGLISH_MARKERS = {
@@ -66,7 +66,7 @@ STOCK_TRUE = {"in stock", "add to cart", "in den warenkorb", "auf lager", "auf l
 STOCK_FALSE = {"sold out", "out of stock", "ausverkauft", "nicht vorrätig", "unavailable"}
 PREORDER_MARKERS = {"pre-order", "preorder", "vorbestellen", "vorbestellung", "pre-commande", "reserva", "preventa"}
 LOW_STOCK_MARKERS = {"low stock", "very low stock", "geringer bestand", "nur noch", "few left", "limited stock"}
-COMING_SOON_MARKERS = {"coming soon", "demnächst", "bald verfügbar", "not yet available", "noch nicht verfügbar"}
+COMING_SOON_MARKERS = {"coming soon", "demnächst", "bald verfügbar", "verkauf startet bald", "noch nicht verfügbar", "not yet available"}
 
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
@@ -317,6 +317,7 @@ def discover_product_links(shop):
                             url = urljoin(fallback_url, f"/products/{handle}").split("?")[0].split("#")[0]
                             if urlparse(url).netloc == urlparse(shop["base"]).netloc:
                                 links.setdefault(url, title)
+                                CATALOG_PRODUCTS[url] = item
 
                 else:
                     soup = BeautifulSoup(response.text, "html.parser")
@@ -362,6 +363,57 @@ def discover_product_links(shop):
         raise RuntimeError(f"Keine Produktlinks auf {last_url}")
 
     return links
+
+
+def catalog_product_state(shop, url, link_title):
+    item = CATALOG_PRODUCTS.get(url)
+    if not isinstance(item, dict):
+        return None
+
+    title = normalized_text(item.get("title") or link_title)
+    variants = item.get("variants") or []
+    if not variants:
+        return None
+
+    option_names = item.get("options") or []
+    english_variants = []
+    for v in variants:
+        context = variant_language(v, option_names)
+        if not is_excluded_language(context) and is_english_context(context):
+            english_variants.append(v)
+
+    if not english_variants:
+        if not product_is_relevant(title, title, shop, url):
+            return None
+        english_variants = variants
+
+    available = [v for v in english_variants if v.get("available") is True]
+    preorder = any(x in title.lower() for x in PREORDER_MARKERS)
+
+    if available:
+        state = "IN_STOCK"
+        variant_text = " ".join(variant_language(v, option_names) for v in available).lower()
+        if any(x in variant_text for x in LOW_STOCK_MARKERS):
+            state = "LOW_STOCK"
+    else:
+        state = "PREORDER" if preorder else "OUT_OF_STOCK"
+
+    price = ""
+    for v in english_variants:
+        if v.get("price") is not None:
+            price = str(v["price"])
+            break
+
+    return {
+        "shop": shop["name"],
+        "shop_id": shop["id"],
+        "title": title,
+        "url": url,
+        "state": state,
+        "available": state in {"IN_STOCK", "LOW_STOCK"},
+        "price": price,
+    }
+
 
 def parse_json_ld(soup):
     data = []
