@@ -1560,288 +1560,305 @@
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-espeon-ex": {
       "available": false,
-      "price": "39.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Battle Deck: Espeon EX",
+      "title": "pokemon 30th celebration battle deck espeon ex",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-espeon-ex"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-umbreon-ex": {
       "available": false,
-      "price": "39.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Battle Deck: Umbreon EX",
+      "title": "pokemon 30th celebration battle deck umbreon ex",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-umbreon-ex"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-booster-bundle": {
+      "available": false,
+      "price": "",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "pokemon 30th celebration booster bundle",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-booster-bundle"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-alolan-exeggutor-mew": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Day - Alolan Exeggutor & Mew",
+      "title": "pokemon 30th celebration mini tin day alolan exeggutor mew",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-alolan-exeggutor-mew"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-espeon-meowth": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Day - Espeon & Meowth",
+      "title": "pokemon 30th celebration mini tin day espeon meowth",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-espeon-meowth"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-lapras-drifloon": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Day - Lapras & Drifloon",
+      "title": "pokemon 30th celebration mini tin day lapras drifloon",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-lapras-drifloon"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-moltres-articuno": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Day - Moltres & Articuno",
+      "title": "pokemon 30th celebration mini tin day moltres articuno",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-moltres-articuno"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-pikachu-vivillon": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Day - Pikachu & Vivillon",
+      "title": "pokemon 30th celebration mini tin day pikachu vivillon",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-day-pikachu-vivillon"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-greninja-illumise": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Night - Greninja & Illumise",
+      "title": "pokemon 30th celebration mini tin night greninja illumise",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-greninja-illumise"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-mewtwo-scraggy": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Night - Mewtwo & Scraggy",
+      "title": "pokemon 30th celebration mini tin night mewtwo scraggy",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-mewtwo-scraggy"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-pikachu-amped-form-toxtricity": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Night - Pikachu & Amped Form Toxtricity",
+      "title": "pokemon 30th celebration mini tin night pikachu amped form toxtricity",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-pikachu-amped-form-toxtricity"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-umbreon-alolan-meowth": {
+      "available": false,
+      "price": "",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "pokemon 30th celebration mini tin night umbreon alolan meowth",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-umbreon-alolan-meowth"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-zapdos-hisuian-zorua": {
       "available": false,
-      "price": "34.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Mini Tin: Night - Zapdos & Hisuian Zorua",
+      "title": "pokemon 30th celebration mini tin night zapdos hisuian zorua",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-zapdos-hisuian-zorua"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-collection-ditto": {
       "available": false,
-      "price": "154.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Premium Collection: Ditto",
+      "title": "pokemon 30th celebration premium collection ditto",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-collection-ditto"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mew": {
       "available": false,
-      "price": "99.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Premium Figure Collection: Mew",
+      "title": "pokemon 30th celebration premium figure collection mew",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mew"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mewtwo": {
       "available": false,
-      "price": "99.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Premium Figure Collection: Mewtwo",
+      "title": "pokemon 30th celebration premium figure collection mewtwo",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mewtwo"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-tech-sticker-box-alolan-exeggutor": {
-      "available": true,
-      "price": "39.99",
+      "available": false,
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
-      "state": "IN_STOCK",
-      "title": "Pokemon 30th Celebration - Tech Sticker Box: Alolan Exeggutor",
+      "state": "UNKNOWN",
+      "title": "pokemon 30th celebration tech sticker box alolan exeggutor",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-tech-sticker-box-alolan-exeggutor"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-tech-sticker-box-lucario": {
-      "available": true,
-      "price": "39.99",
+      "available": false,
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
-      "state": "IN_STOCK",
-      "title": "Pokemon 30th Celebration - Tech Sticker Box: Lucario",
+      "state": "UNKNOWN",
+      "title": "pokemon 30th celebration tech sticker box lucario",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-tech-sticker-box-lucario"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-ultra-premium-collection-day": {
       "available": false,
-      "price": "519.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Ultra Premium Collection: Day",
+      "title": "pokemon 30th celebration ultra premium collection day",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-ultra-premium-collection-day"
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-ultra-premium-collection-night": {
       "available": false,
-      "price": "519.99",
+      "price": "",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
       "state": "UNKNOWN",
-      "title": "Pokemon 30th Celebration - Ultra Premium Collection: Night",
+      "title": "pokemon 30th celebration ultra premium collection night",
       "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-ultra-premium-collection-night"
     }
   },
   "shops": {
     "bazaarofmagic": {
-      "failures": 11,
+      "failures": 12,
       "last_error": "Keine Produktlinks auf https://www.bazaarofmagic.eu/en-WW/search?query=30th%20Celebration",
-      "last_failure": 1789892996,
+      "last_failure": 1789893180,
       "name": "Bazaar of Magic",
       "ok": false,
       "product_count": 0
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789892973,
+      "last_success": 1789893155,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789892947,
+      "last_success": 1789893128,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789893011,
+      "last_success": 1789893192,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789892984,
+      "last_success": 1789893167,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789892976,
+      "last_success": 1789893159,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789893002,
+      "last_success": 1789893185,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789892952,
+      "last_success": 1789893133,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789892958,
+      "last_success": 1789893141,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789892953,
+      "last_success": 1789893134,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789892955,
+      "last_success": 1789893137,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789892993,
+      "last_success": 1789893177,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789893020,
+      "last_success": 1789893205,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789892992,
+      "last_success": 1789893175,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789892950,
+      "last_success": 1789893130,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789892979,
+      "last_success": 1789893162,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
-      "failures": 2,
-      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789892981,
+      "failures": 0,
+      "last_success": 1789893163,
       "name": "Spellenhuis",
-      "ok": false,
-      "product_count": 18
+      "ok": true,
+      "product_count": 20
     },
     "squarecard": {
       "failures": 5,
@@ -1852,25 +1869,25 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 11,
+      "failures": 12,
       "last_error": "423 Client Error: Locked for url: https://thetcgdistro.com/de/collections/pokemon-booster-box-pre-order",
-      "last_failure": 1789893006,
+      "last_failure": 1789893188,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
-      "failures": 11,
+      "failures": 12,
       "last_error": "Keine Produktlinks auf https://www.tcgshop.eu/search?q=30th%20Celebration",
-      "last_failure": 1789893011,
+      "last_failure": 1789893192,
       "name": "TCGshop",
       "ok": false,
       "product_count": 0
     },
     "tcgviert": {
-      "failures": 5,
+      "failures": 6,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789892995,
+      "last_failure": 1789893179,
       "name": "TCGviert",
       "ok": false,
       "product_count": 1
