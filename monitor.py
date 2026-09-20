@@ -237,18 +237,11 @@ def reader_proxy_urls(url):
         google_url += "?" + parsed.query
     google_url += ("&" if "?" in google_url else "?") + "_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en"
 
-    # Public reverse proxies are only a last-resort transport fallback for
-    # shops that block GitHub-hosted runners. AllOrigins supports a raw GET
-    # endpoint and is useful here because it returns the upstream HTML without
-    # requiring a browser-side CORS request.
-    allorigins_url = (
-        "https://api.allorigins.win/raw?url=" + quote(url, safe="")
-    )
-
+    # Keep the fallback chain short. Public proxy services can be slower and
+    # less reliable than the shop itself; one or two fallbacks are enough.
     return [
         "https://r.jina.ai/http://" + target,
         google_url,
-        allorigins_url,
     ]
 
 
@@ -292,7 +285,8 @@ def fetch(url, attempts=2, reader_fallback=False):
 
     if reader_fallback and blocked_status in (403, 423):
         reader_errors = []
-        for proxy_url in reader_proxy_urls(url):
+        proxy_limit = int(os.environ.get("READER_PROXY_LIMIT", "2"))
+        for proxy_url in reader_proxy_urls(url)[:max(1, proxy_limit)]:
             try:
                 if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
                     raise TimeoutError("globales Laufzeitlimit erreicht")
@@ -777,11 +771,107 @@ def format_message(product, transition):
     )
 
 
+def process_shop(shop, shop_old):
+    """Check one shop independently so slow shops cannot block the others."""
+    shop_products = {}
+    try:
+        if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
+            raise TimeoutError("globales Laufzeitlimit erreicht")
+
+        print(f"\n=== {shop['name']} ===")
+        links = discover_product_links(shop)
+        print(f"{len(links)} Produktlinks gefunden")
+
+        if len(links) < 1:
+            if shop.get("allow_empty"):
+                print("Leere Produktsuche bei allow_empty=True – Shop wird als erreichbar gewertet")
+            else:
+                raise RuntimeError("verdächtig leere Produktsuche")
+
+        if shop.get("listing_only"):
+            discovery_url = urljoin(shop["base"], shop["discovery"])
+            listing_response = fetch(discovery_url)
+            listing_soup = BeautifulSoup(listing_response.text, "html.parser")
+            for url, link_title in links.items():
+                anchor = None
+                target_path = urlparse(url).path.rstrip("/")
+                for candidate in listing_soup.find_all("a", href=True):
+                    candidate_url = urljoin(discovery_url, candidate["href"]).split("?")[0].split("#")[0]
+                    if urlparse(candidate_url).path.rstrip("/") == target_path:
+                        anchor = candidate
+                        break
+                if not anchor:
+                    continue
+                container = anchor
+                for _ in range(6):
+                    parent = container.parent
+                    if parent is None:
+                        break
+                    parent_text = normalized_text(parent.get_text(" ", strip=True))
+                    if len(parent_text) <= 1200:
+                        container = parent
+                    else:
+                        break
+                product = inspect_listing_product(shop, url, link_title, container.get_text(" ", strip=True))
+                if product:
+                    shop_products[url] = product
+        else:
+            max_workers = int(shop.get("max_workers", 6))
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                futures = {
+                    executor.submit(inspect_product, shop, url, link_title): (url, link_title)
+                    for url, link_title in links.items()
+                }
+                for future in as_completed(futures):
+                    url, link_title = futures[future]
+                    try:
+                        product = future.result()
+                        if product:
+                            shop_products[url] = product
+                    except Exception as exc:
+                        print(f"Produktfehler {url}: {exc}")
+
+        if not shop_products and not shop.get("allow_empty"):
+            raise RuntimeError("Keine relevanten englischen 30th-Produkte erkannt")
+
+        return {
+            "shop_id": shop["id"],
+            "name": shop["name"],
+            "base": shop["base"],
+            "products": shop_products,
+            "successful": True,
+            "recovered": shop_old.get("ok") is False and shop_old.get("failures", 0) >= 3,
+            "status": {
+                "name": shop["name"],
+                "failures": 0,
+                "ok": True,
+                "last_success": int(time.time()),
+                "product_count": len(shop_products),
+            },
+        }
+    except Exception as exc:
+        failures = int(shop_old.get("failures", 0)) + 1
+        print(f"SHOP-FEHLER ({failures}): {exc}")
+        return {
+            "shop_id": shop["id"],
+            "name": shop["name"],
+            "base": shop["base"],
+            "products": {},
+            "successful": False,
+            "recovered": False,
+            "status": {
+                "name": shop["name"],
+                "failures": failures,
+                "ok": False,
+                "last_error": str(exc),
+                "last_failure": int(time.time()),
+                "product_count": shop_old.get("product_count", 0),
+            },
+        }
+
+
 def main():
     global RUN_DEADLINE
-    # GitHub Actions runs this monitor every few minutes. Stop starting new
-    # HTTP work after 4.5 minutes so a slow/blocking shop cannot overrun the
-    # next scheduled run.
     RUN_DEADLINE = time.monotonic() + int(os.environ.get("MONITOR_MAX_SECONDS", "270"))
     old = load_status()
     old_products = old.get("products", {})
@@ -790,128 +880,52 @@ def main():
     notifications = []
     successful_shop_count = 0
     recovered_shop_ids = set()
+    successful_shop_ids = set()
 
-    for shop in SHOPS:
-        if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
-            print("Globales Laufzeitlimit erreicht – keine weiteren Shops starten.")
-            break
-        print(f"\n=== {shop['name']} ===")
-        shop_old = old_shops.get(shop["id"], {})
-        try:
-            links = discover_product_links(shop)
-            print(f"{len(links)} Produktlinks gefunden")
-            # A nearly empty result is suspicious and must not erase valid history.
-            if len(links) < 1:
-                if shop.get("allow_empty"):
-                    print("Leere Produktsuche bei allow_empty=True – Shop wird als erreichbar gewertet")
-                else:
-                    raise RuntimeError("verdächtig leere Produktsuche")
+    # Run shops concurrently. This is the main runtime improvement: one
+    # blocked shop no longer delays every shop behind it.
+    shop_workers = max(1, min(int(os.environ.get("SHOP_WORKERS", "8")), len(SHOPS)))
+    results = []
+    with ThreadPoolExecutor(max_workers=shop_workers) as executor:
+        futures = {
+            executor.submit(process_shop, shop, old_shops.get(shop["id"], {})): shop
+            for shop in SHOPS
+        }
+        for future in as_completed(futures):
+            results.append(future.result())
 
-            shop_products = {}
+    # Keep log/status processing deterministic even though network work was parallel.
+    order = {shop["id"]: i for i, shop in enumerate(SHOPS)}
+    results.sort(key=lambda result: order.get(result["shop_id"], len(SHOPS)))
 
-            # Spellenhuis rate-limits individual product pages with HTTP 429.
-            # For listing_only shops we therefore inspect the already fetched
-            # category/search page and never open the individual product URLs.
-            if shop.get("listing_only"):
-                discovery_url = urljoin(shop["base"], shop["discovery"])
-                listing_response = fetch(discovery_url)
-                listing_soup = BeautifulSoup(listing_response.text, "html.parser")
-                for url, link_title in links.items():
-                    anchor = None
-                    target_path = urlparse(url).path.rstrip("/")
-                    for candidate in listing_soup.find_all("a", href=True):
-                        candidate_url = urljoin(discovery_url, candidate["href"]).split("?")[0].split("#")[0]
-                        if urlparse(candidate_url).path.rstrip("/") == target_path:
-                            anchor = candidate
-                            break
-                    if not anchor:
-                        continue
-                    container = anchor
-                    for _ in range(6):
-                        parent = container.parent
-                        if parent is None:
-                            break
-                        parent_text = normalized_text(parent.get_text(" ", strip=True))
-                        if len(parent_text) <= 1200:
-                            container = parent
-                        else:
-                            break
-                    product = inspect_listing_product(
-                        shop, url, link_title, container.get_text(" ", strip=True)
-                    )
-                    if product:
-                        shop_products[url] = product
-            else:
-                # Product pages are I/O-bound. Parallelize them so the full
-                # cycle can fit reliably inside the 5-minute schedule.
-                max_workers = int(shop.get("max_workers", 6))
-                with ThreadPoolExecutor(max_workers=max_workers) as executor:
-                    futures = {
-                        executor.submit(inspect_product, shop, url, link_title): (url, link_title)
-                        for url, link_title in links.items()
-                    }
-                    for future in as_completed(futures):
-                        url, link_title = futures[future]
-                        try:
-                            product = future.result()
-                            if product:
-                                shop_products[url] = product
-                        except Exception as exc:
-                            print(f"Produktfehler {url}: {exc}")
-
-
-            if not shop_products and not shop.get("allow_empty"):
-                raise RuntimeError("Keine relevanten englischen 30th-Produkte erkannt")
-
+    for result in results:
+        old_shops[result["shop_id"]] = result["status"]
+        if result["successful"]:
             successful_shop_count += 1
-            current.update(shop_products)
-            old_shops[shop["id"]] = {
-                "name": shop["name"],
-                "failures": 0,
-                "ok": True,
-                "last_success": int(time.time()),
-                "product_count": len(shop_products),
-            }
-
-            if shop_old.get("ok") is False and shop_old.get("failures", 0) >= 3:
-                recovered_shop_ids.add(shop["id"])
+            successful_shop_ids.add(result["shop_id"])
+            current.update(result["products"])
+            if result["recovered"]:
+                recovered_shop_ids.add(result["shop_id"])
                 notifications.append((
                     "✅ Pokémon Monitor: Shop wieder erreichbar",
-                    f"{shop['name']} ist wieder erreichbar.\nProdukte erkannt: {len(shop_products)}",
-                    shop["base"],
+                    f"{result['name']} ist wieder erreichbar.\nProdukte erkannt: {len(result['products'])}",
+                    result["base"],
                 ))
-
-        except Exception as exc:
-            failures = int(shop_old.get("failures", 0)) + 1
-            old_shops[shop["id"]] = {
-                "name": shop["name"],
-                "failures": failures,
-                "ok": False,
-                "last_error": str(exc),
-                "last_failure": int(time.time()),
-                "product_count": shop_old.get("product_count", 0),
-            }
-            print(f"SHOP-FEHLER ({failures}): {exc}")
-            if failures == 3:
-                notifications.append((
-                    "⚠️ Pokémon Monitor: Shop-Fehler",
-                    f"{shop['name']} konnte 3 Läufe hintereinander nicht geprüft werden.\nFehler: {exc}",
-                    shop["base"],
-                ))
+        elif result["status"]["failures"] == 3:
+            notifications.append((
+                "⚠️ Pokémon Monitor: Shop-Fehler",
+                f"{result['name']} konnte 3 Läufe hintereinander nicht geprüft werden.\nFehler: {result['status'].get('last_error', '')}",
+                result["base"],
+            ))
 
     if successful_shop_count == 0:
         raise RuntimeError("Kein Shop konnte erfolgreich geprüft werden")
 
-    # Preserve previous products for failed shops. Never convert a failed/empty
-    # scrape into mass out-of-stock events.
-    successful_ids = {
-        p["shop_id"] for p in current.values()
-    }
+    # Preserve previous products only for shops that actually failed.
     for url, old_product in old_products.items():
-        if old_product.get("shop_id") not in successful_ids:
+        if old_product.get("shop_id") not in successful_shop_ids:
             current.setdefault(url, old_product)
 
-    # First run: save baseline, no stock notifications.
     if not old_products:
         save_status({"products": current, "shops": old_shops, "version": 3})
         print(f"Erster Lauf: {len(current)} englische Produkte gespeichert.")
@@ -920,8 +934,6 @@ def main():
     for url, product in current.items():
         previous = old_products.get(url)
         if previous is None:
-            # Recovered shops are re-baselined first to avoid a flood of
-            # "new product" alerts for products already known before the outage.
             if product.get("shop_id") in recovered_shop_ids:
                 continue
             if product["state"] in {"IN_STOCK", "LOW_STOCK"}:
@@ -934,9 +946,7 @@ def main():
 
         old_state = previous.get("state")
         new_state = product.get("state")
-
         restock = old_state in {"OUT_OF_STOCK", "UNKNOWN", "PREORDER", "COMING_SOON"} and new_state in {"IN_STOCK", "LOW_STOCK"}
-
         if restock:
             notifications.append((
                 "🚨 30th Celebration RESTOCK!",
@@ -944,7 +954,6 @@ def main():
                 product["url"],
             ))
 
-    # Deduplicate alerts by URL + state transition.
     seen = set()
     for title, message, click_url in notifications:
         key = (click_url, title)
