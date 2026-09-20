@@ -1,0 +1,41 @@
+name: One-time dashboard price fix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dashboard-price-fix.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Fix empty price handling
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path('dashboard/index.html')
+          text = path.read_text(encoding='utf-8')
+          old = "const fmtPrice=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n):'—'};"
+          new = "const priceNumber=v=>{const raw=String(v??'').trim().replace(',','.');if(!raw)return NaN;const n=Number(raw);return Number.isFinite(n)?n:NaN};\\nconst fmtPrice=v=>{const n=priceNumber(v);return Number.isFinite(n)?new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n):'—'};"
+          old2 = "const numericPrices=item=>(item.listings||[]).map(x=>Number(String(x.price??'').replace(',','.'))).filter(Number.isFinite);"
+          new2 = "const numericPrices=item=>(item.listings||[]).map(x=>priceNumber(x.price)).filter(Number.isFinite);"
+          old3 = "function minNumber(v){const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?n:Infinity}"
+          new3 = "function minNumber(v){const n=priceNumber(v);return Number.isFinite(n)?n:Infinity}"
+          for before, after in ((old,new),(old2,new2),(old3,new3)):
+              if before not in text:
+                  raise SystemExit('expected dashboard snippet not found')
+              text = text.replace(before, after, 1)
+          path.write_text(text, encoding='utf-8')
+          PY
+          git config user.name "Pokémon 30th Monitor"
+          git config user.email "actions@github.com"
+          git add dashboard/index.html
+          git commit -m "Fix missing prices in Control Center"
+          git push origin main
