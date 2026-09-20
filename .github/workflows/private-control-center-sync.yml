@@ -9,6 +9,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/private-control-center-sync.yml"
 
 permissions:
   contents: read
@@ -80,7 +85,6 @@ jobs:
           PY
 
       - name: Snapshot sicher übertragen
-        continue-on-error: true
         env:
           CONTROL_CENTER_URL: https://private-control-center-production.up.railway.app
         run: |
