@@ -19,17 +19,21 @@ jobs:
           python-version: "3.12"
       - name: Abhängigkeiten installieren
         run: python -m pip install --disable-pip-version-check requests beautifulsoup4
-      - name: Problemshops ausgeben
+      - name: Problemshops und Recovery-Pfade prüfen
         env:
           NTFY_TOPIC: audit-dummy
         run: |
           python - <<'PY'
-          import json
+          import json, re
+          from concurrent.futures import ThreadPoolExecutor, as_completed
           from pathlib import Path
+          from urllib.parse import urljoin
+          import requests
           import run_monitor_v4
 
           status=json.loads(Path('status.json').read_text(encoding='utf-8'))
           shop_status=status.get('shops',{})
+          products=status.get('products',{})
           cfg={s['id']:s for s in run_monitor_v4.monitor.SHOPS}
           blocked=set(run_monitor_v4.BLOCKED)
           degraded=set(run_monitor_v4.DEGRADED_PROSPECT_IDS)
@@ -43,15 +47,36 @@ jobs:
           print('PROBLEM_COUNT',len(bad))
           for sid,e,c,lane in bad:
               print('---')
-              print('ID',sid)
-              print('NAME',e.get('name') or c.get('name'))
-              print('LANE',lane)
-              print('FAILURES',e.get('failures'))
+              print('ID',sid,'NAME',e.get('name') or c.get('name'),'LANE',lane,'FAILURES',e.get('failures'),'PRODUCT_COUNT',e.get('product_count'))
               print('ERROR',e.get('last_error'))
-              print('PRODUCT_COUNT',e.get('product_count'))
-              print('BASE',c.get('base'))
-              print('DISCOVERY',c.get('discovery'))
-              print('ALLOW_EMPTY',c.get('allow_empty'))
-              print('READER_FALLBACK',c.get('reader_fallback'))
-              print('FALLBACKS',c.get('fallback_discoveries'))
+
+          headers={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36","Accept":"text/html,application/xhtml+xml,application/json"}
+          def fetch_probe(url, reader=False):
+              target=('https://r.jina.ai/http://'+url.split('://',1)[1]) if reader else url
+              try:
+                  r=requests.get(target,headers=headers,timeout=(5,12),allow_redirects=True)
+                  text=r.text[:250000]
+                  return {"status":r.status_code,"len":len(r.text),"url":r.url,"pokemon":bool(re.search(r'pok[eé]mon',text,re.I)),"thirty":bool(re.search(r'\b30th\b|30th[- ]?(?:anniversary|celebration)|30\s*jahre',text,re.I)),"product_refs":len(re.findall(r'/(?:products?|product-page|p)/',text,re.I))}
+              except Exception as exc:
+                  return {"error":str(exc)}
+
+          def probe(item):
+              sid,e,c,lane=item
+              if not c.get('base'):
+                  return sid,{"note":"not currently configured"}
+              discovery=urljoin(c['base'],c.get('discovery') or '/')
+              known=[u for u,p in products.items() if isinstance(p,dict) and p.get('shop_id')==sid][:2]
+              result={"discovery":discovery,"direct":fetch_probe(discovery),"reader":fetch_probe(discovery,True),"known":[]}
+              for u in known:
+                  result['known'].append({"url":u,"direct":fetch_probe(u),"reader":fetch_probe(u,True)})
+              return sid,result
+
+          print('=== RECOVERY_PROBES ===')
+          with ThreadPoolExecutor(max_workers=8) as ex:
+              futs={ex.submit(probe,x):x[0] for x in bad}
+              rows={}
+              for f in as_completed(futs):
+                  sid,res=f.result(); rows[sid]=res
+          for sid,_,_,_ in bad:
+              print('PROBE',sid,json.dumps(rows.get(sid),ensure_ascii=False,sort_keys=True))
           PY
