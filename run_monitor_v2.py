@@ -1,5 +1,6 @@
 import builtins
 import json
+import os
 import re
 import threading
 from urllib.parse import quote, urljoin, urlparse
@@ -312,4 +313,19 @@ monitor.process_shop = process_shop
 
 
 if __name__ == "__main__":
+    mode = os.environ.get("MONITOR_MODE", "full").strip().lower()
+    if mode == "main":
+        monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop["id"] not in BLOCKED]
+        print("Monitor-Modus: stabil – 20 Shops, blockierte Shops werden in diesem Lauf übersprungen")
+    elif mode == "blocked":
+        # Keep one reliable sentinel shop in the reduced run so monitor.main()
+        # can persist failure counters even when all three degraded shops fail.
+        sentinel_id = "cardsrfun"
+        monitor.SHOPS[:] = [
+            shop for shop in monitor.SHOPS
+            if shop["id"] in BLOCKED or shop["id"] == sentinel_id
+        ]
+        print("Monitor-Modus: degraded – 3 blockierte Shops + CardsRfun-Sentinel")
+    else:
+        print("Monitor-Modus: vollständig – alle Shops")
     monitor.main()
