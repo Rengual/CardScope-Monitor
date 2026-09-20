@@ -41,9 +41,9 @@ SHOPS = [
     {"id": "poketcgcenter", "name": "PokéTCGCenter", "base": "https://poketcgcenter.com", "discovery": "/?s=30th+Celebration", "assume_english": False},
     {"id": "pokeelite", "name": "PokéElite TCG", "base": "https://pokeelitetcg.com", "discovery": "/en/collections/30-aniversario", "assume_english": False},
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
-    {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/search?query=Pokemon%2030th%20Celebration", "assume_english": False, "broad_discovery": True, "allow_empty": True},
+    {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": True},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://www.thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": True, "fallback_discoveries": ["/de/collections/pokemon-pre-order", "/de/collections/pokemon-booster-box-pre-order", "/sitemap_products_1.xml"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
@@ -220,45 +220,91 @@ def fetch(url, attempts=3):
 
 
 def discover_product_links(shop):
-    discovery_url = urljoin(shop["base"], shop["discovery"])
-    response = fetch(discovery_url)
-    soup = BeautifulSoup(response.text, "html.parser")
+    discovery_paths = [shop["discovery"]]
+    page_count = int(shop.get("discovery_pages", 1))
+    if page_count > 1:
+        discovery_paths = []
+        for page in range(1, page_count + 1):
+            sep = "&" if "?" in shop["discovery"] else "?"
+            discovery_paths.append(f'{shop["discovery"]}{sep}page={page}')
+
     links = {}
+    last_url = None
+    last_error = None
 
-    for a in soup.find_all("a", href=True):
-        href = a["href"]
-        href_lower = href.lower()
-        label = normalized_text(a.get_text(" ", strip=True))
-        is_product_url = (
-            "/products/" in href_lower
-            or "/product/" in href_lower
-            or "/product-page/" in href_lower
-        )
-        is_30th_url = "30th-celebration" in href_lower or "30th-anniversary" in href_lower
-        is_30th_label = bool(re.search(r"\b30th\b", label.lower()))
-        if shop.get("broad_discovery"):
-            if not is_product_url:
+    for discovery_path in discovery_paths:
+        discovery_url = urljoin(shop["base"], discovery_path)
+        last_url = discovery_url
+        try:
+            response = fetch(discovery_url)
+        except Exception as exc:
+            last_error = exc
+            continue
+
+        soup = BeautifulSoup(response.text, "html.parser")
+        for a in soup.find_all("a", href=True):
+            href = a["href"]
+            href_lower = href.lower()
+            label = normalized_text(a.get_text(" ", strip=True))
+            is_product_url = (
+                "/products/" in href_lower
+                or "/product/" in href_lower
+                or "/product-page/" in href_lower
+                or "/p/" in href_lower
+            )
+            is_30th_url = "30th-celebration" in href_lower or "30th-anniversary" in href_lower
+            is_30th_label = bool(re.search(r"\b30th\b", label.lower()))
+
+            if shop.get("broad_discovery"):
+                if not is_product_url:
+                    continue
+                if shop.get("discovery_keyword_filter") and not (is_30th_label or is_30th_url):
+                    continue
+            elif not ((is_product_url and (is_30th_label or is_30th_url)) or is_30th_url):
                 continue
-        elif not ((is_product_url and (is_30th_label or is_30th_url)) or is_30th_url):
-            continue
-        url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
-        if urlparse(url).netloc != urlparse(shop["base"]).netloc:
-            continue
-        if url not in links:
-            links[url] = label
 
-    # Shopify search pages sometimes expose product links only through canonical tags.
-    for link in soup.find_all("link", href=True):
-        href = link.get("href", "")
-        if "/products/" in href:
-            url = urljoin(discovery_url, href).split("?")[0]
-            links.setdefault(url, "")
+            url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
+            if urlparse(url).netloc != urlparse(shop["base"]).netloc:
+                continue
+            links.setdefault(url, label)
+
+        for link in soup.find_all("link", href=True):
+            href = link.get("href", "")
+            if "/products/" in href or "/p/" in href:
+                url = urljoin(discovery_url, href).split("?")[0]
+                if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                    links.setdefault(url, "")
 
     if not links:
-        raise RuntimeError(f"Keine Produktlinks auf {discovery_url}")
+        for fallback in shop.get("fallback_discoveries", []):
+            fallback_url = urljoin(shop["base"], fallback)
+            try:
+                response = fetch(fallback_url)
+                soup = BeautifulSoup(response.text, "html.parser")
+                for a in soup.find_all("a", href=True):
+                    href = a["href"]
+                    href_lower = href.lower()
+                    label = normalized_text(a.get_text(" ", strip=True))
+                    if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
+                        continue
+                    if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\b30th\b", label.lower())):
+                        continue
+                    url = urljoin(fallback_url, href).split("?")[0].split("#")[0]
+                    if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                        links.setdefault(url, label)
+                if links:
+                    break
+            except Exception as exc:
+                last_error = exc
+
+    if not links:
+        if shop.get("allow_empty"):
+            return {}
+        if last_error:
+            raise last_error
+        raise RuntimeError(f"Keine Produktlinks auf {last_url}")
 
     return links
-
 
 def parse_json_ld(soup):
     data = []
