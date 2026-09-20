@@ -33,7 +33,7 @@ jobs:
       - name: Pokémon 30th Shops prüfen
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python monitor.py
+        run: python -u monitor.py
 
       - name: Status speichern
         run: |
