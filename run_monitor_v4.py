@@ -20,10 +20,10 @@ import run_monitor_v3
 monitor = run_monitor_v3.monitor
 BLOCKED = set(run_monitor_v3.BLOCKED)
 DEGRADED_PROSPECT_IDS = set(run_monitor_v3.DEGRADED_PROSPECT_IDS)
-# PokeIce recovered in the broad verification run. Keep blocked/transient/slow
-# sources out of the five-minute path and retry them on the 30-minute cadence.
-DEGRADED_PROSPECT_IDS.discard("pokeice")
-DEGRADED_PROSPECT_IDS.update({"mueller", "evocards", "hawaiicards", "tcglove"})
+# Keep blocked/transient/slow sources out of the five-minute path and retry
+# them on the 30-minute degraded cadence. PokeIce is intermittent and returned
+# HTTP 403 again in the wave-4 verification run, so it stays degraded.
+DEGRADED_PROSPECT_IDS.update({"pokeice", "mueller", "evocards", "hawaiicards", "tcglove"})
 PROSPECT_IDS = set(german_prospects.PROSPECT_IDS)
 
 
