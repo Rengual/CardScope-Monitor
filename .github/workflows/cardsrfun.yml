@@ -51,15 +51,33 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python -u run_monitor_v3.py
 
-      - name: Status speichern
+      - name: Status konfliktfrei speichern
         run: |
+          set -e
+          cp status.json /tmp/monitor-run-status.json
           git config user.name "Pokémon 30th Monitor"
           git config user.email "actions@github.com"
-          git add status.json
-          if git diff --cached --quiet; then
-            echo "Kein Status-Update."
-            exit 0
-          fi
-          git commit -m "Update monitor status"
-          git pull --rebase origin main
-          git push
+
+          for attempt in 1 2 3; do
+            echo "Status-Push Versuch $attempt/3"
+            git fetch origin main
+            git reset --hard origin/main
+            python -u merge_status.py /tmp/monitor-run-status.json status.json
+            git add status.json
+
+            if git diff --cached --quiet; then
+              echo "Kein Status-Update nach Merge."
+              exit 0
+            fi
+
+            git commit -m "Update monitor status"
+            if git push origin main; then
+              exit 0
+            fi
+
+            echo "Paralleländerung erkannt – Status wird erneut gegen origin/main gemerged."
+            sleep 2
+          done
+
+          echo "Status konnte nach 3 Merge-Versuchen nicht gespeichert werden."
+          exit 1
