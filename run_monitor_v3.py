@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 
 import german_prospects
 import run_monitor_v2
@@ -16,17 +17,29 @@ for shop in EXTRA_PROSPECTS:
 
 PROSPECT_IDS = german_prospects.install(monitor)
 
-# These prospects were blocked by the GitHub runner in the first verification.
-# New chain prospects start here too and move to the fast pool after a clean test.
+# Confirmed GitHub-runner problem shops. They are retried every 30 minutes
+# instead of slowing down every five-minute scan.
 DEGRADED_PROSPECT_IDS = {
     "traderonline",
     "farmersshop",
     "vedes",
-    "pokeice",
-    "rossmann",
     "mueller",
-    "hugendubel",
 }
+
+# Gildis' 30th category page used to be retained as if it were a product.
+# Keep only actual product-detail URLs for that one shop.
+BASE_INSPECT_V3 = monitor.inspect_product
+
+
+def inspect_without_category_pages(shop, url, link_title):
+    if shop.get("id") == "gildis":
+        path = urlparse(url).path.rstrip("/").lower()
+        if path == "/en/pokemon-tcg/30th-celebration":
+            return None
+    return BASE_INSPECT_V3(shop, url, link_title)
+
+
+monitor.inspect_product = inspect_without_category_pages
 
 
 if __name__ == "__main__":
