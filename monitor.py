@@ -143,8 +143,18 @@ def product_is_relevant(title, page_text, shop, url=""):
     lower_url = url.lower()
     lower_page = normalized_text(page_text).lower()
 
-    if "30th celebration" not in f"{lower_title} {lower_url} {lower_page}" and "30th-celebration" not in f"{lower_title} {lower_url} {lower_page}" and "30th anniversary" not in f"{lower_title} {lower_url} {lower_page}":
-        return False
+    # The product itself must mention 30th Celebration. Never use the whole
+    # page for this test because headers/recommendations/navigation can mention
+    # 30th products unrelated to the product being inspected.
+    product_context = f"{lower_title} {lower_url}"
+    if not any(term in product_context for term in ("30th celebration", "30th-celebration", "30th anniversary")):
+        explicit_set = " ".join(re.findall(
+            r"(?:set|collection|serie|series|edition|produkt|product)\\s*[:\\-]?\\s*.{0,80}",
+            page_text,
+            re.I
+        )).lower()
+        if not any(term in explicit_set for term in ("30th celebration", "30th-celebration", "30th anniversary")):
+            return False
 
     # Do not inspect the entire page for language exclusions: shop navigation
     # often contains filters for German/Japanese/French etc. That caused valid
@@ -159,7 +169,7 @@ def product_is_relevant(title, page_text, shop, url=""):
         ))
     )
 
-    if is_excluded_language(explicit_language):
+    if is_excluded_language(f"{title_text} {url}"):
         return False
 
     if shop.get("assume_english") or "/en/" in lower_url or lower_url.startswith("https://en."):
