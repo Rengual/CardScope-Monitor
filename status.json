@@ -1741,121 +1741,121 @@
   },
   "shops": {
     "bazaarofmagic": {
-      "failures": 12,
+      "failures": 13,
       "last_error": "Keine Produktlinks auf https://www.bazaarofmagic.eu/en-WW/search?query=30th%20Celebration",
-      "last_failure": 1789893180,
+      "last_failure": 1789893392,
       "name": "Bazaar of Magic",
       "ok": false,
       "product_count": 0
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789893155,
+      "last_success": 1789893368,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789893128,
+      "last_success": 1789893342,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789893192,
+      "last_success": 1789893404,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789893167,
+      "last_success": 1789893379,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789893159,
+      "last_success": 1789893372,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789893185,
+      "last_success": 1789893397,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789893133,
+      "last_success": 1789893347,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789893141,
+      "last_success": 1789893353,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789893134,
+      "last_success": 1789893348,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789893137,
+      "last_success": 1789893350,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789893177,
+      "last_success": 1789893389,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789893205,
+      "last_success": 1789893413,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789893175,
+      "last_success": 1789893388,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789893130,
+      "last_success": 1789893345,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789893162,
+      "last_success": 1789893375,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789893163,
+      "last_success": 1789893376,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -1869,29 +1869,29 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 12,
+      "failures": 13,
       "last_error": "423 Client Error: Locked for url: https://thetcgdistro.com/de/collections/pokemon-booster-box-pre-order",
-      "last_failure": 1789893188,
+      "last_failure": 1789893401,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
-      "failures": 12,
-      "last_error": "Keine Produktlinks auf https://www.tcgshop.eu/search?q=30th%20Celebration",
-      "last_failure": 1789893192,
+      "failures": 13,
+      "last_error": "Keine Produktlinks auf https://www.tcgshop.eu/",
+      "last_failure": 1789893404,
       "name": "TCGshop",
       "ok": false,
       "product_count": 0
     },
     "tcgviert": {
-      "failures": 6,
+      "failures": 7,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789893179,
+      "last_failure": 1789893391,
       "name": "TCGviert",
       "ok": false,
       "product_count": 1
     }
   },
-  "version": 2
+  "version": 3
 }
