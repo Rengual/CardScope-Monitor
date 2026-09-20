@@ -296,9 +296,18 @@ def variant_language(variant, option_names):
     for key in ("title", "name", "public_title", "option1", "option2", "option3"):
         if variant.get(key):
             parts.append(str(variant[key]))
-    for name in option_names:
-        if name:
-            parts.append(str(name))
+    # Shopify exposes option names separately from option values. The names
+    # (e.g. "Language") are not evidence of a language; the corresponding
+    # option1/2/3 values are.
+    if isinstance(option_names, list):
+        for idx, option in enumerate(option_names[:3], start=1):
+            if isinstance(option, dict):
+                name = option.get("name") or option.get("label") or ""
+            else:
+                name = str(option or "")
+            value = variant.get(f"option{idx}")
+            if name and value:
+                parts.append(f"{name}: {value}")
     return " ".join(parts)
 
 
@@ -353,9 +362,12 @@ def inspect_product(shop, url, link_title):
     page_text = normalized_text(soup.get_text(" ", strip=True))
 
     relevant = product_is_relevant(title, page_text, shop, url)
-    state_data = shopify_variant_state(url, response.text, soup, shop)
-    if not relevant and state_data is None:
+    # Relevance is a hard gate. A shop-wide "assume English" setting must
+    # never turn unrelated TCG products into 30th alerts.
+    if not relevant:
         return None
+
+    state_data = shopify_variant_state(url, response.text, soup, shop)
 
     if state_data:
         state, title, price = state_data
@@ -403,6 +415,7 @@ def main():
     current = {}
     notifications = []
     successful_shop_count = 0
+    recovered_shop_ids = set()
 
     for shop in SHOPS:
         print(f"\n=== {shop['name']} ===")
@@ -437,6 +450,7 @@ def main():
             }
 
             if shop_old.get("ok") is False and shop_old.get("failures", 0) >= 3:
+                recovered_shop_ids.add(shop["id"])
                 notifications.append((
                     "✅ Pokémon Monitor: Shop wieder erreichbar",
                     f"{shop['name']} ist wieder erreichbar.\nProdukte erkannt: {len(shop_products)}",
@@ -482,6 +496,10 @@ def main():
     for url, product in current.items():
         previous = old_products.get(url)
         if previous is None:
+            # Recovered shops are re-baselined first to avoid a flood of
+            # "new product" alerts for products already known before the outage.
+            if product.get("shop_id") in recovered_shop_ids:
+                continue
             if product["state"] in {"IN_STOCK", "LOW_STOCK"}:
                 notifications.append((
                     "🆕🚨 Neues 30th Celebration Produkt",
