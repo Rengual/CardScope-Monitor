@@ -2,6 +2,7 @@ import json
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlparse
 
@@ -35,7 +36,7 @@ SHOPS = [
     {"id": "cardcorner", "name": "Card-Corner", "base": "https://www.card-corner.de", "discovery": "/pokemon-30th-celebration", "assume_english": False},
     {"id": "geeksheaven", "name": "GeeksHeaven", "base": "https://geeksheaven.de", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
     {"id": "rubygator", "name": "RubyGator", "base": "https://rubygator.nl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
-    {"id": "spellenhuis", "name": "Spellenhuis", "base": "https://www.spellenhuis.nl", "discovery": "/trading-cards/pokemon/", "assume_english": False},
+    {"id": "spellenhuis", "name": "Spellenhuis", "base": "https://www.spellenhuis.nl", "discovery": "/trading-cards/pokemon/", "assume_english": False, "max_workers": 1},
     {"id": "danihagebeuk", "name": "DaniHagebeukTCG", "base": "https://danihagebeuktcg.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
     {"id": "poketcgcenter", "name": "PokéTCGCenter", "base": "https://poketcgcenter.com", "discovery": "/?s=30th+Celebration", "assume_english": False},
     {"id": "pokeelite", "name": "PokéElite TCG", "base": "https://pokeelitetcg.com", "discovery": "/en/collections/30-aniversario", "assume_english": False},
@@ -45,7 +46,7 @@ SHOPS = [
     {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
-    {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
 ]
 
 ENGLISH_MARKERS = {
@@ -62,6 +63,7 @@ STOCK_TRUE = {"in stock", "add to cart", "in den warenkorb", "auf lager", "auf l
 STOCK_FALSE = {"sold out", "out of stock", "ausverkauft", "nicht vorrätig", "unavailable"}
 PREORDER_MARKERS = {"pre-order", "preorder", "vorbestellen", "vorbestellung", "pre-commande", "reserva", "preventa"}
 LOW_STOCK_MARKERS = {"low stock", "very low stock", "geringer bestand", "nur noch", "few left", "limited stock"}
+COMING_SOON_MARKERS = {"coming soon", "demnächst", "bald verfügbar", "not yet available", "noch nicht verfügbar"}
 
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
@@ -279,6 +281,8 @@ def extract_price(soup, html):
 
 def availability_from_text(text):
     lower = normalized_text(text).lower()
+    if any(x in lower for x in COMING_SOON_MARKERS):
+        return "COMING_SOON"
     if any(x in lower for x in PREORDER_MARKERS):
         if any(x in lower for x in STOCK_TRUE):
             return "PREORDER"
@@ -428,13 +432,24 @@ def main():
                 raise RuntimeError("verdächtig leere Produktsuche")
 
             shop_products = {}
-            for url, link_title in links.items():
-                try:
-                    product = inspect_product(shop, url, link_title)
-                    if product:
-                        shop_products[url] = product
-                except Exception as exc:
-                    print(f"Produktfehler {url}: {exc}")
+            # Product pages are I/O-bound. Parallelize them so the full cycle
+            # can fit reliably inside the 5-minute schedule. Rate-limited shops
+            # can opt into a smaller worker count.
+            max_workers = int(shop.get("max_workers", 6))
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                futures = {
+                    executor.submit(inspect_product, shop, url, link_title): (url, link_title)
+                    for url, link_title in links.items()
+                }
+                for future in as_completed(futures):
+                    url, link_title = futures[future]
+                    try:
+                        product = future.result()
+                        if product:
+                            shop_products[url] = product
+                    except Exception as exc:
+                        print(f"Produktfehler {url}: {exc}")
+
 
             if not shop_products:
                 raise RuntimeError("Keine relevanten englischen 30th-Produkte erkannt")
