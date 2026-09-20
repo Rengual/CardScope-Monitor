@@ -1233,14 +1233,14 @@
       "title": "Pokémon - 30th Celebration - Greninja ex Box",
       "url": "https://rubygator.nl/products/30th-celebration-greninja-ex-box"
     },
-    "https://rubygator.nl/products/30th-celebration-mini-tin-display": {
+    "https://rubygator.nl/products/30th-celebration-knock-out-collection": {
       "available": false,
-      "price": "24995",
+      "price": "2495",
       "shop": "RubyGator",
       "shop_id": "rubygator",
       "state": "OUT_OF_STOCK",
-      "title": "Pokémon - 30th Celebration - Mini Tin Display",
-      "url": "https://rubygator.nl/products/30th-celebration-mini-tin-display"
+      "title": "Pokémon - 30th Celebration - Knock Out Collection",
+      "url": "https://rubygator.nl/products/30th-celebration-knock-out-collection"
     },
     "https://rubygator.nl/products/30th-celebration-pokemon-center-elite-trainer-box": {
       "available": false,
@@ -2066,142 +2066,142 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789899641,
+      "last_success": 1789901658,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789899600,
+      "last_success": 1789901620,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789899568,
+      "last_success": 1789901587,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 9,
-      "last_error": "direct HTTP 403; reader fallbacks failed: https://r.jina.ai/http://catchyourcards.nl/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://catchyourcards.nl/sitemap_index.xml | https://catchyourcards-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://catchyourcards-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
-      "last_failure": 1789899679,
+      "failures": 10,
+      "last_error": "Keine Produktlinks auf https://catchyourcards.nl/categorie/pokemon/30th-celebration/",
+      "last_failure": 1789901761,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789899662,
+      "last_success": 1789901719,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789899614,
+      "last_success": 1789901632,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "gamesisland": {
       "failures": 0,
-      "last_success": 1789899686,
+      "last_success": 1789901767,
       "name": "Games Island",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789899604,
+      "last_success": 1789901624,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789899647,
+      "last_success": 1789901663,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789899575,
+      "last_success": 1789901594,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789899583,
+      "last_success": 1789901601,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789899576,
+      "last_success": 1789901595,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789899579,
+      "last_success": 1789901597,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 9,
-      "last_error": "direct HTTP 403; reader fallbacks failed: https://r.jina.ai/http://pocketgames.nl/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pocketgames.nl/sitemap_index.xml | https://pocketgames-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://pocketgames-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
-      "last_failure": 1789899678,
+      "failures": 10,
+      "last_error": "direct HTTP 403; reader fallbacks failed: https://r.jina.ai/http://pocketgames.nl/collections/pre-orders: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pocketgames.nl/collections/pre-orders | https://pocketgames-nl.translate.goog/collections/pre-orders?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://pocketgames-nl.translate.goog/collections/pre-orders?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en | https://api.allorigins.win/raw?url=https%3A%2F%2Fpocketgames.nl%2Fcollections%2Fpre-orders: 408 Client Error: Request Timeout for url: https://api.allorigins.win/raw?url=https%3A%2F%2Fpocketgames.nl%2Fcollections%2Fpre-orders",
+      "last_failure": 1789901746,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789899625,
+      "last_success": 1789901642,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789899676,
+      "last_success": 1789901732,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789899623,
+      "last_success": 1789901640,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789899572,
+      "last_success": 1789901590,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789899607,
+      "last_success": 1789901627,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789899610,
+      "last_success": 1789901628,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -2215,23 +2215,23 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 31,
-      "last_error": "direct HTTP 423; reader fallbacks failed: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english: 403 Client Error: Forbidden for url: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english | https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 423 Client Error: Locked for url: https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
-      "last_failure": 1789899658,
+      "failures": 32,
+      "last_error": "direct HTTP 423; reader fallbacks failed: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english: 403 Client Error: Forbidden for url: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english | https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 423 Client Error: Locked for url: https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en | https://api.allorigins.win/raw?url=https%3A%2F%2Fthetcgdistro.com%2Fde%2Fproducts%2Fpokemon-30th-anniversary-etb-case-pre-order-x10-etb-english: 500 Server Error: Internal Server Error for url: https://api.allorigins.win/raw?url=https%3A%2F%2Fthetcgdistro.com%2Fde%2Fproducts%2Fpokemon-30th-anniversary-etb-case-pre-order-x10-etb-english",
+      "last_failure": 1789901716,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789899664,
+      "last_success": 1789901721,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789899627,
+      "last_success": 1789901644,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
