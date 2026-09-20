@@ -34,6 +34,8 @@ EXTRA_PROSPECTS = [
         "name": "Spielekiste Potsdam",
         "base": "https://spielekiste-potsdam.com",
         "discovery": "/Pokemon_2",
+        "listing_only": True,
+        "max_workers": 1,
         "prospect_discoveries": [
             {"path": "/Pokemon_2"},
             {"path": "/?qs=30th"},
