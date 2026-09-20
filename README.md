@@ -17,13 +17,39 @@ GitHub-Actions-Monitor für **englische, versiegelte Pokémon 30th Celebration P
 - `OUT_OF_STOCK` – ausverkauft/nicht verfügbar
 - `UNKNOWN` – kein belastbares Bestandssignal
 
-`PREORDER` bleibt bewusst getrennt von `available=true`, löst aber bei einem Zustandswechsel eine ntfy-Benachrichtigung aus.
+`PREORDER` bleibt bewusst getrennt von `available=true`, löst aber bei einem Zustandswechsel oder bei einem neu entdeckten, direkt vorbestellbaren Produkt eine ntfy-Benachrichtigung aus.
+
+## Pokémon 30th Control Center
+
+Der Monitor erzeugt nach jedem GitHub-Actions-Lauf ein fertiges Dashboard-Artefakt namens **`pokemon-30th-control-center`**.
+
+So öffnest du es:
+
+1. Im Repository auf **Actions** gehen.
+2. Den gewünschten Monitorlauf öffnen.
+3. Unten bei **Artifacts** `pokemon-30th-control-center` herunterladen.
+4. ZIP entpacken und `index.html` öffnen.
+
+Das Dashboard enthält:
+
+- Gesamtzahl und Health aller Shops,
+- Problemshops mit Fehlertext und Fehlerzähler,
+- bekannte Produkte und Statusverteilung,
+- `IN_STOCK`, `LOW_STOCK`, `PREORDER` und `COMING_SOON` auf einen Blick,
+- Produkt- und Shop-Suche,
+- Status- und Shopfilter,
+- Sortierung nach Status, Shop, Titel und Preis,
+- CSV-Export der aktuell gefilterten Produkte.
+
+Die Web-App selbst liegt unter `dashboard/index.html`. Das Workflow-Artefakt enthält zusätzlich eine aktuelle Kopie von `status.json` und, sofern vorhanden, `monitor_health.json`. Dadurch funktioniert der Snapshot ohne Server oder GitHub Pages direkt lokal im Browser.
 
 ## Struktur
 
 - `monitor.py` – Basismonitor, Status und Benachrichtigungen
 - `run_monitor_v2.py` / `run_monitor_v3.py` – Kompatibilitäts- und Shop-Sonderlogik
-- `run_monitor_v4.py` – produktiver Runner: URL-Hygiene, PREORDER-Logik, Retry-Modi
+- `run_monitor_v4.py` – URL-Hygiene, PREORDER-Logik und Retry-Modi
+- `run_monitor_v5.py` – produktiver Runner mit Health-Auswertung, Detailseitenprüfung und neuen PREORDER-Alerts
+- `dashboard/index.html` – Pokémon 30th Control Center
 - `german_prospects.py` – gemeinsamer Prospect-Adapter und EN/Sealed-Filter
 - `retail_prospects_registry.py` – zentrale Registry; lädt alle Prospect-Batches automatisch
 - `retail_prospects_*.py` – reine Shopdaten/Seeds
@@ -31,7 +57,7 @@ GitHub-Actions-Monitor für **englische, versiegelte Pokémon 30th Celebration P
 
 ## Shop hinzufügen
 
-Neue Händler kommen als kleiner Datenblock in eine neue `retail_prospects_waveNN.py`. `run_monitor_v4.py` muss dafür nicht mehr geändert werden; die Registry erkennt neue Wave-Dateien automatisch.
+Neue Händler kommen als kleiner Datenblock in eine neue `retail_prospects_waveNN.py`. `run_monitor_v4.py` oder `run_monitor_v5.py` müssen dafür nicht geändert werden; die Registry erkennt neue Wave-Dateien automatisch.
 
 Ein Prospect soll möglichst:
 
