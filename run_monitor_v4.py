@@ -13,6 +13,7 @@ from retail_prospects_wave10 import WAVE10_PROSPECTS, WAVE10_DIRECT_SEEDS
 from retail_prospects_wave11 import WAVE11_PROSPECTS, WAVE11_DIRECT_SEEDS
 from retail_prospects_wave12 import WAVE12_PROSPECTS, WAVE12_DIRECT_SEEDS
 from retail_prospects_wave13 import WAVE13_PROSPECTS, WAVE13_DIRECT_SEEDS
+from retail_prospects_wave14 import WAVE14_PROSPECTS, WAVE14_DIRECT_SEEDS
 
 
 # Add all expansion batches before v3 installs the shared prospect hooks.
@@ -30,6 +31,7 @@ for shop in (
     + WAVE11_PROSPECTS
     + WAVE12_PROSPECTS
     + WAVE13_PROSPECTS
+    + WAVE14_PROSPECTS
 ):
     if shop["id"] not in existing:
         german_prospects.PROSPECTS.append(shop)
@@ -106,6 +108,7 @@ for seed_map in (
     WAVE11_DIRECT_SEEDS,
     WAVE12_DIRECT_SEEDS,
     WAVE13_DIRECT_SEEDS,
+    WAVE14_DIRECT_SEEDS,
 ):
     for shop_id, urls in seed_map.items():
         DIRECT_SEEDS.setdefault(shop_id, []).extend(urls)
