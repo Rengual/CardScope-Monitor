@@ -45,7 +45,7 @@ SHOPS = [
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
     {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
-    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
 ]
 
@@ -639,7 +639,7 @@ def main():
         except Exception as exc:
             print("NTFY-Fehler:", exc)
 
-    save_status({"products": current, "shops": old_shops, "version": 2})
+    save_status({"products": current, "shops": old_shops, "version": 3})
     print(f"Fertig. Shops OK: {successful_shop_count}/{len(SHOPS)}")
     print(f"Produkte: {len(current)} | Benachrichtigungen: {len(seen)}")
 
