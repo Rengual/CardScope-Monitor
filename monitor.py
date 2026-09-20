@@ -627,6 +627,12 @@ def inspect_product(shop, url, link_title):
 
     if state_data:
         state, title, price = state_data
+        # Card-Corner can expose stale variant availability. Prefer explicit
+        # product-page sold-out/coming-soon markers for this JTL-Shop.
+        if shop.get("id") == "cardcorner":
+            detail_state = availability_from_text(detail_text)
+            if detail_state in {"OUT_OF_STOCK", "COMING_SOON"}:
+                state = detail_state
     else:
         state = availability_from_text(detail_text)
         price = extract_price(soup, response.text)
