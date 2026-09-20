@@ -41,4 +41,55 @@ EXTRA_PROSPECTS = [
             {"path": "/?qs=30th"},
         ],
     },
+    {
+        "id": "breakthecase",
+        "name": "BreakTheCase",
+        "base": "https://www.breakthecase.de",
+        "discovery": "/collections/pokemon",
+        "prospect_discoveries": [
+            {"path": "/collections/pokemon"},
+            {"path": "/search?q=30th&type=product"},
+        ],
+    },
+    {
+        "id": "fantasiacards",
+        "name": "FantasiaCards",
+        "base": "https://fantasiacards.de",
+        "discovery": "/collections/pokemon-englisch",
+        "prospect_discoveries": [
+            {"path": "/collections/pokemon-englisch", "english": True},
+            {"path": "/collections/pokemon-box-englisch-fantasiacards", "english": True},
+            {"path": "/search?q=30th&type=product"},
+        ],
+    },
+    {
+        "id": "crispycards",
+        "name": "CrispyCards",
+        "base": "https://crispycards.de",
+        "discovery": "/collections/pokemon-tcg-englisch",
+        "prospect_discoveries": [
+            {"path": "/collections/pokemon-tcg-englisch", "english": True},
+            {"path": "/search?q=30th&type=product"},
+        ],
+    },
+    {
+        "id": "evocards",
+        "name": "EvoCards",
+        "base": "https://evo-cards.de",
+        "discovery": "/collections/pokemon-englisch",
+        "prospect_discoveries": [
+            {"path": "/collections/pokemon-englisch", "english": True},
+            {"path": "/search?q=30th&type=product"},
+        ],
+    },
+    {
+        "id": "battlebear",
+        "name": "Battle Bear",
+        "base": "https://www.battle-bear.de",
+        "discovery": "/collections/pokemon",
+        "prospect_discoveries": [
+            {"path": "/collections/pokemon"},
+            {"path": "/search?q=30th&type=product"},
+        ],
+    },
 ]
