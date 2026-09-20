@@ -4,13 +4,11 @@ from collections import Counter
 from copy import deepcopy
 from urllib.parse import urlsplit, urlunsplit
 
-CATALOG_VERSION = 1
+CATALOG_VERSION = 2
 SET_ID = "pokemon-30th-anniversary"
 SET_NAME = "Pokémon 30th Anniversary"
 
 # Explicit competing franchises in a product title/URL are a hard rejection.
-# This prevents generic "30th Anniversary" searches from accepting unrelated
-# products such as Spider-Man anniversary boosters.
 NON_POKEMON_MARKERS = (
     "spider man", "spider-man", "marvel", "magic the gathering", "mtg",
     "yu-gi-oh", "yugioh", "one piece", "lorcana", "star wars",
@@ -20,14 +18,20 @@ NON_POKEMON_MARKERS = (
 TYPE_RULES = (
     ("ELITE_TRAINER_BOX", (r"\belite trainer box\b", r"\betb\b")),
     ("ULTRA_PREMIUM_COLLECTION", (r"\bultra[ -]?premium collection\b", r"\bupc\b")),
-    ("BOOSTER_BUNDLE", (r"\bbooster bundles?(?: box)?\b", r"\bbundle booster\b")),
+    ("BOOSTER_BUNDLE", (r"\bbooster[ -]?bundles?(?: box)?\b", r"\bbundle booster\b")),
     ("BOOSTER_BOX", (r"\bbooster (?:box|display)\b", r"\bdisplay box\b")),
-    ("MINI_TIN", (r"\bmini[ -]?tin\b",)),
+    ("MINI_TIN", (r"\bmini[ -]?tins?\b",)),
+    ("EX_BOX", (r"\bex box\b",)),
+    ("BATTLE_DECK", (r"\bbattle deck\b",)),
     ("TIN", (r"\btin\b",)),
     ("BLISTER", (r"\bblister\b",)),
-    ("BOOSTER_PACK", (r"\bbooster packs?\b", r"\bsingle booster\b")),
+    ("BOOSTER_PACK", (r"\bbooster packs?\b", r"\bsingle booster\b", r"\bbooster\b")),
     ("PREMIUM_COLLECTION", (r"\bpremium collection\b",)),
-    ("COLLECTION", (r"\bcollection(?: box)?\b", r"\bkollektion\b")),
+    ("COLLECTION", (
+        r"\bcollection(?: box)?\b", r"\bkollektion\b",
+        r"\b(?:poster|binder|figure|tech sticker) box\b",
+    )),
+    ("MULTI_PACK", (r"\b[2-9]\s*[ -]?pack\b",)),
     ("BUNDLE", (r"\bbundle\b",)),
 )
 
@@ -38,10 +42,13 @@ TYPE_LABELS = {
     "BOOSTER_BOX": "Booster Box / Display",
     "BOOSTER_PACK": "Booster Pack",
     "MINI_TIN": "Mini Tin",
+    "EX_BOX": "ex Box",
+    "BATTLE_DECK": "Battle Deck",
     "TIN": "Tin",
     "BLISTER": "Blister",
     "PREMIUM_COLLECTION": "Premium Collection",
     "COLLECTION": "Collection",
+    "MULTI_PACK": "Multi-Pack",
     "BUNDLE": "Bundle",
     "OTHER": "Sonstiges",
 }
@@ -50,15 +57,21 @@ TYPE_TOKEN_PATTERNS = {
     "ELITE_TRAINER_BOX": (r"\belite trainer box\b", r"\betb\b"),
     "ULTRA_PREMIUM_COLLECTION": (r"\bultra[ -]?premium collection\b", r"\bupc\b"),
     "BOOSTER_BUNDLE": (
-        r"\bbooster bundles?(?: box)?\b", r"\bbundle booster\b", r"\bbundles?\b", r"\bbox\b",
+        r"\bbooster[ -]?bundles?(?: box)?\b", r"\bbundle booster\b", r"\bbundles?\b", r"\bbox\b",
     ),
     "BOOSTER_BOX": (r"\bbooster (?:box|display)\b", r"\bdisplay box\b"),
-    "BOOSTER_PACK": (r"\bbooster packs?\b", r"\bsingle booster\b"),
-    "MINI_TIN": (r"\bmini[ -]?tin\b",),
+    "BOOSTER_PACK": (r"\bbooster packs?\b", r"\bsingle booster\b", r"\bbooster\b"),
+    "MINI_TIN": (r"\bmini[ -]?tins?\b",),
+    "EX_BOX": (r"\bex box\b",),
+    "BATTLE_DECK": (r"\bbattle deck\b",),
     "TIN": (r"\btin\b",),
     "BLISTER": (r"\bblister\b",),
     "PREMIUM_COLLECTION": (r"\bpremium collection\b",),
-    "COLLECTION": (r"\bcollection(?: box)?\b", r"\bkollektion\b"),
+    "COLLECTION": (
+        r"\bcollection(?: box)?\b", r"\bkollektion\b",
+        r"\b(?:poster|binder|figure|tech sticker) box\b",
+    ),
+    "MULTI_PACK": (r"\b[2-9]\s*[ -]?pack\b",),
     "BUNDLE": (r"\bbundle\b",),
 }
 
@@ -86,15 +99,47 @@ def contains_non_pokemon_franchise(title, url=""):
     return any(marker in context for marker in NON_POKEMON_MARKERS)
 
 
+def detect_language(title, url=""):
+    # Storefront locale paths (/de/, /nl/, ...) describe the website, not the
+    # product language. Bare language codes are therefore read from the title
+    # only; full language words may also appear in the product slug.
+    title_text = compact_text(title)
+    path = compact_text(urlsplit(str(url or "")).path.replace("/", " "))
+    context = f"{title_text} {path}"
+
+    if re.search(r"\b(?:english|englisch|engels|anglais|ingles)\b", context):
+        return "EN"
+    if re.search(r"(?:^|[\s\[(\-])(?:en|eng)(?:$|[\s\])\-])", title_text):
+        return "EN"
+
+    language_rules = (
+        ("DE", r"\b(?:german|deutsch)\b", r"(?:^|[\s\[(\-])(?:de|ger)(?:$|[\s\])\-])"),
+        ("JA", r"\b(?:japanese|japanisch)\b", r"(?:^|[\s\[(\-])(?:jp|jpn|ja)(?:$|[\s\])\-])"),
+        ("FR", r"\b(?:french|francais|franzosisch)\b", r"(?:^|[\s\[(\-])(?:fr|fra)(?:$|[\s\])\-])"),
+        ("ES", r"\b(?:spanish|spanisch|espanol)\b", r"(?:^|[\s\[(\-])es(?:$|[\s\])\-])"),
+        ("IT", r"\b(?:italian|italienisch)\b", r"(?:^|[\s\[(\-])it(?:$|[\s\])\-])"),
+        ("KO", r"\b(?:korean|koreanisch)\b", r"(?:^|[\s\[(\-])(?:kr|kor|ko)(?:$|[\s\])\-])"),
+        ("ZH", r"\b(?:chinese|chinesisch)\b", r"(?:^|[\s\[(\-])(?:cn|zh)(?:$|[\s\])\-])"),
+        ("PL", r"\b(?:polish|polnisch)\b", r"(?:^|[\s\[(\-])pl(?:$|[\s\])\-])"),
+        ("PT", r"\b(?:portuguese|portugiesisch)\b", r"(?:^|[\s\[(\-])pt(?:$|[\s\])\-])"),
+    )
+    for code, word_pattern, code_pattern in language_rules:
+        if re.search(word_pattern, context, re.I) or re.search(code_pattern, title_text, re.I):
+            return code
+
+    # The monitor's upstream filter is English-only, so EN remains the default
+    # when a valid listing simply omits a language label.
+    return "EN"
+
+
 def candidate_allowed(title, url="", page_text=""):
     """Conservative extra gate layered on top of the existing relevance logic."""
     title_url = compact_text(f"{title} {url}")
     if contains_non_pokemon_franchise(title, url):
         return False
+    if detect_language(title, url) != "EN":
+        return False
     if not re.search(r"\b30(?:th)?\b|30th[- ](?:anniversary|celebration)", title_url):
-        # The legacy relevance function can use a structured set field from the
-        # detail page. Preserve that valid path unless a competing franchise was
-        # explicitly present in the title/URL.
         page = compact_text(page_text)
         if "30th anniversary" not in page and "30th celebration" not in page:
             return False
@@ -107,36 +152,6 @@ def detect_product_type(title):
         if any(re.search(pattern, text, re.I) for pattern in patterns):
             return product_type
     return "OTHER"
-
-
-def detect_language(title, url=""):
-    # Storefront locale paths (/de/, /nl/, ...) describe the website, not the
-    # product language. Product-language words in the title/slug take priority.
-    title_text = compact_text(title)
-    path = compact_text(urlsplit(str(url or "")).path.replace("/", " "))
-    context = f"{title_text} {path}"
-
-    if re.search(r"\b(?:english|englisch|engels|anglais|ingles)\b", context):
-        return "EN"
-
-    language_rules = (
-        ("DE", r"\b(?:german|deutsch)\b"),
-        ("JA", r"\b(?:japanese|japanisch)\b"),
-        ("FR", r"\b(?:french|francais|franzosisch)\b"),
-        ("ES", r"\b(?:spanish|spanisch|espanol)\b"),
-        ("IT", r"\b(?:italian|italienisch)\b"),
-        ("KO", r"\b(?:korean|koreanisch)\b"),
-        ("ZH", r"\b(?:chinese|chinesisch)\b"),
-        ("PL", r"\b(?:polish|polnisch)\b"),
-        ("PT", r"\b(?:portuguese|portugiesisch)\b"),
-    )
-    for code, pattern in language_rules:
-        if re.search(pattern, context, re.I):
-            return code
-
-    # The monitor already admits only English products. EN is therefore the
-    # safe default when a listing does not repeat the language in its title.
-    return "EN"
 
 
 def detect_packaging(title):
@@ -163,8 +178,6 @@ def detect_packaging(title):
             break
 
     if is_case and quantity == 1:
-        # Keep an unknown case distinct from a single unit even when the shop
-        # does not state the number of units.
         quantity = 0
     return ("CASE" if is_case else "SINGLE"), quantity
 
@@ -192,8 +205,10 @@ def _strip_noise(title, product_type, packaging, quantity):
     text = compact_text(title)
     replacements = (
         (r"\bpokemon(?: tcg)?\b", " "),
-        (r"\b30th[- ](?:anniversary|celebration)\b", " "),
+        (r"\b30th[- ](?:anniversary|celebrations?)\b", " "),
         (r"\b30(?:th)? anniversary\b", " "),
+        (r"\b30\s*(?:years?|jahre)\b", " "),
+        (r"\b(?:anniversary|celebrations?)\b", " "),
         (r"\benglish\b|\benglisch\b|\bengels\b|\banglais\b", " "),
         (r"(?:^|\s)[\[(]?(?:en|eng)[\])]?(?:\s|$)", " "),
         (r"\bpre[ -]?order\b|\bpreorder\b|\bvorbestell(?:ung|en)?\b", " "),
@@ -211,7 +226,6 @@ def _strip_noise(title, product_type, packaging, quantity):
     if quantity:
         text = re.sub(rf"\bx\s*{quantity}\b|\b{quantity}\s*x\b", " ", text, flags=re.I)
 
-    # Retailer status/marketing words do not identify the product.
     text = re.sub(r"\b(?:new|neu|release|presale|pre sale|limited|edition)\b", " ", text, flags=re.I)
     text = re.sub(r"[^a-z0-9]+", " ", text)
     tokens = [token for token in text.split() if token not in {"the", "a", "an", "tcg"}]
@@ -262,16 +276,25 @@ def canonical_identity(title, url=""):
     }
 
 
-def enrich_product(product):
+def rejection_reason(product):
     if not isinstance(product, dict):
-        return None
+        return "invalid product"
     title = str(product.get("title") or "")
     url = str(product.get("url") or "")
     if contains_non_pokemon_franchise(title, url):
-        return None
+        return "explicit non-Pokémon franchise marker"
+    language = detect_language(title, url)
+    if language != "EN":
+        return f"non-English product language: {language}"
+    return ""
 
+
+def enrich_product(product):
+    reason = rejection_reason(product)
+    if reason:
+        return None
     enriched = dict(product)
-    enriched.update(canonical_identity(title, url))
+    enriched.update(canonical_identity(product.get("title", ""), product.get("url", "")))
     return enriched
 
 
@@ -339,15 +362,17 @@ def enrich_status(status):
     rejected = []
 
     for url, product in source_products.items():
-        enriched = enrich_product(product)
-        if enriched is None:
+        reason = rejection_reason(product)
+        if reason:
             rejected.append({
                 "url": url,
                 "shop_id": product.get("shop_id", "") if isinstance(product, dict) else "",
                 "title": product.get("title", "") if isinstance(product, dict) else "",
-                "reason": "explicit non-Pokémon franchise marker",
+                "reason": reason,
             })
             continue
+        enriched = dict(product)
+        enriched.update(canonical_identity(product.get("title", ""), product.get("url", "")))
         products[url] = enriched
 
     shops = status.get("shops", {}) if isinstance(status.get("shops"), dict) else {}
