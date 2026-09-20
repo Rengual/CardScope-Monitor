@@ -2012,15 +2012,15 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789913510,
+      "last_success": 1789913839,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 12
     },
     "catchyourcards": {
-      "failures": 34,
+      "failures": 35,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789913541,
+      "last_failure": 1789913835,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
@@ -2047,9 +2047,9 @@
       "product_count": 0
     },
     "farmersshop": {
-      "failures": 4,
+      "failures": 5,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789913553,
+      "last_failure": 1789913835,
       "name": "Farmers Shop",
       "ok": false,
       "product_count": 0
@@ -2118,9 +2118,9 @@
       "product_count": 0
     },
     "mueller": {
-      "failures": 2,
+      "failures": 3,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789913556,
+      "last_failure": 1789913836,
       "name": "MÜLLER",
       "ok": false,
       "product_count": 0
@@ -2140,9 +2140,9 @@
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 34,
+      "failures": 35,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789913552,
+      "last_failure": 1789913839,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
@@ -2163,7 +2163,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1789913554,
+      "last_success": 1789913836,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
@@ -2226,9 +2226,9 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 56,
+      "failures": 57,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789913538,
+      "last_failure": 1789913842,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
@@ -2248,17 +2248,17 @@
       "product_count": 0
     },
     "traderonline": {
-      "failures": 4,
+      "failures": 5,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789913552,
+      "last_failure": 1789913835,
       "name": "Trader-Online",
       "ok": false,
       "product_count": 0
     },
     "vedes": {
-      "failures": 4,
+      "failures": 5,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789913553,
+      "last_failure": 1789913836,
       "name": "VEDES",
       "ok": false,
       "product_count": 0
