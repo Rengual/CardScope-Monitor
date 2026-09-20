@@ -22,6 +22,7 @@ import run_monitor_v3
 
 
 monitor = run_monitor_v3.monitor
+ALL_CONFIGURED_SHOP_IDS = {shop["id"] for shop in monitor.SHOPS}
 
 
 # ---------------------------------------------------------------------------
@@ -193,7 +194,6 @@ def _normalize_status_file():
     status = monitor.load_status()
     products = status.get("products", {})
     shops = status.get("shops", {})
-    active_shop_ids = {shop["id"] for shop in monitor.SHOPS}
 
     normalized = {}
     # Prefer an already-canonical record over a tracked duplicate.
@@ -202,7 +202,7 @@ def _normalize_status_file():
         key=lambda item: item[0] != (_canonical_product_url(item[0]) or item[0]),
     )
     for url, product in items:
-        if product.get("shop_id") not in active_shop_ids:
+        if product.get("shop_id") not in ALL_CONFIGURED_SHOP_IDS:
             continue
         clean = _canonical_product_url(url)
         if not clean:
@@ -213,7 +213,11 @@ def _normalize_status_file():
         copy["url"] = clean
         normalized[clean] = copy
 
-    clean_shops = {shop_id: data for shop_id, data in shops.items() if shop_id in active_shop_ids}
+    clean_shops = {
+        shop_id: data
+        for shop_id, data in shops.items()
+        if shop_id in ALL_CONFIGURED_SHOP_IDS
+    }
     if normalized != products or clean_shops != shops:
         monitor.save_status({"products": normalized, "shops": clean_shops, "version": 4})
 
