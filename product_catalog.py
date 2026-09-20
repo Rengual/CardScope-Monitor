@@ -4,11 +4,10 @@ from collections import Counter
 from copy import deepcopy
 from urllib.parse import urlsplit, urlunsplit
 
-CATALOG_VERSION = 2
+CATALOG_VERSION = 3
 SET_ID = "pokemon-30th-anniversary"
 SET_NAME = "Pokémon 30th Anniversary"
 
-# Explicit competing franchises in a product title/URL are a hard rejection.
 NON_POKEMON_MARKERS = (
     "spider man", "spider-man", "marvel", "magic the gathering", "mtg",
     "yu-gi-oh", "yugioh", "one piece", "lorcana", "star wars",
@@ -16,8 +15,10 @@ NON_POKEMON_MARKERS = (
 )
 
 TYPE_RULES = (
-    ("ELITE_TRAINER_BOX", (r"\belite trainer box\b", r"\betb\b")),
-    ("ULTRA_PREMIUM_COLLECTION", (r"\bultra[ -]?premium collection\b", r"\bupc\b")),
+    ("ELITE_TRAINER_BOX", (r"\belite trainer box\b", r"\betb\b", r"\btop trainer box\b")),
+    ("ULTRA_PREMIUM_COLLECTION", (
+        r"\bultra[ -]?premium collection\b", r"\bultra[ -]?premium kollektionen?\b", r"\bupc\b",
+    )),
     ("BOOSTER_BUNDLE", (r"\bbooster[ -]?bundles?(?: box)?\b", r"\bbundle booster\b")),
     ("BOOSTER_BOX", (r"\bbooster (?:box|display)\b", r"\bdisplay box\b")),
     ("MINI_TIN", (r"\bmini[ -]?tins?\b",)),
@@ -26,11 +27,12 @@ TYPE_RULES = (
     ("TIN", (r"\btin\b",)),
     ("BLISTER", (r"\bblister\b",)),
     ("BOOSTER_PACK", (r"\bbooster packs?\b", r"\bsingle booster\b", r"\bbooster\b")),
-    ("PREMIUM_COLLECTION", (r"\bpremium collection\b",)),
+    ("PREMIUM_COLLECTION", (r"\bpremium collection\b", r"\bpremium kollektionen?\b")),
     ("COLLECTION", (
-        r"\bcollection(?: box)?\b", r"\bkollektion\b",
+        r"\bcollection(?: box)?\b", r"\bkollektionen?\b",
         r"\b(?:poster|binder|figure|tech sticker) box\b",
     )),
+    ("CARD_SET", (r"\bfirst partner card set\b", r"\bcard set\b")),
     ("MULTI_PACK", (r"\b[2-9]\s*[ -]?pack\b",)),
     ("BUNDLE", (r"\bbundle\b",)),
 )
@@ -48,14 +50,17 @@ TYPE_LABELS = {
     "BLISTER": "Blister",
     "PREMIUM_COLLECTION": "Premium Collection",
     "COLLECTION": "Collection",
+    "CARD_SET": "Card Set",
     "MULTI_PACK": "Multi-Pack",
     "BUNDLE": "Bundle",
     "OTHER": "Sonstiges",
 }
 
 TYPE_TOKEN_PATTERNS = {
-    "ELITE_TRAINER_BOX": (r"\belite trainer box\b", r"\betb\b"),
-    "ULTRA_PREMIUM_COLLECTION": (r"\bultra[ -]?premium collection\b", r"\bupc\b"),
+    "ELITE_TRAINER_BOX": (r"\belite trainer box\b", r"\betb\b", r"\btop trainer box\b"),
+    "ULTRA_PREMIUM_COLLECTION": (
+        r"\bultra[ -]?premium collection\b", r"\bultra[ -]?premium kollektionen?\b", r"\bupc\b",
+    ),
     "BOOSTER_BUNDLE": (
         r"\bbooster[ -]?bundles?(?: box)?\b", r"\bbundle booster\b", r"\bbundles?\b", r"\bbox\b",
     ),
@@ -66,11 +71,12 @@ TYPE_TOKEN_PATTERNS = {
     "BATTLE_DECK": (r"\bbattle deck\b",),
     "TIN": (r"\btin\b",),
     "BLISTER": (r"\bblister\b",),
-    "PREMIUM_COLLECTION": (r"\bpremium collection\b",),
+    "PREMIUM_COLLECTION": (r"\bpremium collection\b", r"\bpremium kollektionen?\b"),
     "COLLECTION": (
-        r"\bcollection(?: box)?\b", r"\bkollektion\b",
+        r"\bcollection(?: box)?\b", r"\bkollektionen?\b",
         r"\b(?:poster|binder|figure|tech sticker) box\b",
     ),
+    "CARD_SET": (r"\bfirst partner card set\b", r"\bcard set\b"),
     "MULTI_PACK": (r"\b[2-9]\s*[ -]?pack\b",),
     "BUNDLE": (r"\bbundle\b",),
 }
@@ -126,18 +132,16 @@ def detect_language(title, url=""):
     for code, word_pattern, code_pattern in language_rules:
         if re.search(word_pattern, context, re.I) or re.search(code_pattern, title_text, re.I):
             return code
-
-    # The monitor's upstream filter is English-only, so EN remains the default
-    # when a valid listing simply omits a language label.
     return "EN"
 
 
 def candidate_allowed(title, url="", page_text=""):
-    """Conservative extra gate layered on top of the existing relevance logic."""
     title_url = compact_text(f"{title} {url}")
     if contains_non_pokemon_franchise(title, url):
         return False
     if detect_language(title, url) != "EN":
+        return False
+    if looks_like_single_card(title):
         return False
     if not re.search(r"\b30(?:th)?\b|30th[- ](?:anniversary|celebration)", title_url):
         page = compact_text(page_text)
@@ -154,6 +158,16 @@ def detect_product_type(title):
     return "OTHER"
 
 
+def looks_like_single_card(title):
+    text = compact_text(title)
+    collector_number = bool(re.search(r"\b30c\s*[- ]?\d{2,3}\b", text))
+    rarity = bool(re.search(
+        r"\b(?:common|uncommon|rare|double rare|illustration rare|ultra rare|secret rare|special illustration rare)\b",
+        text,
+    ))
+    return collector_number and rarity and detect_product_type(title) == "OTHER"
+
+
 def detect_packaging(title):
     text = compact_text(title)
     bulk_box = bool(re.search(
@@ -163,8 +177,10 @@ def detect_packaging(title):
     is_case = bool(re.search(r"\b(?:sealed )?case\b|\bkarton\b|\bmaster case\b", text)) or bulk_box
     quantity = 1
 
+    # The unit/end lookahead is important: "Box 30th Anniversary" is not a
+    # 30-unit case.
     quantity_patterns = (
-        r"\b(?:case|karton|box)\s*(?:of\s*)?x?\s*(\d{1,3})\b",
+        r"\b(?:case|karton|box)\s*(?:of\s*)?x?\s*(\d{1,3})(?=\s*(?:etbs?|upcs?|boxes?|bundles?|tins?|packs?|units?|pcs?|stuck|stueck)\b|\s*$)",
         r"\bx\s*(\d{1,3})\s*(?:etbs?|upcs?|boxes?|bundles?|tins?|packs?)\b",
         r"\b(\d{1,3})\s*x\s*(?:etbs?|upcs?|boxes?|bundles?|tins?|packs?)\b",
     )
@@ -183,7 +199,6 @@ def detect_packaging(title):
 
 
 def collapse_shopify_collection_path(url):
-    """Map collection-prefixed Shopify links to the product's stable URL."""
     raw = str(url or "")
     parts = urlsplit(raw)
     path = parts.path
@@ -203,6 +218,13 @@ def collapse_shopify_collection_path(url):
 
 def _strip_noise(title, product_type, packaging, quantity):
     text = compact_text(title)
+    # Normalize localized product-name words when the product itself has been
+    # established as English by the monitor/page metadata.
+    text = re.sub(r"\btag\b", " day ", text)
+    text = re.sub(r"\bnacht\b", " night ", text)
+    text = re.sub(r"\bfigur\b", " figure ", text)
+    text = re.sub(r"\bsammelkartenspiel\b", " ", text)
+
     replacements = (
         (r"\bpokemon(?: tcg)?\b", " "),
         (r"\b30th[- ](?:anniversary|celebrations?)\b", " "),
@@ -272,6 +294,7 @@ def canonical_identity(title, url=""):
         "packaging": packaging,
         "pack_quantity": quantity,
         "identity_core": core or "standard",
+        "sealed": True,
         "catalog_version": CATALOG_VERSION,
     }
 
@@ -286,6 +309,14 @@ def rejection_reason(product):
     language = detect_language(title, url)
     if language != "EN":
         return f"non-English product language: {language}"
+    if looks_like_single_card(title):
+        return "single card listing; sealed products only"
+
+    product_type = detect_product_type(title)
+    packaging, quantity = detect_packaging(title)
+    core = _strip_noise(title, product_type, packaging, quantity)
+    if product_type == "OTHER" and (not core or core in {"kopen", "nederland", "kopen nederland"}):
+        return "non-product/landing-page title"
     return ""
 
 
@@ -346,6 +377,7 @@ def build_catalog(products):
             "packaging": exemplar.get("packaging", "SINGLE"),
             "pack_quantity": exemplar.get("pack_quantity", 1),
             "identity_core": exemplar.get("identity_core", "standard"),
+            "sealed": True,
             "listing_count": len(listings),
             "shop_count": len({shop for shop in shops if shop}),
             "aggregate_state": _aggregate_state([item for _, item in pairs]),
