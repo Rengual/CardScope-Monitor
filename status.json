@@ -2056,142 +2056,142 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789908092,
+      "last_success": 1789908775,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789908083,
+      "last_success": 1789908769,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789908056,
+      "last_success": 1789908749,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 23,
+      "failures": 24,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789908079,
+      "last_failure": 1789908764,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789908078,
+      "last_success": 1789908762,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789908076,
+      "last_success": 1789908760,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "gamesisland": {
       "failures": 0,
-      "last_success": 1789908082,
+      "last_success": 1789908767,
       "name": "Games Island",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789908059,
+      "last_success": 1789908751,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789908076,
+      "last_success": 1789908761,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789908060,
+      "last_success": 1789908749,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789908060,
+      "last_success": 1789908750,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789908039,
+      "last_success": 1789908738,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789908048,
+      "last_success": 1789908741,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 23,
+      "failures": 24,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789908087,
+      "last_failure": 1789908771,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789908067,
+      "last_success": 1789908755,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789908099,
+      "last_success": 1789908779,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789908071,
+      "last_success": 1789908761,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789908054,
+      "last_success": 1789908747,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789908061,
+      "last_success": 1789908752,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789908061,
+      "last_success": 1789908749,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -2205,23 +2205,23 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 45,
+      "failures": 46,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789908076,
+      "last_failure": 1789908764,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789908086,
+      "last_success": 1789908767,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789908072,
+      "last_success": 1789908759,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
