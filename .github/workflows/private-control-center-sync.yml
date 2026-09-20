@@ -1,0 +1,98 @@
+name: Sync Private Pokémon 30th Control Center
+
+on:
+  workflow_run:
+    workflows:
+      - Pokémon 30th Celebration Monitor
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: pokemon-30th-private-control-center-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Privaten Snapshot vorbereiten
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          status = json.loads(Path('status.json').read_text(encoding='utf-8'))
+          shops = status.get('shops', {})
+          products = status.get('products', {})
+
+          ok = 0
+          failed = []
+          latest = 0
+          for shop_id, item in shops.items():
+              item = item if isinstance(item, dict) else {}
+              latest = max(
+                  latest,
+                  int(item.get('last_success') or 0),
+                  int(item.get('last_failure') or 0),
+              )
+              if item.get('ok') is True:
+                  ok += 1
+              else:
+                  failed.append({
+                      'id': shop_id,
+                      'name': item.get('name', shop_id),
+                      'error': item.get('last_error', 'kein erfolgreicher Status'),
+                  })
+
+          total = len(shops)
+          ratio = ok / total if total else 0.0
+          health_name = 'OK' if total and ok == total else ('FAILED' if not total or ratio < 0.5 else 'DEGRADED')
+          health = {
+              'health': health_name,
+              'mode': 'private-control-center-sync',
+              'total_shops': total,
+              'successful_shops': ok,
+              'failed_shops': len(failed),
+              'success_ratio': round(ratio, 4),
+              'products': len(products),
+              'failed': failed,
+              'latest_shop_timestamp': latest,
+          }
+          payload = {'status': status, 'health': health}
+          Path('/tmp/control-center-payload.json').write_text(
+              json.dumps(payload, ensure_ascii=False, separators=(',', ':')),
+              encoding='utf-8',
+          )
+          print(f'Private snapshot: {ok}/{total} Shops, {len(products)} Produkte, {health_name}')
+          PY
+
+      - name: Snapshot sicher übertragen
+        continue-on-error: true
+        env:
+          CONTROL_CENTER_URL: https://private-control-center-production.up.railway.app
+        run: |
+          set -euo pipefail
+          TOKEN_JSON="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=pokemon-30th-control-center")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$TOKEN_JSON")"
+
+          curl --fail --silent --show-error \
+            -X POST "${CONTROL_CENTER_URL}/api/update" \
+            -H "Authorization: Bearer ${OIDC_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/control-center-payload.json
+          echo
