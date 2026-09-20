@@ -1180,11 +1180,11 @@
       "url": "https://rarecards.nl/en/products/pokemon-jp-30th-celebration-premium-deck-set-espeon-umbreon"
     },
     "https://rubygator.nl/collections/pokemon-30th-celebration": {
-      "available": false,
+      "available": true,
       "price": "",
       "shop": "RubyGator",
       "shop_id": "rubygator",
-      "state": "UNKNOWN",
+      "state": "LOW_STOCK",
       "title": "Pokémon - 30th Celebration",
       "url": "https://rubygator.nl/collections/pokemon-30th-celebration"
     },
@@ -2066,143 +2066,142 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789896887,
+      "last_success": 1789897187,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789896852,
+      "last_success": 1789897154,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789896816,
+      "last_success": 1789897123,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 2,
+      "failures": 3,
       "last_error": "HTTP 403",
-      "last_failure": 1789896936,
+      "last_failure": 1789897234,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789896917,
+      "last_success": 1789897216,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789896863,
+      "last_success": 1789897164,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "gamesisland": {
-      "failures": 2,
-      "last_error": "verdächtig leere Produktsuche",
-      "last_failure": 1789896938,
+      "failures": 0,
+      "last_success": 1789897704,
       "name": "Games Island",
-      "ok": false,
+      "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789896855,
+      "last_success": 1789897156,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789896892,
+      "last_success": 1789897192,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789896824,
+      "last_success": 1789897128,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789896830,
+      "last_success": 1789897134,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789896825,
+      "last_success": 1789897129,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789896826,
+      "last_success": 1789897130,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 2,
+      "failures": 3,
       "last_error": "HTTP 403",
-      "last_failure": 1789896933,
+      "last_failure": 1789897231,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789896872,
+      "last_success": 1789897173,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789896929,
+      "last_success": 1789897228,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789896871,
+      "last_success": 1789897172,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789896819,
+      "last_success": 1789897125,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789896858,
+      "last_success": 1789897159,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789896859,
+      "last_success": 1789897160,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -2216,23 +2215,23 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 24,
+      "failures": 25,
       "last_error": "HTTP 423",
-      "last_failure": 1789896914,
+      "last_failure": 1789897214,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789896919,
+      "last_success": 1789897217,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789896874,
+      "last_success": 1789897175,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
