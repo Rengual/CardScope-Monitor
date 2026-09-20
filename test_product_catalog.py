@@ -38,6 +38,27 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertEqual(item["pack_quantity"], 25)
         self.assertEqual(item["identity_core"], "standard")
 
+    def test_boosterbundle_spelling_is_recognized(self):
+        item = catalog.canonical_identity("Pokemon 30th Anniversary Boosterbundle EN")
+        self.assertEqual(item["product_type"], "BOOSTER_BUNDLE")
+        self.assertEqual(item["identity_core"], "standard")
+
+    def test_plural_mini_tins_are_recognized(self):
+        item = catalog.canonical_identity("Pokemon 30th Anniversary Mini Tins Espeon EN")
+        self.assertEqual(item["product_type"], "MINI_TIN")
+        self.assertEqual(item["identity_core"], "espeon")
+
+    def test_ex_box_order_variants_share_identity(self):
+        a = catalog.canonical_identity("Pokemon 30th Anniversary Greninja ex Box EN")
+        b = catalog.canonical_identity("Pokemon 30th Anniversary ex Box Greninja English")
+        self.assertEqual(a["product_type"], "EX_BOX")
+        self.assertEqual(a["canonical_id"], b["canonical_id"])
+
+    def test_battle_deck_is_recognized(self):
+        item = catalog.canonical_identity("Pokemon 30th Anniversary Battle Deck Espeon ex EN")
+        self.assertEqual(item["product_type"], "BATTLE_DECK")
+        self.assertEqual(item["identity_core"], "espeon ex")
+
     def test_pokemon_day_title_variants_share_identity(self):
         a = catalog.canonical_identity(
             "Pokémon 30th Anniversary Collection Pokémon Day 2026 Englisch"
@@ -55,6 +76,20 @@ class ProductCatalogTests(unittest.TestCase):
             "https://shop.example/de/products/pokemon-30th-etb-english",
         )
         self.assertEqual(item["language"], "EN")
+
+    def test_explicit_french_code_is_rejected(self):
+        product = {
+            "shop": "Example",
+            "shop_id": "example",
+            "title": "Pokemon 30th Anniversary Boosterbundle FR",
+            "url": "https://example.test/products/pokemon-30th-boosterbundle-fr",
+            "state": "OUT_OF_STOCK",
+            "available": False,
+            "price": "39.99",
+        }
+        self.assertEqual(catalog.detect_language(product["title"], product["url"]), "FR")
+        self.assertIsNone(catalog.enrich_product(product))
+        self.assertFalse(catalog.candidate_allowed(product["title"], product["url"]))
 
     def test_spider_man_false_positive_is_rejected(self):
         product = {
