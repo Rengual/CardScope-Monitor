@@ -8,6 +8,7 @@ on:
     paths:
       - "product_catalog.py"
       - "test_product_catalog.py"
+      - "catalog_audit.py"
       - "run_monitor_v5.py"
       - "merge_status.py"
       - ".github/workflows/catalog-tests.yml"
@@ -29,3 +30,6 @@ jobs:
 
       - name: Produktkatalog testen
         run: python -m unittest -v test_product_catalog.py
+
+      - name: Bestehenden Datenbestand prüfen
+        run: python -u catalog_audit.py
