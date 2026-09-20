@@ -49,7 +49,7 @@ SHOPS = [
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
     {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/collections/pre-orders", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
     {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "reader_fallback": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
-    {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 6, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml"]},
+    {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 4, "discovery_timeout": 120, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml"]},
 ]
 
 ENGLISH_MARKERS = {
@@ -312,16 +312,25 @@ def discover_product_links(shop):
     discovery_paths = [shop["discovery"]]
     page_count = int(shop.get("discovery_pages", 1))
     if page_count > 1:
-        discovery_paths = []
-        for page in range(1, page_count + 1):
-            sep = "&" if "?" in shop["discovery"] else "?"
-            discovery_paths.append(f'{shop["discovery"]}{sep}page={page}')
+        # The configured discovery URL is already page 1. Do not fetch it
+        # twice as "?page=1"; continue with page 2..N instead.
+        sep = "&" if "?" in shop["discovery"] else "?"
+        discovery_paths.extend(
+            f'{shop["discovery"]}{sep}page={page}'
+            for page in range(2, page_count + 1)
+        )
 
     links = {}
     last_url = None
     last_error = None
+    discovery_started = time.monotonic()
+    discovery_timeout = int(shop.get("discovery_timeout", 0))
 
     for discovery_path in discovery_paths:
+        if discovery_timeout and time.monotonic() - discovery_started >= discovery_timeout:
+            print(f"Discovery-Zeitlimit ({discovery_timeout}s) erreicht – verwende bisher gefundene Links")
+            break
+
         discovery_url = urljoin(shop["base"], discovery_path)
         last_url = discovery_url
         try:
