@@ -2,6 +2,8 @@ import json
 import sys
 from pathlib import Path
 
+import product_catalog
+
 
 def load(path):
     try:
@@ -81,11 +83,15 @@ def merge(local, remote):
         except (TypeError, ValueError):
             pass
 
-    return {
+    merged = {
         "products": merged_products,
         "shops": merged_shops,
         "version": max(versions, default=3),
     }
+    # Catalog data is derived, never merged. Rebuild it from the winning shop
+    # snapshots so it cannot become stale after concurrent monitor runs.
+    enriched, _ = product_catalog.enrich_status(merged)
+    return enriched
 
 
 def main():
@@ -101,7 +107,8 @@ def main():
     )
     print(
         f"Status-Merge: {len(merged['shops'])} Shops, "
-        f"{len(merged['products'])} Produkte"
+        f"{len(merged['products'])} Listings, "
+        f"{len(merged.get('catalog', {}))} Katalogprodukte"
     )
 
 
