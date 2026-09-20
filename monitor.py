@@ -219,8 +219,26 @@ def product_is_relevant(title, page_text, shop, url=""):
     return False
 
 
-def reader_proxy_url(url):
-    return "https://r.jina.ai/http://" + url.split("://", 1)[-1]
+def reader_proxy_urls(url):
+    target = url.split("://", 1)[-1]
+    parsed = urlparse(url)
+    google_host = parsed.netloc.replace(".", "-") + ".translate.goog"
+    google_url = f"https://{google_host}{parsed.path}"
+    if parsed.query:
+        google_url += "?" + parsed.query
+    google_url += ("&" if "?" in google_url else "?") + "_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en"
+    return [
+        "https://r.jina.ai/http://" + target,
+        google_url,
+    ]
+
+
+def normalize_reader_link(href, base_url):
+    parsed = urlparse(href)
+    base = urlparse(base_url)
+    if parsed.netloc.endswith(".translate.goog"):
+        return urljoin(base_url, parsed.path)
+    return href
 
 
 def fetch(url, attempts=3, reader_fallback=False):
@@ -252,15 +270,20 @@ def fetch(url, attempts=3, reader_fallback=False):
                 time.sleep(2 ** attempt)
 
     if reader_fallback and blocked_status in (403, 423):
-        try:
-            r = SESSION.get(reader_proxy_url(url), timeout=30)
-            r.raise_for_status()
-            if not r.text.strip():
-                raise RuntimeError("empty reader response")
-            r._reader_fallback = True
-            return r
-        except Exception as exc:
-            last_error = RuntimeError(f"direct HTTP {blocked_status}; reader fallback failed: {exc}")
+        reader_errors = []
+        for proxy_url in reader_proxy_urls(url):
+            try:
+                r = SESSION.get(proxy_url, timeout=30)
+                r.raise_for_status()
+                if not r.text.strip():
+                    raise RuntimeError("empty reader response")
+                r._reader_fallback = True
+                return r
+            except Exception as exc:
+                reader_errors.append(f"{proxy_url}: {exc}")
+        last_error = RuntimeError(
+            f"direct HTTP {blocked_status}; reader fallbacks failed: " + " | ".join(reader_errors)
+        )
 
     raise last_error
 
@@ -337,6 +360,7 @@ def discover_product_links(shop):
                         continue
                 elif not (is_30th_label or is_30th_url):
                     continue
+                href = normalize_reader_link(href, shop["base"])
                 url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
                 if urlparse(url).netloc == urlparse(shop["base"]).netloc:
                     links.setdefault(url, label)
