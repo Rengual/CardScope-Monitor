@@ -7,11 +7,20 @@ from retail_prospects_wave4 import WAVE4_PROSPECTS
 from retail_prospects_wave5 import WAVE5_PROSPECTS
 from retail_prospects_wave6 import WAVE6_PROSPECTS
 from retail_prospects_wave7 import WAVE7_PROSPECTS
+from retail_prospects_wave8 import WAVE8_PROSPECTS, WAVE8_DIRECT_SEEDS
 
 
 # Add all expansion batches before v3 installs the shared prospect hooks.
 existing = {shop["id"] for shop in german_prospects.PROSPECTS}
-for shop in MORE_PROSPECTS + WAVE3_PROSPECTS + WAVE4_PROSPECTS + WAVE5_PROSPECTS + WAVE6_PROSPECTS + WAVE7_PROSPECTS:
+for shop in (
+    MORE_PROSPECTS
+    + WAVE3_PROSPECTS
+    + WAVE4_PROSPECTS
+    + WAVE5_PROSPECTS
+    + WAVE6_PROSPECTS
+    + WAVE7_PROSPECTS
+    + WAVE8_PROSPECTS
+):
     if shop["id"] not in existing:
         german_prospects.PROSPECTS.append(shop)
         german_prospects.PROSPECT_IDS.add(shop["id"])
@@ -21,6 +30,28 @@ import run_monitor_v3
 
 
 monitor = run_monitor_v3.monitor
+
+# Some general retailers expose known 30th product pages more reliably than
+# their internal search. Keep category discovery, but always add those concrete
+# pages as seeds so availability changes cannot be missed.
+_base_discover_product_links = monitor.discover_product_links
+
+
+def _discover_with_wave8_seeds(shop, known_product_urls=None):
+    seed_urls = WAVE8_DIRECT_SEEDS.get(shop.get("id"), [])
+    try:
+        links = _base_discover_product_links(shop, known_product_urls=known_product_urls)
+    except Exception:
+        if not seed_urls:
+            raise
+        links = {}
+    for seed_url in seed_urls:
+        links.setdefault(seed_url, "")
+    return links
+
+
+monitor.discover_product_links = _discover_with_wave8_seeds
+
 BLOCKED = set(run_monitor_v3.BLOCKED)
 DEGRADED_PROSPECT_IDS = set(run_monitor_v3.DEGRADED_PROSPECT_IDS)
 # Keep blocked/transient/slow sources out of the five-minute path and retry
