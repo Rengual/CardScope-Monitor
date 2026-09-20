@@ -8,6 +8,7 @@ from retail_prospects_wave5 import WAVE5_PROSPECTS
 from retail_prospects_wave6 import WAVE6_PROSPECTS
 from retail_prospects_wave7 import WAVE7_PROSPECTS
 from retail_prospects_wave8 import WAVE8_PROSPECTS, WAVE8_DIRECT_SEEDS
+from retail_prospects_wave9 import WAVE9_PROSPECTS, WAVE9_DIRECT_SEEDS
 
 
 # Add all expansion batches before v3 installs the shared prospect hooks.
@@ -20,6 +21,7 @@ for shop in (
     + WAVE6_PROSPECTS
     + WAVE7_PROSPECTS
     + WAVE8_PROSPECTS
+    + WAVE9_PROSPECTS
 ):
     if shop["id"] not in existing:
         german_prospects.PROSPECTS.append(shop)
@@ -31,14 +33,18 @@ import run_monitor_v3
 
 monitor = run_monitor_v3.monitor
 
-# Some general retailers expose known 30th product pages more reliably than
-# their internal search. Keep category discovery, but always add those concrete
-# pages as seeds so availability changes cannot be missed.
+# Some retailers expose known 30th product pages more reliably than their
+# internal search. Keep discovery, but always add those concrete pages as seeds.
+DIRECT_SEEDS = {}
+for seed_map in (WAVE8_DIRECT_SEEDS, WAVE9_DIRECT_SEEDS):
+    for shop_id, urls in seed_map.items():
+        DIRECT_SEEDS.setdefault(shop_id, []).extend(urls)
+
 _base_discover_product_links = monitor.discover_product_links
 
 
-def _discover_with_wave8_seeds(shop, known_product_urls=None):
-    seed_urls = WAVE8_DIRECT_SEEDS.get(shop.get("id"), [])
+def _discover_with_direct_seeds(shop, known_product_urls=None):
+    seed_urls = DIRECT_SEEDS.get(shop.get("id"), [])
     try:
         links = _base_discover_product_links(shop, known_product_urls=known_product_urls)
     except Exception:
@@ -50,13 +56,12 @@ def _discover_with_wave8_seeds(shop, known_product_urls=None):
     return links
 
 
-monitor.discover_product_links = _discover_with_wave8_seeds
+monitor.discover_product_links = _discover_with_direct_seeds
 
 BLOCKED = set(run_monitor_v3.BLOCKED)
 DEGRADED_PROSPECT_IDS = set(run_monitor_v3.DEGRADED_PROSPECT_IDS)
 # Keep blocked/transient/slow sources out of the five-minute path and retry
-# them on the 30-minute degraded cadence. PokeIce is intermittent and returned
-# HTTP 403 again in the wave-4 verification run, so it stays degraded.
+# them on the 30-minute degraded cadence.
 DEGRADED_PROSPECT_IDS.update({"pokeice", "mueller", "evocards", "hawaiicards", "tcglove", "duoshop"})
 PROSPECT_IDS = set(german_prospects.PROSPECT_IDS)
 
