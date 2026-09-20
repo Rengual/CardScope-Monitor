@@ -5,7 +5,7 @@ from pathlib import Path
 import product_catalog
 
 
-RETIRED_SHOP_IDS = {"squarecard", "spielwarenkroemer"}
+RETIRED_SHOP_IDS = {"squarecard", "spielwarenkroemer", "traderonline", "farmersshop", "vedes", "evocards", "hawaiicards", "duoshop", "keepseven", "fantasywelt"}
 
 
 def load(path):

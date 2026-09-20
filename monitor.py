@@ -24,6 +24,44 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 
+RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de"}
+RETAIL_RELAY_AUDIENCE = "pokemon-30th-control-center"
+
+
+def relay_fetch(url):
+    relay_url = os.environ.get("RETAIL_RELAY_URL", "").strip()
+    host = urlparse(url).netloc.lower()
+    if not relay_url or host not in RETAIL_RELAY_HOSTS:
+        return None
+
+    oidc_url = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", "").strip()
+    oidc_request_token = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "").strip()
+    if not oidc_url or not oidc_request_token:
+        raise RuntimeError("retail relay unavailable: GitHub OIDC environment missing")
+
+    separator = "&" if "?" in oidc_url else "?"
+    token_response = requests.get(
+        oidc_url + separator + "audience=" + RETAIL_RELAY_AUDIENCE,
+        headers={"Authorization": "Bearer " + oidc_request_token},
+        timeout=(5, 10),
+    )
+    token_response.raise_for_status()
+    oidc_token = token_response.json().get("value", "")
+    if not oidc_token:
+        raise RuntimeError("retail relay unavailable: empty GitHub OIDC token")
+
+    response = requests.post(
+        relay_url,
+        json={"url": url},
+        headers={"Authorization": "Bearer " + oidc_token},
+        timeout=(5, 20),
+    )
+    response.raise_for_status()
+    if not response.text.strip():
+        raise RuntimeError("empty retail relay response")
+    response._retail_relay = True
+    return response
+
 # Shops with confirmed 30th Celebration / English Pokémon coverage.
 # The monitor discovers products dynamically; no fixed product list is used.
 SHOPS = [
@@ -302,6 +340,14 @@ def fetch(url, attempts=2, reader_fallback=False):
         last_error = RuntimeError(
             f"direct fetch failed ({last_error}); reader fallbacks failed: " + " | ".join(reader_errors)
         )
+
+    try:
+        relayed = relay_fetch(url)
+        if relayed is not None:
+            print(f"Retail-Relay erfolgreich: {url}")
+            return relayed
+    except Exception as exc:
+        last_error = RuntimeError(f"{last_error}; retail relay failed: {exc}")
 
     raise last_error
 

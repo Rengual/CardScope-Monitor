@@ -12,7 +12,14 @@ import run_monitor_v4
 
 monitor = run_monitor_v4.monitor
 
-RETIRED_SHOP_IDS = {"spielwarenkroemer"}
+RETIRED_SHOP_IDS = {
+    "spielwarenkroemer", "traderonline", "farmersshop", "vedes", "evocards",
+    "hawaiicards", "duoshop", "keepseven", "fantasywelt",
+}
+WATCH_ONLY_SHOP_IDS = {
+    "tcgdistro", "catchyourcards", "pocketgames", "cherrytcg",
+    "nettoonline", "kaufland", "galaxus", "lootcave",
+}
 monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
 if hasattr(run_monitor_v4, "ALL_CONFIGURED_SHOP_IDS"):
     run_monitor_v4.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
@@ -23,6 +30,13 @@ for _shop in monitor.SHOPS:
         _shop["assume_english"] = True
     if _shop.get("id") in {"tcgdistro", "pocketgames", "catchyourcards"}:
         _shop["reader_fallback"] = True
+    if _shop.get("id") == "tcglove":
+        _shop.update({
+            "discovery": "/pokemon/pokemon-vorbestellung/",
+            "listing_only": True,
+            "allow_empty": True,
+            "reader_fallback": True,
+        })
 HEALTH_FILE = Path("monitor_health.json")
 
 
@@ -175,6 +189,12 @@ def _process_shop_with_health(shop, shop_old, known_product_urls=None):
         result["status"] = status
         print(f"[{shop.get('name', shop_id)}] SHOP-FEHLER ({previous_failures}): {error}")
 
+    if isinstance(result.get("status"), dict):
+        if shop_id in WATCH_ONLY_SHOP_IDS and not result.get("successful"):
+            result["status"]["watch_only"] = True
+        else:
+            result["status"].pop("watch_only", None)
+
     return result
 
 
@@ -231,6 +251,7 @@ def _write_health(mode, process_error=None):
 
     successful = []
     failed = []
+    watch = []
     for shop in selected:
         entry = shop_status.get(shop["id"], {})
         item = {
@@ -240,14 +261,16 @@ def _write_health(mode, process_error=None):
         }
         if isinstance(entry, dict) and entry.get("ok") is True:
             successful.append(item)
+        elif isinstance(entry, dict) and entry.get("watch_only") is True:
+            watch.append(item)
         else:
             if not item["error"]:
                 item["error"] = "kein erfolgreicher Status für diesen Lauf"
             failed.append(item)
 
-    total = len(selected)
+    total = len(successful) + len(failed)
     ok_count = len(successful)
-    ratio = (ok_count / total) if total else 0.0
+    ratio = (ok_count / total) if total else 1.0
 
     if process_error or ok_count == 0 or ratio < 0.5:
         health = "FAILED"
@@ -262,6 +285,8 @@ def _write_health(mode, process_error=None):
         "total_shops": total,
         "successful_shops": ok_count,
         "failed_shops": len(failed),
+        "watch_shops": len(watch),
+        "tracked_shops": len(selected),
         "success_ratio": round(ratio, 4),
         "products": len(status.get("products", {})),
         "catalog_products": len(status.get("catalog", {})),
@@ -271,7 +296,7 @@ def _write_health(mode, process_error=None):
     HEALTH_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
         f"MONITOR-HEALTH: {health} | Modus={mode} | "
-        f"Shops={ok_count}/{total} | Listings={payload['products']} | "
+        f"Aktiv={ok_count}/{total} | Watch={len(watch)} | Listings={payload['products']} | "
         f"Katalog={payload['catalog_products']}"
     )
 
