@@ -340,6 +340,8 @@ def discover_product_links(shop, known_product_urls=None):
         known_path = urlparse(known_url).path.lower()
         if any(marker in known_path for marker in ("/products/", "/product/", "/product-page/", "/p/")):
             links.setdefault(known_url.split("?")[0].split("#")[0], "")
+    known_link_count = len(links)
+    dynamic_link_count = 0
     discovery_started = time.monotonic()
     discovery_timeout = int(shop.get("discovery_timeout", 0))
 
@@ -381,7 +383,10 @@ def discover_product_links(shop, known_product_urls=None):
             url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
             if urlparse(url).netloc != urlparse(shop["base"]).netloc:
                 continue
+            before = len(links)
             links.setdefault(url, label)
+            if len(links) > before:
+                dynamic_link_count += 1
 
         if getattr(response, "_reader_fallback", False):
             for href, label in discovery_links_from_markdown(response.text):
@@ -400,16 +405,25 @@ def discover_product_links(shop, known_product_urls=None):
                 href = normalize_reader_link(href, shop["base"])
                 url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
                 if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                    before = len(links)
                     links.setdefault(url, label)
+                    if len(links) > before:
+                        dynamic_link_count += 1
 
         for link in soup.find_all("link", href=True):
             href = link.get("href", "")
             if "/products/" in href or "/p/" in href:
                 url = urljoin(discovery_url, href).split("?")[0]
                 if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                    before = len(links)
                     links.setdefault(url, "")
+                    if len(links) > before:
+                        dynamic_link_count += 1
 
-    if not links:
+    # Known URLs must not suppress discovery fallbacks. If the live collection/search
+    # yielded no fresh links, still probe lightweight public catalog/sitemap endpoints
+    # so newly added 30th products can be discovered on blocked shops.
+    if dynamic_link_count == 0:
         for fallback in shop.get("fallback_discoveries", []):
             fallback_url = urljoin(shop["base"], fallback)
             try:
@@ -465,7 +479,9 @@ def discover_product_links(shop, known_product_urls=None):
                         url = urljoin(fallback_url, href).split("?")[0].split("#")[0]
                         if urlparse(url).netloc == urlparse(shop["base"]).netloc:
                             links.setdefault(url, label)
-                if links:
+                # Stop after a fallback actually contributed something new; preloaded
+                # known URLs alone are not evidence that this fallback succeeded.
+                if len(links) > known_link_count:
                     break
             except Exception as exc:
                 last_error = exc
