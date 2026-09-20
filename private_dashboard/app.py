@@ -8,7 +8,6 @@ from flask import Flask, Response, jsonify, request, send_file
 from jwt import PyJWKClient
 
 APP_DIR = Path(__file__).resolve().parent
-REPO_DIR = APP_DIR.parent
 DATA_DIR = Path(os.environ.get("CONTROL_CENTER_DATA_DIR", "/tmp/pokemon-30th-control-center"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 STATUS_FILE = DATA_DIR / "status.json"
@@ -32,7 +31,7 @@ def _load_json(primary: Path, fallback: Path, default):
 
 
 def _status():
-    return _load_json(STATUS_FILE, REPO_DIR / "status.json", {"products": {}, "shops": {}})
+    return _load_json(STATUS_FILE, APP_DIR / "status.json", {"products": {}, "shops": {}})
 
 
 def _derive_health(status):
@@ -68,7 +67,7 @@ def _derive_health(status):
 
 
 def _health():
-    saved = _load_json(HEALTH_FILE, REPO_DIR / "monitor_health.json", None)
+    saved = _load_json(HEALTH_FILE, APP_DIR / "monitor_health.json", None)
     return saved if isinstance(saved, dict) else _derive_health(_status())
 
 
@@ -147,7 +146,7 @@ def update_snapshot():
 @app.get("/")
 @login_required
 def index():
-    return send_file(REPO_DIR / "dashboard" / "index.html", mimetype="text/html")
+    return send_file(APP_DIR / "index.html", mimetype="text/html")
 
 
 @app.get("/status.json")
