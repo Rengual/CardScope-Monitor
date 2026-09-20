@@ -29,4 +29,14 @@ EXTRA_PROSPECTS = [
             {"path": "/de/category/84983/pokemon_sammelkarten.html"},
         ],
     },
+    {
+        "id": "spielekiste",
+        "name": "Spielekiste Potsdam",
+        "base": "https://spielekiste-potsdam.com",
+        "discovery": "/Pokemon_2",
+        "prospect_discoveries": [
+            {"path": "/Pokemon_2"},
+            {"path": "/?qs=30th"},
+        ],
+    },
 ]
