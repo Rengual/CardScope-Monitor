@@ -43,7 +43,7 @@ SHOPS = [
     {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://www.thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": True, "fallback_discoveries": ["/de/collections/pokemon-pre-order", "/de/collections/pokemon-booster-box-pre-order", "/sitemap_products_1.xml"]},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://www.thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False, "broad_discovery": False, "allow_empty": False, "fallback_discoveries": ["/de/collections/pokemon-pre-order", "/de/collections/pokemon-booster-box-pre-order", "/sitemap_products_1.xml", "/products.json?limit=250"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
     {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
@@ -280,18 +280,54 @@ def discover_product_links(shop):
             fallback_url = urljoin(shop["base"], fallback)
             try:
                 response = fetch(fallback_url)
-                soup = BeautifulSoup(response.text, "html.parser")
-                for a in soup.find_all("a", href=True):
-                    href = a["href"]
-                    href_lower = href.lower()
-                    label = normalized_text(a.get_text(" ", strip=True))
-                    if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
-                        continue
-                    if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\b30th\b", label.lower())):
-                        continue
-                    url = urljoin(fallback_url, href).split("?")[0].split("#")[0]
-                    if urlparse(url).netloc == urlparse(shop["base"]).netloc:
-                        links.setdefault(url, label)
+                content_type = response.headers.get("Content-Type", "").lower()
+
+                # Shopify product sitemaps contain <loc> entries rather than
+                # anchors. Parse those explicitly and only keep 30th URLs.
+                if fallback.lower().endswith(".xml") or "xml" in content_type:
+                    xml_soup = BeautifulSoup(response.text, "xml")
+                    for loc in xml_soup.find_all("loc"):
+                        href = normalized_text(loc.get_text())
+                        href_lower = href.lower()
+                        if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
+                            continue
+                        if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\\b30th\\b", href_lower)):
+                            continue
+                        url = urljoin(fallback_url, href).split("?")[0].split("#")[0]
+                        if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                            links.setdefault(url, "")
+
+                # Shopify's /products.json exposes title/handle and product
+                # URLs even when the rendered collection has no product anchors.
+                elif fallback.lower().endswith(".json") or "json" in content_type:
+                    try:
+                        data = response.json()
+                    except Exception:
+                        data = {}
+                    for item in data.get("products", []) if isinstance(data, dict) else []:
+                        title = normalized_text(item.get("title", ""))
+                        handle = normalized_text(item.get("handle", ""))
+                        context = f"{title} {handle}".lower()
+                        if not re.search(r"\\b30th\\b|30th-celebration|30th-anniversary", context):
+                            continue
+                        if handle:
+                            url = urljoin(fallback_url, f"/products/{handle}").split("?")[0].split("#")[0]
+                            if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                                links.setdefault(url, title)
+
+                else:
+                    soup = BeautifulSoup(response.text, "html.parser")
+                    for a in soup.find_all("a", href=True):
+                        href = a["href"]
+                        href_lower = href.lower()
+                        label = normalized_text(a.get_text(" ", strip=True))
+                        if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
+                            continue
+                        if not ("30th-celebration" in href_lower or "30th-anniversary" in href_lower or re.search(r"\\b30th\\b", label.lower())):
+                            continue
+                        url = urljoin(fallback_url, href).split("?")[0].split("#")[0]
+                        if urlparse(url).netloc == urlparse(shop["base"]).netloc:
+                            links.setdefault(url, label)
                 if links:
                     break
             except Exception as exc:
