@@ -1595,11 +1595,11 @@
       "url": "https://www.bazaarofmagic.eu/en-WW/p/pokemon-30th-celebration-ultra-premium-collection-night/9166206"
     },
     "https://www.bazaarofmagic.eu/en-WW/p/pokemon-30th-celebration-ultra-premium-collection-set-of-2/9166204": {
-      "available": true,
+      "available": false,
       "price": "1179.90",
       "shop": "Bazaar of Magic",
       "shop_id": "bazaarofmagic",
-      "state": "IN_STOCK",
+      "state": "OUT_OF_STOCK",
       "title": "So nice you’re here!",
       "url": "https://www.bazaarofmagic.eu/en-WW/p/pokemon-30th-celebration-ultra-premium-collection-set-of-2/9166204"
     },
@@ -1617,16 +1617,16 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration Battle Deck (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Battle-Deck"
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Binder-Collection": {
-      "available": true,
+      "available": false,
       "price": "63.02",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "IN_STOCK",
+      "state": "UNKNOWN",
       "title": "Pokemon 30th Celebration Binder Collection (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Binder-Collection"
     },
@@ -1635,7 +1635,7 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "30th Celebration Booster Bundle (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Booster-Bundle"
     },
@@ -1644,7 +1644,7 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration Ditto Premium Collection (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Ditto-Premium-Collection"
     },
@@ -1671,7 +1671,7 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration Figure Collection (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Figure-Collection"
     },
@@ -1680,7 +1680,7 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration Knock Out Collection (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Knock-Out-Collection"
     },
@@ -1689,16 +1689,16 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration Mini Tin (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Mini-Tin"
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Poster-Collection": {
-      "available": true,
+      "available": false,
       "price": "37.81",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "IN_STOCK",
+      "state": "UNKNOWN",
       "title": "Pokemon 30th Celebration Poster Collection (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Poster-Collection"
     },
@@ -1707,16 +1707,16 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration Tech Sticker Collection (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Tech-Sticker-Collection"
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Tin-Box": {
-      "available": true,
+      "available": false,
       "price": "46.21",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "IN_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration Tin Box (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Tin-Box"
     },
@@ -1725,7 +1725,7 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration UPC (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Ultra-Premium-Collection"
     },
@@ -1734,7 +1734,7 @@
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "PREORDER",
+      "state": "COMING_SOON",
       "title": "Pokemon 30th Celebration",
       "url": "https://www.card-corner.de/pokemon-30th-celebration"
     },
@@ -2066,143 +2066,143 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789896463,
+      "last_success": 1789896887,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789896425,
+      "last_success": 1789896852,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789896394,
+      "last_success": 1789896816,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 1,
+      "failures": 2,
       "last_error": "HTTP 403",
-      "last_failure": 1789896527,
+      "last_failure": 1789896936,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789896491,
+      "last_success": 1789896917,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789896436,
+      "last_success": 1789896863,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "gamesisland": {
-      "failures": 1,
-      "last_error": "Keine Produktlinks auf https://games-island.eu/en/m/Pokemon?page=6",
-      "last_failure": 1789896529,
+      "failures": 2,
+      "last_error": "verdächtig leere Produktsuche",
+      "last_failure": 1789896938,
       "name": "Games Island",
       "ok": false,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789896428,
+      "last_success": 1789896855,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789896469,
+      "last_success": 1789896892,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789896399,
+      "last_success": 1789896824,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789896405,
+      "last_success": 1789896830,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789896400,
+      "last_success": 1789896825,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789896402,
+      "last_success": 1789896826,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 1,
+      "failures": 2,
       "last_error": "HTTP 403",
-      "last_failure": 1789896524,
+      "last_failure": 1789896933,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789896445,
+      "last_success": 1789896872,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789896505,
+      "last_success": 1789896929,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789896444,
+      "last_success": 1789896871,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789896397,
+      "last_success": 1789896819,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789896430,
+      "last_success": 1789896858,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789896432,
+      "last_success": 1789896859,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -2216,23 +2216,23 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 23,
+      "failures": 24,
       "last_error": "HTTP 423",
-      "last_failure": 1789896488,
+      "last_failure": 1789896914,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789896493,
+      "last_success": 1789896919,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789896447,
+      "last_success": 1789896874,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
