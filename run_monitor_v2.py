@@ -1,5 +1,7 @@
+import builtins
 import json
 import re
+import threading
 from urllib.parse import quote, urljoin, urlparse
 
 import run_monitor
@@ -8,9 +10,27 @@ import run_monitor
 monitor = run_monitor.monitor
 BASE_DISCOVER = monitor.discover_product_links
 BASE_INSPECT = monitor.inspect_product
+BASE_PROCESS_SHOP = monitor.process_shop
 PREDICTIVE_PRODUCTS = {}
 WP_SEARCH_PRODUCTS = {}
 BLOCKED = {"tcgdistro", "pocketgames", "catchyourcards"}
+LOG_CONTEXT = threading.local()
+ORIGINAL_PRINT = builtins.print
+
+
+def contextual_print(*args, **kwargs):
+    """Prefix worker-thread output with the shop name so parallel logs stay readable."""
+    shop_name = getattr(LOG_CONTEXT, "shop_name", None)
+    if shop_name:
+        if args and isinstance(args[0], str) and args[0].startswith("\n"):
+            args = (f"\n[{shop_name}] {args[0][1:]}",) + args[1:]
+        else:
+            args = (f"[{shop_name}]",) + args
+    kwargs.setdefault("flush", True)
+    ORIGINAL_PRINT(*args, **kwargs)
+
+
+builtins.print = contextual_print
 
 
 def clean_url(url):
@@ -51,6 +71,28 @@ def is_30th(text):
     return bool(re.search(r"\b30th\b", t) or "30th-anniversary" in t or "30th-celebration" in t)
 
 
+def verify_allow_empty_reachable(shop):
+    """Only accept an empty result when at least one discovery endpoint really answered."""
+    paths = [shop["discovery"], *shop.get("fallback_discoveries", [])]
+    seen = set()
+    last_error = None
+    for path in paths:
+        url = urljoin(shop["base"], path)
+        if url in seen:
+            continue
+        seen.add(url)
+        try:
+            monitor.fetch(
+                url,
+                attempts=1,
+                reader_fallback=shop.get("reader_fallback", False),
+            )
+            return True, url
+        except Exception as exc:
+            last_error = exc
+    return False, last_error
+
+
 def add_predictive_products(shop, links):
     if shop["id"] not in {"tcgdistro", "pocketgames"}:
         return
@@ -84,7 +126,7 @@ def add_predictive_products(shop, links):
                 PREDICTIVE_PRODUCTS[url] = item
                 added += 1
             if added:
-                print(f"{shop['name']}: Predictive-Search-Fallback {added} Produkte")
+                print(f"Predictive-Search-Fallback: {added} Produkte")
                 return
 
 
@@ -114,7 +156,7 @@ def add_shopify_atom(shop, links):
                     links.setdefault(url, title)
                     added += 1
             if added:
-                print(f"{shop['name']}: Atom-Fallback {added} Produkte")
+                print(f"Atom-Fallback: {added} Produkte")
                 return
 
 
@@ -150,13 +192,20 @@ def add_wp_rest_search(shop, links):
                     run_monitor.WC_CATALOG[url] = item
                 added += 1
             if added:
-                print(f"{shop['name']}: WordPress-REST-Fallback {added} Produkte")
+                print(f"WordPress-REST-Fallback: {added} Produkte")
                 return
 
 
 def discover(shop, known_product_urls=None):
     if shop["id"] not in BLOCKED:
-        return BASE_DISCOVER(shop, known_product_urls=known_product_urls)
+        links = BASE_DISCOVER(shop, known_product_urls=known_product_urls)
+        if not links and shop.get("allow_empty"):
+            reachable, detail = verify_allow_empty_reachable(shop)
+            if not reachable:
+                raise RuntimeError(f"allow_empty verworfen: kein Discovery-Endpunkt erreichbar ({detail})")
+            print(f"Leere Discovery verifiziert erreichbar: {detail}")
+        return links
+
     links = {}
     first_error = None
     try:
@@ -171,9 +220,8 @@ def discover(shop, known_product_urls=None):
         add_wp_rest_search(shop, links)
 
     if not links:
-        if first_error:
-            raise first_error
-        raise RuntimeError("Keine öffentlichen Produktendpunkte erreichbar")
+        detail = f"; erster Fehler: {first_error}" if first_error else ""
+        raise RuntimeError(f"alle öffentlichen Fallback-Endpunkte blockiert oder leer{detail}")
     return links
 
 
@@ -221,7 +269,7 @@ def inspect_shopify_json(shop, url, link_title):
             continue
         product = run_monitor.shopify_item_to_product(shop, url, item, link_title)
         if product:
-            print(f"{shop['name']}: Produkt-JSON-Fallback {url}")
+            print(f"Produkt-JSON-Fallback: {url}")
             return product
     return predictive_to_product(shop, url, PREDICTIVE_PRODUCTS.get(url), link_title)
 
@@ -248,8 +296,17 @@ def inspect(shop, url, link_title):
     return None
 
 
+def process_shop(shop, shop_old, known_product_urls=None):
+    LOG_CONTEXT.shop_name = shop["name"]
+    try:
+        return BASE_PROCESS_SHOP(shop, shop_old, known_product_urls=known_product_urls)
+    finally:
+        LOG_CONTEXT.shop_name = None
+
+
 monitor.discover_product_links = discover
 monitor.inspect_product = inspect
+monitor.process_shop = process_shop
 
 
 if __name__ == "__main__":
