@@ -169,10 +169,16 @@ function filteredCatalog(){
 }
 function renderCatalog(){const a=filteredCatalog();$('#catalogResultCount').textContent=`${a.length} von ${catalog.length} echten Produkten`;$('#catalogRows').innerHTML=a.length?a.map(p=>catalogPair(p)).join(''):'<tr><td colspan="7" class="empty">Keine Produkte für diesen Filter.</td></tr>'}
 function renderCatalogTypeFilter(){const types=[...new Set(catalog.map(p=>p.product_type).filter(Boolean))].sort();$('#catalogTypeFilter').innerHTML='<option value="">Alle Produkttypen</option>'+types.map(t=>`<option value="${esc(t)}">${esc(typeLabel(t))}</option>`).join('')}
-function toggleCatalog(id){
-  const detail=document.querySelector(`[data-detail-catalog="${CSS.escape(id)}"]`),main=document.querySelector(`[data-catalog-id="${CSS.escape(id)}"]`);
-  if(!detail)return;const open=!detail.classList.contains('open');detail.classList.toggle('open',open);main?.classList.toggle('open',open);
-  const btn=main?.querySelector('[data-toggle-catalog]');if(btn)btn.textContent=open?'Schließen':`Angebote (${main.nextElementSibling?.querySelectorAll('.offer').length||0})`;
+function toggleCatalog(main){
+  if(!main)return;
+  const detail=main.nextElementSibling;
+  if(!detail||!detail.classList.contains('catalog-detail'))return;
+  const open=!detail.classList.contains('open');
+  detail.classList.toggle('open',open);
+  main.classList.toggle('open',open);
+  const btn=main.querySelector('[data-toggle-catalog]');
+  if(btn)btn.textContent=open?'Angebote schließen':`Angebote (${detail.querySelectorAll('.offer').length})`;
+  if(open)detail.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function listingRow(p){return`<tr><td><div class="producttitle">${esc(p.title||'Ohne Titel')}</div></td><td class="shopname">${esc(p.shop||p.shop_id||'—')}</td><td>${statusTag(p.state)}</td><td class="price">${fmtPrice(p.price)}</td><td><span class="tiny">${esc(p.canonical_id||'—')}</span></td><td><a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">Öffnen ↗</a></td></tr>`}
 function filteredListings(){
@@ -191,7 +197,7 @@ function exportListings(){const a=filteredListings(),rows=[['Listing','Shop','Sh
 function renderAll(){renderSummary();renderStateBars();renderProblems();renderHot();renderCatalogTypeFilter();renderCatalog();renderListingShopFilter();renderListings();renderShops()}
 
 $$('.tab').forEach(b=>b.addEventListener('click',()=>{$$('.tab').forEach(x=>x.classList.remove('active'));$$('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#view-'+b.dataset.view).classList.add('active')}));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-toggle-catalog]');if(b){e.stopPropagation();toggleCatalog(b.dataset.toggleCatalog);return}const row=e.target.closest('.catalog-main');if(row)toggleCatalog(row.dataset.catalogId)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-toggle-catalog]');if(b){e.stopPropagation();toggleCatalog(b.closest('.catalog-main'));return}const row=e.target.closest('.catalog-main');if(row)toggleCatalog(row)});
 ['catalogSearch','catalogStateFilter','catalogTypeFilter','catalogSort'].forEach(id=>$('#'+id).addEventListener('input',renderCatalog));
 ['listingSearch','listingStateFilter','listingShopFilter','listingSort'].forEach(id=>$('#'+id).addEventListener('input',renderListings));
 ['shopSearch','shopHealthFilter','shopSort'].forEach(id=>$('#'+id).addEventListener('input',renderShops));
