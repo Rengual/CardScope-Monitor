@@ -4657,7 +4657,7 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789924090,
+      "last_success": 1789924585,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 12
@@ -4670,9 +4670,9 @@
       "product_count": 0
     },
     "catchyourcards": {
-      "failures": 49,
+      "failures": 50,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789923763,
+      "last_failure": 1789924581,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
@@ -4728,9 +4728,9 @@
       "product_count": 0
     },
     "duoshop": {
-      "failures": 7,
+      "failures": 8,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789923830,
+      "last_failure": 1789924581,
       "name": "duo-shop",
       "ok": false,
       "product_count": 0
@@ -4764,9 +4764,9 @@
       "product_count": 0
     },
     "evocards": {
-      "failures": 12,
+      "failures": 13,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTPSConnectionPool(host='evo-cards.de', port=443): Max retries exceeded with url: /collections/pokemon-englisch (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1010)'))))",
-      "last_failure": 1789923891,
+      "last_failure": 1789924581,
       "name": "EvoCards",
       "ok": false,
       "product_count": 0
@@ -4793,9 +4793,9 @@
       "product_count": 16
     },
     "farmersshop": {
-      "failures": 19,
+      "failures": 20,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789923772,
+      "last_failure": 1789924581,
       "name": "Farmers Shop",
       "ok": false,
       "product_count": 0
@@ -4871,9 +4871,9 @@
       "product_count": 0
     },
     "hawaiicards": {
-      "failures": 11,
+      "failures": 12,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 503)",
-      "last_failure": 1789923781,
+      "last_failure": 1789924583,
       "name": "HawaiiCards",
       "ok": false,
       "product_count": 0
@@ -5056,7 +5056,7 @@
     },
     "mueller": {
       "failures": 0,
-      "last_success": 1789923891,
+      "last_success": 1789924586,
       "name": "MÜLLER",
       "ok": true,
       "product_count": 0
@@ -5111,9 +5111,9 @@
       "product_count": 19
     },
     "pocketgames": {
-      "failures": 49,
+      "failures": 50,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789923770,
+      "last_failure": 1789924585,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
@@ -5155,7 +5155,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1789923777,
+      "last_success": 1789924582,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
@@ -5351,17 +5351,17 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 71,
+      "failures": 72,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789923762,
+      "last_failure": 1789924587,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcglove": {
-      "failures": 10,
+      "failures": 11,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789923807,
+      "last_failure": 1789924581,
       "name": "TcG Love",
       "ok": false,
       "product_count": 0
@@ -5395,9 +5395,9 @@
       "product_count": 0
     },
     "traderonline": {
-      "failures": 19,
+      "failures": 20,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789923771,
+      "last_failure": 1789924581,
       "name": "Trader-Online",
       "ok": false,
       "product_count": 0
@@ -5431,9 +5431,9 @@
       "product_count": 4
     },
     "vedes": {
-      "failures": 19,
+      "failures": 20,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (HTTP 403)",
-      "last_failure": 1789923772,
+      "last_failure": 1789924581,
       "name": "VEDES",
       "ok": false,
       "product_count": 0
