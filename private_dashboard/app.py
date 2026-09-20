@@ -1,10 +1,13 @@
+import hashlib
+import hmac
 import json
 import os
+from datetime import timedelta
 from functools import wraps
 from pathlib import Path
 
 import jwt
-from flask import Flask, Response, jsonify, request, send_file
+from flask import Flask, Response, jsonify, redirect, request, send_file, session
 from jwt import PyJWKClient
 
 APP_DIR = Path(__file__).resolve().parent
@@ -18,7 +21,24 @@ OIDC_AUDIENCE = "pokemon-30th-control-center"
 ALLOWED_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "Rengual/Cardsrfun-monitor")
 JWKS = PyJWKClient("https://token.actions.githubusercontent.com/.well-known/jwks")
 
+AUTH_SECRET = os.environ.get("CC_PASSWORD", "")
+if not AUTH_SECRET:
+    raise RuntimeError("CC_PASSWORD must be configured")
+
+MAGIC_TOKEN = hashlib.sha256(("pokemon-30th-magic:" + AUTH_SECRET).encode("utf-8")).hexdigest()
+SESSION_SECRET = hashlib.sha256(("pokemon-30th-session:" + AUTH_SECRET).encode("utf-8")).hexdigest()
+
 app = Flask(__name__)
+app.secret_key = SESSION_SECRET
+app.permanent_session_lifetime = timedelta(days=180)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SAMESITE="Strict",
+)
+
+# Safe to expose only in Railway logs; the raw password is never printed.
+print(f"CONTROL_CENTER_MAGIC_PATH=/magic/{MAGIC_TOKEN}", flush=True)
 
 
 def _load_json(primary: Path, fallback: Path, default):
@@ -75,13 +95,23 @@ def _valid_basic_auth():
     expected_user = os.environ.get("CC_USER", "")
     expected_password = os.environ.get("CC_PASSWORD", "")
     auth = request.authorization
-    return bool(expected_user and expected_password and auth and auth.username == expected_user and auth.password == expected_password)
+    return bool(
+        expected_user
+        and expected_password
+        and auth
+        and hmac.compare_digest(auth.username or "", expected_user)
+        and hmac.compare_digest(auth.password or "", expected_password)
+    )
+
+
+def _session_authenticated():
+    return session.get("control_center_auth") is True
 
 
 def login_required(fn):
     @wraps(fn)
     def wrapped(*args, **kwargs):
-        if not _valid_basic_auth():
+        if not (_session_authenticated() or _valid_basic_auth()):
             return Response(
                 "Anmeldung erforderlich",
                 401,
@@ -108,9 +138,34 @@ def _verify_github_oidc(token):
     return claims
 
 
+@app.after_request
+def security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
+
 @app.get("/health")
 def service_health():
     return jsonify({"ok": True})
+
+
+@app.get("/magic/<token>")
+def magic_login(token):
+    if not hmac.compare_digest(token, MAGIC_TOKEN):
+        return Response("Ungültiger Zugang", 403)
+    session.clear()
+    session["control_center_auth"] = True
+    session.permanent = True
+    return redirect("/", code=302)
+
+
+@app.get("/logout")
+def logout():
+    session.clear()
+    return Response("Abgemeldet", 200)
 
 
 @app.post("/api/update")
