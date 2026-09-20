@@ -47,11 +47,14 @@ jobs:
           fi
 
       - name: Pokémon 30th Shops prüfen
+        id: monitor
+        continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python -u run_monitor_v4.py
+        run: python -u run_monitor_v5.py
 
       - name: Status konfliktfrei speichern
+        if: steps.monitor.outcome == 'success'
         run: |
           set -e
           cp status.json /tmp/monitor-run-status.json
@@ -81,3 +84,61 @@ jobs:
 
           echo "Status konnte nach 3 Merge-Versuchen nicht gespeichert werden."
           exit 1
+
+      - name: Monitor-Gesundheit auswerten
+        if: always()
+        env:
+          MONITOR_STEP_OUTCOME: ${{ steps.monitor.outcome }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          outcome = os.environ.get("MONITOR_STEP_OUTCOME", "")
+          path = Path("monitor_health.json")
+
+          if outcome != "success":
+              print("::error::Monitor-Prozess ist fehlgeschlagen.")
+              if path.exists():
+                  try:
+                      data = json.loads(path.read_text(encoding="utf-8"))
+                      print("Prozessfehler:", data.get("process_error", ""))
+                  except Exception:
+                      pass
+              raise SystemExit(1)
+
+          if not path.exists():
+              print("::error::monitor_health.json fehlt.")
+              raise SystemExit(1)
+
+          data = json.loads(path.read_text(encoding="utf-8"))
+          health = data.get("health", "FAILED")
+          ok = int(data.get("successful_shops", 0))
+          total = int(data.get("total_shops", 0))
+          products = int(data.get("products", 0))
+          mode = data.get("mode", "unknown")
+          failed = data.get("failed", [])
+
+          summary = [
+              "## Pokémon 30th Monitor",
+              "",
+              f"**Gesundheit:** {health}",
+              f"**Modus:** {mode}",
+              f"**Shops:** {ok}/{total}",
+              f"**Produkte im Status:** {products}",
+          ]
+          if failed:
+              summary += ["", "### Problemshops"]
+              for item in failed[:30]:
+                  summary.append(f"- {item.get('name', item.get('id', '?'))}: {item.get('error', '')}")
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n", encoding="utf-8")
+
+          if health == "OK":
+              print(f"Monitor OK: {ok}/{total} Shops.")
+          elif health == "DEGRADED":
+              print(f"::warning::Monitor DEGRADED: {ok}/{total} Shops erfolgreich.")
+          else:
+              print(f"::error::Monitor FAILED: nur {ok}/{total} Shops erfolgreich.")
+              raise SystemExit(1)
+          PY
