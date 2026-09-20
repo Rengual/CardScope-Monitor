@@ -1,0 +1,139 @@
+name: Publish Pokémon 30th Control Center
+
+on:
+  workflow_run:
+    workflows:
+      - Pokémon 30th Celebration Monitor
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pokemon-30th-control-center-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Control Center Site bauen
+        run: |
+          set -e
+          rm -rf _site
+          mkdir -p _site
+          cp dashboard/index.html _site/index.html
+          cp status.json _site/status.json
+          touch _site/.nojekyll
+
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          status = json.loads(Path('_site/status.json').read_text(encoding='utf-8'))
+          shops = status.get('shops', {})
+          products = status.get('products', {})
+
+          failed = []
+          ok_count = 0
+          latest = 0
+          for shop_id, data in shops.items():
+              if not isinstance(data, dict):
+                  data = {}
+              latest = max(latest, int(data.get('last_success') or 0), int(data.get('last_failure') or 0))
+              if data.get('ok') is True:
+                  ok_count += 1
+              else:
+                  failed.append({
+                      'id': shop_id,
+                      'name': data.get('name', shop_id),
+                      'error': data.get('last_error', 'kein erfolgreicher Status'),
+                  })
+
+          total = len(shops)
+          ratio = ok_count / total if total else 0.0
+          if total and ok_count == total:
+              health = 'OK'
+          elif not total or ratio < 0.5:
+              health = 'FAILED'
+          else:
+              health = 'DEGRADED'
+
+          payload = {
+              'health': health,
+              'mode': 'published-status',
+              'total_shops': total,
+              'successful_shops': ok_count,
+              'failed_shops': len(failed),
+              'success_ratio': round(ratio, 4),
+              'products': len(products),
+              'failed': failed,
+              'latest_shop_timestamp': latest,
+              'generated_at': datetime.now(timezone.utc).isoformat(),
+          }
+          Path('_site/monitor_health.json').write_text(
+              json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8'
+          )
+
+          manifest = {
+              'name': 'Pokémon 30th Control Center',
+              'short_name': '30th Control',
+              'start_url': './',
+              'display': 'standalone',
+              'background_color': '#08111f',
+              'theme_color': '#08111f',
+              'description': 'Live-Übersicht des Pokémon 30th Shop-Monitors',
+          }
+          Path('_site/manifest.webmanifest').write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8'
+          )
+
+          html_path = Path('_site/index.html')
+          html = html_path.read_text(encoding='utf-8')
+          mobile = '''
+          <meta name="theme-color" content="#08111f">
+          <meta name="apple-mobile-web-app-capable" content="yes">
+          <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+          <meta name="apple-mobile-web-app-title" content="30th Control">
+          <link rel="manifest" href="manifest.webmanifest">
+          '''
+          if 'manifest.webmanifest' not in html:
+              html = html.replace('</head>', mobile + '\n</head>', 1)
+          html_path.write_text(html, encoding='utf-8')
+          Path('_site/404.html').write_text(html, encoding='utf-8')
+
+          print(f"Pages-Snapshot: {ok_count}/{total} Shops, {len(products)} Produkte, Health={health}")
+          PY
+
+      - name: GitHub-Pages-Artefakt hochladen
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages konfigurieren
+        uses: actions/configure-pages@v5
+
+      - name: Control Center veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4
