@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
 
     steps:
       - name: Repository auschecken
@@ -51,6 +52,7 @@ jobs:
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RETAIL_RELAY_URL: https://private-control-center-production.up.railway.app/api/retailer-fetch
         run: python -u run_monitor_v5.py
 
       - name: Status konfliktfrei speichern
@@ -116,6 +118,7 @@ jobs:
           health = data.get("health", "FAILED")
           ok = int(data.get("successful_shops", 0))
           total = int(data.get("total_shops", 0))
+          watch = int(data.get("watch_shops", 0))
           products = int(data.get("products", 0))
           mode = data.get("mode", "unknown")
           failed = data.get("failed", [])
@@ -125,7 +128,8 @@ jobs:
               "",
               f"**Gesundheit:** {health}",
               f"**Modus:** {mode}",
-              f"**Shops:** {ok}/{total}",
+              f"**Aktive Shops:** {ok}/{total}",
+              f"**Watch-Shops:** {watch}",
               f"**Produkte im Status:** {products}",
               "",
               "**Control Center:** als Workflow-Artefakt `pokemon-30th-control-center` verfügbar.",
@@ -137,11 +141,11 @@ jobs:
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n", encoding="utf-8")
 
           if health == "OK":
-              print(f"Monitor OK: {ok}/{total} Shops.")
+              print(f"Monitor OK: {ok}/{total} aktive Shops, {watch} Watch.")
           elif health == "DEGRADED":
-              print(f"::warning::Monitor DEGRADED: {ok}/{total} Shops erfolgreich.")
+              print(f"::warning::Monitor DEGRADED: {ok}/{total} aktive Shops erfolgreich, {watch} Watch.")
           else:
-              print(f"::error::Monitor FAILED: nur {ok}/{total} Shops erfolgreich.")
+              print(f"::error::Monitor FAILED: nur {ok}/{total} aktive Shops erfolgreich, {watch} Watch.")
               raise SystemExit(1)
           PY
 
