@@ -2,7 +2,7 @@
   "products": {
     "https://cardsrfun.de/en/collections/30th-celebration": {
       "available": false,
-      "checked_at": 1789890759,
+      "checked_at": 1789891292,
       "price": "",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -12,7 +12,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-2-pack-blister": {
       "available": false,
-      "checked_at": 1789890762,
+      "checked_at": 1789891294,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -22,7 +22,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-battle-deck": {
       "available": false,
-      "checked_at": 1789890766,
+      "checked_at": 1789891299,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -32,7 +32,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-binder-collection": {
       "available": false,
-      "checked_at": 1789890763,
+      "checked_at": 1789891296,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -42,7 +42,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-booster-bundle": {
       "available": false,
-      "checked_at": 1789890763,
+      "checked_at": 1789891296,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -52,7 +52,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ditto-premium-collection": {
       "available": false,
-      "checked_at": 1789890766,
+      "checked_at": 1789891300,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -62,7 +62,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-elite-trainer-box": {
       "available": false,
-      "checked_at": 1789890765,
+      "checked_at": 1789891298,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -72,7 +72,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ex-collection": {
       "available": false,
-      "checked_at": 1789890761,
+      "checked_at": 1789891294,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -82,7 +82,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-figure-collection": {
       "available": false,
-      "checked_at": 1789890767,
+      "checked_at": 1789891301,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -92,7 +92,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-mini-tin": {
       "available": false,
-      "checked_at": 1789890762,
+      "checked_at": 1789891295,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -102,7 +102,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-poster-collection": {
       "available": false,
-      "checked_at": 1789890764,
+      "checked_at": 1789891297,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -112,7 +112,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-tech-sticker-collection": {
       "available": false,
-      "checked_at": 1789890764,
+      "checked_at": 1789891298,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -122,7 +122,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ultra-premium-collection": {
       "available": false,
-      "checked_at": 1789890767,
+      "checked_at": 1789891300,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -132,7 +132,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-2-pack-blister-de": {
       "available": false,
-      "checked_at": 1789890760,
+      "checked_at": 1789891293,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -142,7 +142,7 @@
     },
     "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-top-trainer-box-de": {
       "available": false,
-      "checked_at": 1789890761,
+      "checked_at": 1789891293,
       "price": "0",
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
@@ -150,29 +150,9 @@
       "title": "Pokémon 30th Anniversary - Elite Trainer Box (DE)",
       "url": "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-top-trainer-box-de"
     },
-    "https://cardsrfun.de/en/products/astral-radiance-sylveon-3-pack-blister": {
-      "available": true,
-      "checked_at": 1789890768,
-      "price": "3099",
-      "shop": "CardsRfun",
-      "shop_id": "cardsrfun",
-      "state": "IN_STOCK",
-      "title": "Pokemon Astral Radiance 3-Pack Blister Sylveon / Eevee",
-      "url": "https://cardsrfun.de/en/products/astral-radiance-sylveon-3-pack-blister"
-    },
-    "https://cardsrfun.de/en/products/kopie-von-brilliant-stars-sleeved-booster": {
-      "available": true,
-      "checked_at": 1789890768,
-      "price": "1099",
-      "shop": "CardsRfun",
-      "shop_id": "cardsrfun",
-      "state": "IN_STOCK",
-      "title": "Pokemon Astral Radiance - Sleeved Booster",
-      "url": "https://cardsrfun.de/en/products/kopie-von-brilliant-stars-sleeved-booster"
-    },
     "https://collgamers.nl/en/collections/pokemon-30th-celebration-products": {
       "available": false,
-      "checked_at": 1789891080,
+      "checked_at": 1789891595,
       "price": "",
       "shop": "CollGamers",
       "shop_id": "collgamers",
@@ -180,129 +160,9 @@
       "title": "Collection: Pokémon 30th Celebration Products",
       "url": "https://collgamers.nl/en/collections/pokemon-30th-celebration-products"
     },
-    "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-fb04-ultra-limit-booster-box": {
-      "available": true,
-      "checked_at": 1789891089,
-      "price": "8995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Dragon Ball Super Card Game Fusion World FB04 Ultra Limit Booster Box",
-      "url": "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-fb04-ultra-limit-booster-box"
-    },
-    "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-fb09-dual-evolution-booster-box": {
-      "available": true,
-      "checked_at": 1789891087,
-      "price": "39995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Dragon Ball Super Card Game Fusion World [FB09] - Dual Evolution - Booster Box",
-      "url": "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-fb09-dual-evolution-booster-box"
-    },
-    "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-fs11-the-phase-of-evolution-starter-deck-ex": {
-      "available": false,
-      "checked_at": 1789891090,
-      "price": "2995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "Dragon Ball Super Card Game Fusion World [FS11] - The Phase of Evolution - Starter Deck EX",
-      "url": "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-fs11-the-phase-of-evolution-starter-deck-ex"
-    },
-    "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-wish-for-shenron-fb07-sleeved-booster-blister": {
-      "available": true,
-      "checked_at": 1789891090,
-      "price": "999",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Dragon Ball Super Card Game Fusion World - Wish for Shenron Fb07 - Sleeved Booster/Blister",
-      "url": "https://collgamers.nl/en/products/dragon-ball-super-card-game-fusion-world-wish-for-shenron-fb07-sleeved-booster-blister"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-devil-fruits-collection-vol-1-df-01": {
-      "available": false,
-      "checked_at": 1789891088,
-      "price": "3499",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "One Piece Card Game Devil Fruits Collection Vol.1 [DF-01]",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-devil-fruits-collection-vol-1-df-01"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-devil-fruits-collection-vol-2-df-02": {
-      "available": false,
-      "checked_at": 1789891089,
-      "price": "2799",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "One Piece Card Game Devil Fruits Collection Vol.2 [DF-02]",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-devil-fruits-collection-vol-2-df-02"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-illustration-box-vol-5-ib-05": {
-      "available": true,
-      "checked_at": 1789891084,
-      "price": "9995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "One Piece Card Game Illustration Box Vol.5 [IB-05]",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-illustration-box-vol-5-ib-05"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-illustration-box-vol-6-ib-06": {
-      "available": true,
-      "checked_at": 1789891084,
-      "price": "9995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "One Piece Card Game Illustration Box Vol.6 [IB-06]",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-illustration-box-vol-6-ib-06"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-op-16-booster-box": {
-      "available": false,
-      "checked_at": 1789891085,
-      "price": "18499",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "One Piece Card Game OP-16 Booster Box",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-op-16-booster-box"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-op-17-booster-box": {
-      "available": true,
-      "checked_at": 1789891085,
-      "price": "39995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "One Piece Card Game The World's Strongest Warriors OP-17 Booster Box",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-op-17-booster-box"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-ultra-deck-the-three-brothers-st-13": {
-      "available": false,
-      "checked_at": 1789891087,
-      "price": "4499",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "One Piece Card Game Ultra Deck The Three Brothers [ST-13]",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-ultra-deck-the-three-brothers-st-13"
-    },
-    "https://collgamers.nl/en/products/one-piece-card-game-ultra-deck-the-three-captains-st-10": {
-      "available": false,
-      "checked_at": 1789891088,
-      "price": "4499",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "One Piece Card Game Ultra Deck The Three Captains [ST-10]",
-      "url": "https://collgamers.nl/en/products/one-piece-card-game-ultra-deck-the-three-captains-st-10"
-    },
     "https://collgamers.nl/en/products/pokemon-30th-celebration-figure-collection-mew-pokemon-tcg": {
       "available": true,
-      "checked_at": 1789891078,
+      "checked_at": 1789891592,
       "price": "11495",
       "shop": "CollGamers",
       "shop_id": "collgamers",
@@ -312,7 +172,7 @@
     },
     "https://collgamers.nl/en/products/pokemon-30th-celebration-figure-collection-mewtwo-pokemon-tcg": {
       "available": true,
-      "checked_at": 1789891077,
+      "checked_at": 1789891591,
       "price": "11495",
       "shop": "CollGamers",
       "shop_id": "collgamers",
@@ -322,7 +182,7 @@
     },
     "https://collgamers.nl/en/products/pokemon-30th-celebration-tech-sticker-collection-alolan-exeggutor-pokemon-tcg": {
       "available": true,
-      "checked_at": 1789891087,
+      "checked_at": 1789891601,
       "price": "5499",
       "shop": "CollGamers",
       "shop_id": "collgamers",
@@ -332,7 +192,7 @@
     },
     "https://collgamers.nl/en/products/pokemon-30th-celebration-ultra-premium-collection-sylveon-pokemon-tcg": {
       "available": true,
-      "checked_at": 1789891079,
+      "checked_at": 1789891593,
       "price": "59995",
       "shop": "CollGamers",
       "shop_id": "collgamers",
@@ -342,7 +202,7 @@
     },
     "https://collgamers.nl/en/products/pokemon-30th-celebration-ultra-premium-collection-umbreon-pokemon-tcg": {
       "available": true,
-      "checked_at": 1789891078,
+      "checked_at": 1789891592,
       "price": "59995",
       "shop": "CollGamers",
       "shop_id": "collgamers",
@@ -350,99 +210,9 @@
       "title": "Pokémon 30th Celebration - Ultra Premium Collection - Umbreon - Pokémon TCG",
       "url": "https://collgamers.nl/en/products/pokemon-30th-celebration-ultra-premium-collection-umbreon-pokemon-tcg"
     },
-    "https://collgamers.nl/en/products/pokemon-first-partner-illustration-collection-series-2-pokemon-tcg": {
-      "available": false,
-      "checked_at": 1789891086,
-      "price": "5995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "Pokémon - First Partner Illustration Collection - Series 2 - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-first-partner-illustration-collection-series-2-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/pokemon-first-partner-illustration-collection-series-3-pokemon-tcg": {
-      "available": false,
-      "checked_at": 1789891086,
-      "price": "5995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "Pokémon - First Partner Illustration Collection - Series 3 - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-first-partner-illustration-collection-series-3-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/pokemon-mega-evolution-chaos-rising-boosterbox-pokemon-tcg": {
-      "available": true,
-      "checked_at": 1789891082,
-      "price": "23995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Pokémon Mega Evolution - Chaos Rising - BoosterBox - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-mega-evolution-chaos-rising-boosterbox-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/pokemon-mega-evolution-pitch-black-booster-box-pokemon-tcg": {
-      "available": true,
-      "checked_at": 1789891081,
-      "price": "23999",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Pokémon Mega Evolution - Pitch Black - Booster Box - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-mega-evolution-pitch-black-booster-box-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/pokemon-mega-evolution-pitch-black-boosterbox-pokemon-tcg": {
-      "available": true,
-      "checked_at": 1789891081,
-      "price": "7495",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Pokémon Mega Evolution - Pitch Black - Elite Trainer Box - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-mega-evolution-pitch-black-boosterbox-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/pokemon-scarlet-violet-cynthias-garchomp-ex-premium-collection-pokemon-tcg": {
-      "available": true,
-      "checked_at": 1789891083,
-      "price": "5495",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Pokémon Scarlet & Violet Cynthia's Garchomp ex Premium Collection - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-scarlet-violet-cynthias-garchomp-ex-premium-collection-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/pokemon-scarlet-violet-ionos-bellibolt-ex-premium-collection-pokemon-tcg": {
-      "available": true,
-      "checked_at": 1789891082,
-      "price": "4495",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Pokémon Scarlet & Violet Iono's Bellibolt ex Premium Collection - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-scarlet-violet-ionos-bellibolt-ex-premium-collection-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/pokemon-scarlet-violet-lillies-premium-tournament-collection-pokemon-tcg": {
-      "available": true,
-      "checked_at": 1789891083,
-      "price": "5995",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "IN_STOCK",
-      "title": "Pokémon Scarlet & Violet Lillie's Premium Tournament Collection - Pokémon TCG",
-      "url": "https://collgamers.nl/en/products/pokemon-scarlet-violet-lillies-premium-tournament-collection-pokemon-tcg"
-    },
-    "https://collgamers.nl/en/products/riftbound-league-of-legends-tcg-set-3-unleashed-champion-deck-vi": {
-      "available": false,
-      "checked_at": 1789891084,
-      "price": "1999",
-      "shop": "CollGamers",
-      "shop_id": "collgamers",
-      "state": "PREORDER",
-      "title": "Riftbound League of Legends TCG set 3 Unleashed Champion Deck - Vi",
-      "url": "https://collgamers.nl/en/products/riftbound-league-of-legends-tcg-set-3-unleashed-champion-deck-vi"
-    },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-alolan-exeggutor-tech-sticker-collection-english": {
       "available": false,
-      "checked_at": 1789890986,
+      "checked_at": 1789891516,
       "price": "8200",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -452,7 +222,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-eevee-2-pack-blister-english": {
       "available": false,
-      "checked_at": 1789890985,
+      "checked_at": 1789891515,
       "price": "5900",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -462,7 +232,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-elite-trainer-box-english": {
       "available": false,
-      "checked_at": 1789890982,
+      "checked_at": 1789891511,
       "price": "22900",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -472,7 +242,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-greninja-ex-box-english": {
       "available": false,
-      "checked_at": 1789890983,
+      "checked_at": 1789891512,
       "price": "10600",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -482,7 +252,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-greninja-ex-tin-english": {
       "available": false,
-      "checked_at": 1789890984,
+      "checked_at": 1789891513,
       "price": "10600",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -492,7 +262,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-lucario-tech-sticker-collection-english": {
       "available": false,
-      "checked_at": 1789890986,
+      "checked_at": 1789891516,
       "price": "8200",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -502,7 +272,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-poster-collection-english": {
       "available": false,
-      "checked_at": 1789890983,
+      "checked_at": 1789891513,
       "price": "10600",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -512,7 +282,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-sylveon-ex-box-english": {
       "available": false,
-      "checked_at": 1789890980,
+      "checked_at": 1789891510,
       "price": "10600",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -522,7 +292,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-30th-celebration-sylveon-ex-tin-english": {
       "available": false,
-      "checked_at": 1789890985,
+      "checked_at": 1789891514,
       "price": "10600",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -532,7 +302,7 @@
     },
     "https://danihagebeuktcg.nl/en/products/pokemon-tcg-pokemon-day-2026-30th-anniversary-collection-box-english": {
       "available": false,
-      "checked_at": 1789890981,
+      "checked_at": 1789891511,
       "price": "5900",
       "shop": "DaniHagebeukTCG",
       "shop_id": "danihagebeuk",
@@ -542,7 +312,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-2-pack-blister-eevee-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890903,
+      "checked_at": 1789891425,
       "price": "1299",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -552,7 +322,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-binder-collection-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890901,
+      "checked_at": 1789891421,
       "price": "4699",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -562,7 +332,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-booster-bundle-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890900,
+      "checked_at": 1789891421,
       "price": "2999",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -572,7 +342,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-ditto-premium-collection-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890902,
+      "checked_at": 1789891423,
       "price": "4699",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -582,7 +352,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-elite-trainer-box-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890899,
+      "checked_at": 1789891419,
       "price": "5499",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -592,7 +362,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-figure-collection-mew-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890905,
+      "checked_at": 1789891428,
       "price": "4999",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -602,7 +372,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-figure-collection-mewtwo-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890905,
+      "checked_at": 1789891427,
       "price": "4999",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -612,7 +382,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-greninja-ex-box-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890904,
+      "checked_at": 1789891425,
       "price": "2499",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -622,7 +392,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-knock-out-collection-eevee-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890904,
+      "checked_at": 1789891426,
       "price": "1499",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -632,7 +402,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-mini-tin-englisch-sortiert-vorbestellung": {
       "available": false,
-      "checked_at": 1789890901,
+      "checked_at": 1789891423,
       "price": "1299",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -642,7 +412,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-poster-collection-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890902,
+      "checked_at": 1789891424,
       "price": "2399",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -652,7 +422,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-sylveon-ex-box-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890901,
+      "checked_at": 1789891422,
       "price": "2499",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -662,7 +432,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-tin-1-day-sylveon-ex-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890903,
+      "checked_at": 1789891424,
       "price": "2499",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -672,7 +442,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-tin-2-night-greninja-ex-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890904,
+      "checked_at": 1789891426,
       "price": "2499",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -682,7 +452,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-ultra-premium-collection-day-pikachu-ex-espeon-ex-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890899,
+      "checked_at": 1789891420,
       "price": "19999",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -692,7 +462,7 @@
     },
     "https://geeksheaven.de/products/pokemon-30th-celebration-ultra-premium-collection-night-pikachu-ex-umbreon-ex-englisch-vorbestellung": {
       "available": false,
-      "checked_at": 1789890900,
+      "checked_at": 1789891420,
       "price": "19999",
       "shop": "GeeksHeaven",
       "shop_id": "geeksheaven",
@@ -700,19 +470,9 @@
       "title": "Pokémon 30th Celebration – Ultra-Premium Collection Night: Pikachu ex & Umbreon ex (englisch) *Vorbestellung",
       "url": "https://geeksheaven.de/products/pokemon-30th-celebration-ultra-premium-collection-night-pikachu-ex-umbreon-ex-englisch-vorbestellung"
     },
-    "https://geeksheaven.de/products/pokemon-mega-evolution-elite-trainer-box-gardevoir-englisch-vorbestellung-26-09-2025": {
-      "available": true,
-      "checked_at": 1789890899,
-      "price": "26999",
-      "shop": "GeeksHeaven",
-      "shop_id": "geeksheaven",
-      "state": "IN_STOCK",
-      "title": "Pokemon – Mega Evolution ME01 Elite Trainer Box - Mega Gardevoir (Englisch)",
-      "url": "https://geeksheaven.de/products/pokemon-mega-evolution-elite-trainer-box-gardevoir-englisch-vorbestellung-26-09-2025"
-    },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-2-Pack/GX-POK-30C-2PACK": {
       "available": true,
-      "checked_at": 1789891072,
+      "checked_at": 1789891585,
       "price": "150",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -722,7 +482,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Binder-Collection/GX-POK-30C-BINDER": {
       "available": true,
-      "checked_at": 1789891066,
+      "checked_at": 1789891579,
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -732,7 +492,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Elite-Trainer-Box/GX-POK-30C-ETB": {
       "available": true,
-      "checked_at": 1789891064,
+      "checked_at": 1789891577,
       "price": "750",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -742,7 +502,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Ex-Box-Greninja-ex/GX-POK-30C-EXBOX-GRENINJA": {
       "available": true,
-      "checked_at": 1789891062,
+      "checked_at": 1789891574,
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -752,7 +512,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Ex-Box-Sylveon-ex/GX-POK-30C-EXBOX-SYLVEON": {
       "available": true,
-      "checked_at": 1789891060,
+      "checked_at": 1789891572,
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -762,7 +522,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Poster-Collection/GX-POK-30C-POSTER": {
       "available": true,
-      "checked_at": 1789891057,
+      "checked_at": 1789891570,
       "price": "200",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -772,7 +532,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Tin-Greninja-ex/GX-POK-30C-TIN-GRENINJA": {
       "available": true,
-      "checked_at": 1789891070,
+      "checked_at": 1789891583,
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -782,7 +542,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Tin-Sylveon-ex/GX-POK-30C-TIN-SYLVEON": {
       "available": true,
-      "checked_at": 1789891068,
+      "checked_at": 1789891581,
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -792,7 +552,7 @@
     },
     "https://gildis.pl/en/Pokemon-TCG/30th-Celebration/": {
       "available": false,
-      "checked_at": 1789891055,
+      "checked_at": 1789891568,
       "price": "",
       "shop": "Gildis",
       "shop_id": "gildis",
@@ -802,7 +562,7 @@
     },
     "https://lichcards.nl/en/products/cresselia-30th-celebration-common-074-907681": {
       "available": true,
-      "checked_at": 1789890806,
+      "checked_at": 1789891341,
       "price": "78",
       "shop": "Lichcards",
       "shop_id": "lichcards",
@@ -812,7 +572,7 @@
     },
     "https://lichcards.nl/en/products/gholdengo-30th-celebration-common-108-907715": {
       "available": false,
-      "checked_at": 1789890805,
+      "checked_at": 1789891340,
       "price": "99",
       "shop": "Lichcards",
       "shop_id": "lichcards",
@@ -822,7 +582,7 @@
     },
     "https://lichcards.nl/en/products/lunala-30th-celebration-rare-080-907687": {
       "available": true,
-      "checked_at": 1789890806,
+      "checked_at": 1789891341,
       "price": "114",
       "shop": "Lichcards",
       "shop_id": "lichcards",
@@ -832,7 +592,7 @@
     },
     "https://lichcards.nl/en/products/mew-ex-30th-celebration-double-rare-066-907673": {
       "available": true,
-      "checked_at": 1789890805,
+      "checked_at": 1789891340,
       "price": "1395",
       "shop": "Lichcards",
       "shop_id": "lichcards",
@@ -840,29 +600,9 @@
       "title": "Mew ex - 30th Celebration (Double Rare) [30C-066]",
       "url": "https://lichcards.nl/en/products/mew-ex-30th-celebration-double-rare-066-907673"
     },
-    "https://outpostbrussels.be/en/products/mtg-the-hobbit-draft-night-en": {
-      "available": false,
-      "checked_at": 1789890792,
-      "price": "13999",
-      "shop": "Outpost Brussels",
-      "shop_id": "outpostbrussels",
-      "state": "PREORDER",
-      "title": "MTG - The Hobbit - Draft Night - EN",
-      "url": "https://outpostbrussels.be/en/products/mtg-the-hobbit-draft-night-en"
-    },
-    "https://outpostbrussels.be/en/products/mtg-the-hobbit-scene-box-en": {
-      "available": false,
-      "checked_at": 1789890793,
-      "price": "4699",
-      "shop": "Outpost Brussels",
-      "shop_id": "outpostbrussels",
-      "state": "PREORDER",
-      "title": "MTG - The Hobbit - Scene Box - EN",
-      "url": "https://outpostbrussels.be/en/products/mtg-the-hobbit-scene-box-en"
-    },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-booster-bundle-en-s": {
       "available": false,
-      "checked_at": 1789890794,
+      "checked_at": 1789891330,
       "price": "7799",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -872,7 +612,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-ditto-premium-collection-en-s": {
       "available": false,
-      "checked_at": 1789890795,
+      "checked_at": 1789891332,
       "price": "10399",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -882,7 +622,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-elite-trainer-box-en-s": {
       "available": false,
-      "checked_at": 1789890793,
+      "checked_at": 1789891328,
       "price": "11999",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -892,7 +632,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-espeon-ex-battle-deck-en-s": {
       "available": false,
-      "checked_at": 1789890795,
+      "checked_at": 1789891331,
       "price": "4499",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -902,7 +642,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-mew-figure-collection-en-s": {
       "available": false,
-      "checked_at": 1789890796,
+      "checked_at": 1789891333,
       "price": "8499",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -912,7 +652,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-mewtwo-figure-collection-en-s": {
       "available": false,
-      "checked_at": 1789890796,
+      "checked_at": 1789891333,
       "price": "8499",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -922,7 +662,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-mini-tin-en-s": {
       "available": false,
-      "checked_at": 1789890794,
+      "checked_at": 1789891330,
       "price": "25999",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -932,7 +672,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-tech-sticker-collection-alolan-exeggutor-en-s": {
       "available": true,
-      "checked_at": 1789890794,
+      "checked_at": 1789891329,
       "price": "3999",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -942,7 +682,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-tech-sticker-collection-lucario-en-s": {
       "available": true,
-      "checked_at": 1789890793,
+      "checked_at": 1789891329,
       "price": "3999",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -952,7 +692,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-ultra-premium-collection-day-en-s": {
       "available": false,
-      "checked_at": 1789890796,
+      "checked_at": 1789891332,
       "price": "39999",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -962,7 +702,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-ultra-premium-collection-night-en-s": {
       "available": false,
-      "checked_at": 1789890796,
+      "checked_at": 1789891333,
       "price": "39999",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -972,7 +712,7 @@
     },
     "https://outpostbrussels.be/en/products/pokemon-30th-celebration-umbreon-ex-battle-deck-en-s": {
       "available": false,
-      "checked_at": 1789890795,
+      "checked_at": 1789891331,
       "price": "4499",
       "shop": "Outpost Brussels",
       "shop_id": "outpostbrussels",
@@ -980,29 +720,9 @@
       "title": "Pokémon · 30th Celebration - Umbreon ex Battle Deck - EN",
       "url": "https://outpostbrussels.be/en/products/pokemon-30th-celebration-umbreon-ex-battle-deck-en-s"
     },
-    "https://outpostbrussels.be/en/products/pokemon-mega-forces-tin-mega-darkrai-ex-en": {
-      "available": false,
-      "checked_at": 1789890797,
-      "price": "2999",
-      "shop": "Outpost Brussels",
-      "shop_id": "outpostbrussels",
-      "state": "PREORDER",
-      "title": "Pokémon - Mega Forces - Tin Mega Darkrai ex - EN",
-      "url": "https://outpostbrussels.be/en/products/pokemon-mega-forces-tin-mega-darkrai-ex-en"
-    },
-    "https://outpostbrussels.be/en/products/pokemon-mega-forces-tin-mega-dragonite-ex-en": {
-      "available": false,
-      "checked_at": 1789890797,
-      "price": "2999",
-      "shop": "Outpost Brussels",
-      "shop_id": "outpostbrussels",
-      "state": "PREORDER",
-      "title": "Pokémon - Mega Forces - Tin Mega Dragonite ex - EN",
-      "url": "https://outpostbrussels.be/en/products/pokemon-mega-forces-tin-mega-dragonite-ex-en"
-    },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-ditto-premium-collection": {
       "available": false,
-      "checked_at": 1789891037,
+      "checked_at": 1789891550,
       "price": "7990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
@@ -1012,8 +732,8 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-elite-trainer-box": {
       "available": false,
-      "checked_at": 1789891035,
-      "price": "6490",
+      "checked_at": 1789891547,
+      "price": "9990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
       "state": "PREORDER",
@@ -1022,8 +742,8 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-pack-elite-trainer-box-ditto-premium-collection": {
       "available": false,
-      "checked_at": 1789891037,
-      "price": "17490",
+      "checked_at": 1789891549,
+      "price": "17990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
       "state": "PREORDER",
@@ -1032,8 +752,8 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-pack-elite-trainer-box-tech-sticker-collection": {
       "available": false,
-      "checked_at": 1789891035,
-      "price": "9990",
+      "checked_at": 1789891547,
+      "price": "10990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
       "state": "PREORDER",
@@ -1042,8 +762,8 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-pack-elite-trainer-box-ultra-premium-collection": {
       "available": false,
-      "checked_at": 1789891036,
-      "price": "31990",
+      "checked_at": 1789891548,
+      "price": "34990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
       "state": "PREORDER",
@@ -1052,8 +772,8 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-pack-elite-trainer-box-ultra-premium-collection-ditto-premium-collection": {
       "available": false,
-      "checked_at": 1789891037,
-      "price": "41990",
+      "checked_at": 1789891549,
+      "price": "42990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
       "state": "PREORDER",
@@ -1062,8 +782,8 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-pack-ultra-premium-collection-ditto-premium-collection": {
       "available": false,
-      "checked_at": 1789891036,
-      "price": "31990",
+      "checked_at": 1789891549,
+      "price": "32990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
       "state": "PREORDER",
@@ -1072,8 +792,8 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-tech-sticker-collection": {
       "available": false,
-      "checked_at": 1789891038,
-      "price": "3490",
+      "checked_at": 1789891550,
+      "price": "3990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
       "state": "PREORDER",
@@ -1082,7 +802,7 @@
     },
     "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-ultra-premium-collection": {
       "available": false,
-      "checked_at": 1789891035,
+      "checked_at": 1789891547,
       "price": "25000",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
@@ -1102,7 +822,7 @@
     },
     "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-booster-bundle/": {
       "available": false,
-      "checked_at": 1789891034,
+      "checked_at": 1789891545,
       "price": "77.49",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
@@ -1112,7 +832,7 @@
     },
     "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ditto-premium-collection/": {
       "available": false,
-      "checked_at": 1789891029,
+      "checked_at": 1789891540,
       "price": "106.50",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
@@ -1122,7 +842,7 @@
     },
     "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/": {
       "available": false,
-      "checked_at": 1789891025,
+      "checked_at": 1789891535,
       "price": "999.99",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
@@ -1132,7 +852,7 @@
     },
     "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day/": {
       "available": false,
-      "checked_at": 1789891021,
+      "checked_at": 1789891530,
       "price": "519.99",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
@@ -1142,7 +862,7 @@
     },
     "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-night/": {
       "available": false,
-      "checked_at": 1789891016,
+      "checked_at": 1789891525,
       "price": "564.99",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
@@ -1152,7 +872,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-2-pack-blister-eevee": {
       "available": false,
-      "checked_at": 1789890773,
+      "checked_at": 1789891308,
       "price": "3495",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1162,7 +882,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-binder-collection": {
       "available": false,
-      "checked_at": 1789890777,
+      "checked_at": 1789891313,
       "price": "8495",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1172,7 +892,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-elite-trainer-box": {
       "available": false,
-      "checked_at": 1789890771,
+      "checked_at": 1789891306,
       "price": "16995",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1182,7 +902,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-greninja-ex-box": {
       "available": false,
-      "checked_at": 1789890775,
+      "checked_at": 1789891311,
       "price": "6295",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1192,7 +912,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-poster-collection": {
       "available": false,
-      "checked_at": 1789890770,
+      "checked_at": 1789891304,
       "price": "5295",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1202,7 +922,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-sylveon-ex-box": {
       "available": false,
-      "checked_at": 1789890772,
+      "checked_at": 1789891307,
       "price": "6295",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1212,7 +932,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-tin-greninja-ex": {
       "available": false,
-      "checked_at": 1789890776,
+      "checked_at": 1789891313,
       "price": "6295",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1222,7 +942,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-tin-sylveon-ex": {
       "available": false,
-      "checked_at": 1789890776,
+      "checked_at": 1789891312,
       "price": "6295",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1232,7 +952,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-cn-30th-celebration-booster-box": {
       "available": false,
-      "checked_at": 1789890771,
+      "checked_at": 1789891306,
       "price": "9995",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1242,7 +962,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-jp-30th-celebration-booster-box": {
       "available": false,
-      "checked_at": 1789890773,
+      "checked_at": 1789891309,
       "price": "18995",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1252,7 +972,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-jp-30th-celebration-booster-box-no-shrink": {
       "available": false,
-      "checked_at": 1789890776,
+      "checked_at": 1789891311,
       "price": "16995",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1262,7 +982,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-jp-30th-celebration-booster-pack": {
       "available": false,
-      "checked_at": 1789890774,
+      "checked_at": 1789891309,
       "price": "995",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1272,7 +992,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-jp-30th-celebration-futuristic-box": {
       "available": false,
-      "checked_at": 1789890770,
+      "checked_at": 1789891305,
       "price": "51995",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1282,7 +1002,7 @@
     },
     "https://rarecards.nl/en/products/pokemon-jp-30th-celebration-premium-deck-set-espeon-umbreon": {
       "available": false,
-      "checked_at": 1789890774,
+      "checked_at": 1789891310,
       "price": "19995",
       "shop": "RareCards",
       "shop_id": "rarecards",
@@ -1292,7 +1012,7 @@
     },
     "https://rubygator.nl/collections/pokemon-30th-celebration": {
       "available": false,
-      "checked_at": 1789890911,
+      "checked_at": 1789891434,
       "price": "",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1302,7 +1022,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-booster-bundle": {
       "available": false,
-      "checked_at": 1789890916,
+      "checked_at": 1789891439,
       "price": "6495",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1312,7 +1032,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-ditto-premium-collection": {
       "available": false,
-      "checked_at": 1789890918,
+      "checked_at": 1789891441,
       "price": "7995",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1322,7 +1042,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-elite-trainer-box": {
       "available": false,
-      "checked_at": 1789890916,
+      "checked_at": 1789891439,
       "price": "12995",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1332,7 +1052,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-figure-collection-mewtwo": {
       "available": false,
-      "checked_at": 1789890917,
+      "checked_at": 1789891440,
       "price": "2495",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1342,7 +1062,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-greninja-ex-box": {
       "available": false,
-      "checked_at": 1789890918,
+      "checked_at": 1789891442,
       "price": "5495",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1352,7 +1072,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-mini-tin-display": {
       "available": false,
-      "checked_at": 1789890919,
+      "checked_at": 1789891443,
       "price": "24995",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1362,7 +1082,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-pokemon-center-elite-trainer-box": {
       "available": false,
-      "checked_at": 1789890919,
+      "checked_at": 1789891442,
       "price": "39995",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1372,7 +1092,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-ultra-premium-collection-day": {
       "available": false,
-      "checked_at": 1789890917,
+      "checked_at": 1789891440,
       "price": "39900",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1382,7 +1102,7 @@
     },
     "https://rubygator.nl/products/30th-celebration-ultra-premium-collection-night": {
       "available": false,
-      "checked_at": 1789890915,
+      "checked_at": 1789891438,
       "price": "39900",
       "shop": "RubyGator",
       "shop_id": "rubygator",
@@ -1402,7 +1122,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-2-Pack-Blister": {
       "available": false,
-      "checked_at": 1789890879,
+      "checked_at": 1789891411,
       "price": "25.2",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1412,7 +1132,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Battle-Deck": {
       "available": false,
-      "checked_at": 1789890870,
+      "checked_at": 1789891402,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1422,7 +1142,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Binder-Collection": {
       "available": false,
-      "checked_at": 1789890836,
+      "checked_at": 1789891368,
       "price": "63.02",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1432,7 +1152,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Booster-Bundle": {
       "available": false,
-      "checked_at": 1789890828,
+      "checked_at": 1789891359,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1442,7 +1162,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Ditto-Premium-Collection": {
       "available": false,
-      "checked_at": 1789890840,
+      "checked_at": 1789891372,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1452,7 +1172,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-EX-Box": {
       "available": false,
-      "checked_at": 1789890874,
+      "checked_at": 1789891407,
       "price": "50.41",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1462,7 +1182,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Elite-Trainer-Box": {
       "available": false,
-      "checked_at": 1789890825,
+      "checked_at": 1789891355,
       "price": "134.45",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1472,7 +1192,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Figure-Collection": {
       "available": false,
-      "checked_at": 1789890856,
+      "checked_at": 1789891389,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1482,7 +1202,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Knock-Out-Collection": {
       "available": false,
-      "checked_at": 1789890849,
+      "checked_at": 1789891380,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1492,7 +1212,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Mini-Tin": {
       "available": false,
-      "checked_at": 1789890853,
+      "checked_at": 1789891385,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1502,7 +1222,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Poster-Collection": {
       "available": false,
-      "checked_at": 1789890845,
+      "checked_at": 1789891376,
       "price": "37.81",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1512,7 +1232,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Tech-Sticker-Collection": {
       "available": false,
-      "checked_at": 1789890865,
+      "checked_at": 1789891398,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1522,7 +1242,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Tin-Box": {
       "available": false,
-      "checked_at": 1789890860,
+      "checked_at": 1789891394,
       "price": "46.21",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1532,7 +1252,7 @@
     },
     "https://www.card-corner.de/Pokemon-30th-Celebration-Ultra-Premium-Collection": {
       "available": false,
-      "checked_at": 1789890832,
+      "checked_at": 1789891363,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1542,7 +1262,7 @@
     },
     "https://www.card-corner.de/pokemon-30th-celebration": {
       "available": false,
-      "checked_at": 1789890813,
+      "checked_at": 1789891348,
       "price": "",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
@@ -1552,7 +1272,7 @@
     },
     "https://www.kingcards.nl/en/collections/pokemon-30th-anniversary": {
       "available": false,
-      "checked_at": 1789890779,
+      "checked_at": 1789891316,
       "price": "",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1562,7 +1282,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-2-pack-blister-eevee": {
       "available": true,
-      "checked_at": 1789890783,
+      "checked_at": 1789891320,
       "price": "3495",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1572,7 +1292,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-booster-bundle": {
       "available": true,
-      "checked_at": 1789890781,
+      "checked_at": 1789891317,
       "price": "9995",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1582,7 +1302,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-ditto-premium-collection": {
       "available": false,
-      "checked_at": 1789890784,
+      "checked_at": 1789891321,
       "price": "14995",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1592,7 +1312,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-elite-trainer-box-1": {
       "available": true,
-      "checked_at": 1789890781,
+      "checked_at": 1789891318,
       "price": "18495",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1602,7 +1322,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-figure-collection-mew": {
       "available": false,
-      "checked_at": 1789890784,
+      "checked_at": 1789891322,
       "price": "9995",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1612,7 +1332,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-figure-collection-mewtwo": {
       "available": false,
-      "checked_at": 1789890785,
+      "checked_at": 1789891322,
       "price": "9995",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1622,7 +1342,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-mini-tin-day": {
       "available": false,
-      "checked_at": 1789890781,
+      "checked_at": 1789891318,
       "price": "2995",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1632,7 +1352,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-tech-sticker-collection-alolan-exeggutor": {
       "available": false,
-      "checked_at": 1789890782,
+      "checked_at": 1789891319,
       "price": "4495",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1642,7 +1362,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-tech-sticker-collection-lucario": {
       "available": false,
-      "checked_at": 1789890782,
+      "checked_at": 1789891319,
       "price": "4495",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1652,7 +1372,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-ultra-premium-collection-day": {
       "available": true,
-      "checked_at": 1789890780,
+      "checked_at": 1789891317,
       "price": "54995",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1662,7 +1382,7 @@
     },
     "https://www.kingcards.nl/en/products/pokemon-30th-celebration-ultra-premium-collection-night": {
       "available": false,
-      "checked_at": 1789890783,
+      "checked_at": 1789891321,
       "price": "54995",
       "shop": "King Cards",
       "shop_id": "kingcards",
@@ -1672,7 +1392,7 @@
     },
     "https://www.nostic-cards.nl/en/products/pokemon-30th-celebration-mini-tin-display-pre-order": {
       "available": true,
-      "checked_at": 1789890789,
+      "checked_at": 1789891325,
       "price": "26995",
       "shop": "Nostic Cards",
       "shop_id": "nosticcards",
@@ -1682,7 +1402,7 @@
     },
     "https://www.nostic-cards.nl/en/products/pre-order-30th-celebration-etb-case-1": {
       "available": true,
-      "checked_at": 1789890789,
+      "checked_at": 1789891325,
       "price": "155000",
       "shop": "Nostic Cards",
       "shop_id": "nosticcards",
@@ -1692,7 +1412,7 @@
     },
     "https://www.nostic-cards.nl/en/products/pre-order-pokemon-tcg-30th-celebration-elite-trainer-box": {
       "available": true,
-      "checked_at": 1789890788,
+      "checked_at": 1789891324,
       "price": "15500",
       "shop": "Nostic Cards",
       "shop_id": "nosticcards",
@@ -1702,7 +1422,7 @@
     },
     "https://www.nostic-cards.nl/en/products/pre-order-upc-celebration-30th": {
       "available": true,
-      "checked_at": 1789890788,
+      "checked_at": 1789891323,
       "price": "38900",
       "shop": "Nostic Cards",
       "shop_id": "nosticcards",
@@ -1710,9 +1430,79 @@
       "title": "Pokémon 30th Celebration Ultra Premium Collection | Pre-order",
       "url": "https://www.nostic-cards.nl/en/products/pre-order-upc-celebration-30th"
     },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-espeon-ex": {
+      "available": false,
+      "checked_at": 1789891475,
+      "price": "39.99",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "Pokemon 30th Celebration - Battle Deck: Espeon EX",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-espeon-ex"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-umbreon-ex": {
+      "available": false,
+      "checked_at": 1789891472,
+      "price": "39.99",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "Pokemon 30th Celebration - Battle Deck: Umbreon EX",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-battle-deck-umbreon-ex"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-greninja-illumise": {
+      "available": false,
+      "checked_at": 1789891478,
+      "price": "34.99",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "Pokemon 30th Celebration - Mini Tin: Night - Greninja & Illumise",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-greninja-illumise"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-mewtwo-scraggy": {
+      "available": false,
+      "checked_at": 1789891480,
+      "price": "34.99",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "Pokemon 30th Celebration - Mini Tin: Night - Mewtwo & Scraggy",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-mini-tin-night-mewtwo-scraggy"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-collection-ditto": {
+      "available": false,
+      "checked_at": 1789891461,
+      "price": "154.99",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "Pokemon 30th Celebration - Premium Collection: Ditto",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-collection-ditto"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mew": {
+      "available": false,
+      "checked_at": 1789891465,
+      "price": "99.99",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "Pokemon 30th Celebration - Premium Figure Collection: Mew",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mew"
+    },
+    "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mewtwo": {
+      "available": false,
+      "checked_at": 1789891468,
+      "price": "99.99",
+      "shop": "Spellenhuis",
+      "shop_id": "spellenhuis",
+      "state": "UNKNOWN",
+      "title": "Pokemon 30th Celebration - Premium Figure Collection: Mewtwo",
+      "url": "https://www.spellenhuis.nl/pokemon-30th-celebration-premium-figure-collection-mewtwo"
+    },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-tech-sticker-box-alolan-exeggutor": {
       "available": true,
-      "checked_at": 1789890926,
+      "checked_at": 1789891451,
       "price": "39.99",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
@@ -1722,7 +1512,7 @@
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-tech-sticker-box-lucario": {
       "available": true,
-      "checked_at": 1789890923,
+      "checked_at": 1789891448,
       "price": "39.99",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
@@ -1732,7 +1522,7 @@
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-ultra-premium-collection-day": {
       "available": false,
-      "checked_at": 1789890929,
+      "checked_at": 1789891454,
       "price": "519.99",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
@@ -1742,7 +1532,7 @@
     },
     "https://www.spellenhuis.nl/pokemon-30th-celebration-ultra-premium-collection-night": {
       "available": false,
-      "checked_at": 1789890931,
+      "checked_at": 1789891458,
       "price": "519.99",
       "shop": "Spellenhuis",
       "shop_id": "spellenhuis",
@@ -1753,125 +1543,125 @@
   },
   "shops": {
     "bazaarofmagic": {
-      "failures": 6,
+      "failures": 7,
       "last_error": "404 Client Error: Not Found for url: https://www.bazaarofmagic.eu/en-WW/en/search?query=30th%20Celebration",
-      "last_failure": 1789891053,
+      "last_failure": 1789891565,
       "name": "Bazaar of Magic",
       "ok": false,
       "product_count": 0
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789890895,
+      "last_success": 1789891415,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789890768,
+      "last_success": 1789891302,
       "name": "CardsRfun",
       "ok": true,
-      "product_count": 17
+      "product_count": 15
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789891090,
+      "last_success": 1789891604,
       "name": "CollGamers",
       "ok": true,
-      "product_count": 27
+      "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789890987,
+      "last_success": 1789891517,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789890907,
+      "last_success": 1789891430,
       "name": "GeeksHeaven",
       "ok": true,
-      "product_count": 17
+      "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789891072,
+      "last_success": 1789891585,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789890785,
+      "last_success": 1789891322,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789890808,
+      "last_success": 1789891341,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789890791,
+      "last_success": 1789891326,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789890797,
+      "last_success": 1789891334,
       "name": "Outpost Brussels",
       "ok": true,
-      "product_count": 16
+      "product_count": 12
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789891038,
+      "last_success": 1789891550,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
-      "failures": 3,
+      "failures": 4,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789891135,
+      "last_failure": 1789891644,
       "name": "Pokemon Plug",
       "ok": false,
       "product_count": 1
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789891034,
+      "last_success": 1789891545,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789890777,
+      "last_success": 1789891313,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789890919,
+      "last_success": 1789891443,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789890979,
+      "last_success": 1789891508,
       "name": "Spellenhuis",
       "ok": true,
-      "product_count": 4
+      "product_count": 11
     },
     "squarecard": {
       "failures": 5,
@@ -1882,26 +1672,27 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 6,
+      "failures": 7,
       "last_error": "423 Client Error: Locked for url: https://thetcgdistro.com/de/collections/pokemon-booster-box-pre-order",
-      "last_failure": 1789891075,
+      "last_failure": 1789891589,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
-      "failures": 6,
+      "failures": 7,
       "last_error": "Keine Produktlinks auf https://www.tcgshop.eu/search?q=30th%20Celebration",
-      "last_failure": 1789891096,
+      "last_failure": 1789891610,
       "name": "TCGshop",
       "ok": false,
       "product_count": 0
     },
     "tcgviert": {
-      "failures": 0,
-      "last_success": 1789891049,
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789891560,
       "name": "TCGviert",
-      "ok": true,
+      "ok": false,
       "product_count": 1
     }
   },
