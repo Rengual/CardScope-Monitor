@@ -105,11 +105,11 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let statusData={products:{},shops:{},catalog:{}}, healthData=null, listings=[], shops=[], catalog=[];
 const priority={IN_STOCK:0,LOW_STOCK:1,PREORDER:2,COMING_SOON:3,OUT_OF_STOCK:4,UNKNOWN:5};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-const fmtPrice=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n):'—'};
+const priceNumber=v=>{const raw=String(v??'').trim().replace(',','.');if(!raw)return NaN;const n=Number(raw);return Number.isFinite(n)?n:NaN};\nconst fmtPrice=v=>{const n=priceNumber(v);return Number.isFinite(n)?new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n):'—'};
 const fmtTime=v=>{const n=Number(v);return n?new Date(n*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'—'};
 const statusTag=s=>`<span class="tag ${esc(s||'UNKNOWN')}">${esc(s||'UNKNOWN')}</span>`;
 const typeLabel=t=>String(t||'OTHER').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
-const numericPrices=item=>(item.listings||[]).map(x=>Number(String(x.price??'').replace(',','.'))).filter(Number.isFinite);
+const numericPrices=item=>(item.listings||[]).map(x=>priceNumber(x.price)).filter(Number.isFinite);
 const priceRange=item=>{const a=numericPrices(item);if(!a.length)return '—';const min=Math.min(...a),max=Math.max(...a);return min===max?fmtPrice(min):`${fmtPrice(min)} – ${fmtPrice(max)}`};
 const minPrice=item=>{const a=numericPrices(item);return a.length?Math.min(...a):Infinity};
 
@@ -149,7 +149,7 @@ function offersHtml(item){
   const a=[...(item.listings||[])].sort((x,y)=>(priority[x.state]??9)-(priority[y.state]??9)||minNumber(x.price)-minNumber(y.price));
   return `<div class="offers"><div class="tiny" style="margin-bottom:8px">${a.length} Händlerangebot${a.length===1?'':'e'} für ${esc(item.canonical_title||item.canonical_id)}</div><div class="offergrid">${a.map(o=>`<div class="offer"><b>${esc(o.shop||o.shop_id||'—')}</b><div>${statusTag(o.state)}</div><div class="price">${fmtPrice(o.price)}</div><div class="offer-title" title="${esc(o.title||'')}">${esc(o.title||'—')}</div><div><a class="link" href="${esc(o.url)}" target="_blank" rel="noopener">Öffnen ↗</a></div></div>`).join('')}</div></div>`;
 }
-function minNumber(v){const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?n:Infinity}
+function minNumber(v){const n=priceNumber(v);return Number.isFinite(n)?n:Infinity}
 function catalogPair(item){
   const id=esc(item.canonical_id||'');const title=esc(item.canonical_title||item.canonical_id||'Ohne Titel');const state=item.aggregate_state||'UNKNOWN';
   const main=`<tr class="catalog-main" data-catalog-id="${id}"><td><div class="producttitle">${title}</div><div class="catalog-meta"><span>${esc(item.language||'EN')}</span><span>${esc(item.packaging||'SINGLE')}${Number(item.pack_quantity)>1?' × '+Number(item.pack_quantity):''}</span></div></td><td><span class="typebadge">${esc(typeLabel(item.product_type))}</span></td><td>${statusTag(state)}</td><td><b>${Number(item.shop_count)||0}</b></td><td>${Number(item.listing_count)||0}</td><td class="price">${priceRange(item)}</td><td><button class="btn offer-toggle" type="button" data-toggle-catalog="${id}">Angebote (${Number(item.listing_count)||0})</button></td></tr>`;
