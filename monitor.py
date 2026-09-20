@@ -40,7 +40,7 @@ SHOPS = [
     {"id": "danihagebeuk", "name": "DaniHagebeukTCG", "base": "https://danihagebeuktcg.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
     {"id": "poketcgcenter", "name": "PokéTCGCenter", "base": "https://poketcgcenter.com", "discovery": "/?s=30th+Celebration", "assume_english": False},
     {"id": "pokeelite", "name": "PokéElite TCG", "base": "https://pokeelitetcg.com", "discovery": "/en/collections/30-aniversario", "assume_english": False},
-    {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/all", "assume_english": False},
+    {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/search?query=30th%20Celebration", "assume_english": False},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
     {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False},
