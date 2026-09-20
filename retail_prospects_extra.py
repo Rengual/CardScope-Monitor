@@ -1,0 +1,32 @@
+EXTRA_PROSPECTS = [
+    {
+        "id": "rossmann",
+        "name": "ROSSMANN",
+        "base": "https://www.rossmann.de",
+        "discovery": "/de/alle-marken/amigo/c/online-dachmarke_5549699?pageIndex=0",
+        "prospect_discoveries": [
+            {"path": "/de/alle-marken/amigo/c/online-dachmarke_5549699?pageIndex=0"},
+            {"path": "/de/alle-marken/amigo/c/online-dachmarke_5549699?pageIndex=1"},
+            {"path": "/de/alle-marken/amigo/c/online-dachmarke_5549699?pageIndex=2"},
+        ],
+    },
+    {
+        "id": "mueller",
+        "name": "MÜLLER",
+        "base": "https://www.mueller.de",
+        "discovery": "/c/spielwaren/spiele-puzzles/sammelkarten/",
+        "prospect_discoveries": [
+            {"path": "/c/spielwaren/spiele-puzzles/sammelkarten/"},
+            {"path": "/c/spielwaren/spiele-puzzles/spiele/sammelkarten/pokemon/"},
+        ],
+    },
+    {
+        "id": "hugendubel",
+        "name": "Hugendubel",
+        "base": "https://www.hugendubel.de",
+        "discovery": "/de/category/84983/pokemon_sammelkarten.html",
+        "prospect_discoveries": [
+            {"path": "/de/category/84983/pokemon_sammelkarten.html"},
+        ],
+    },
+]
