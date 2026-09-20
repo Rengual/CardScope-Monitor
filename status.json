@@ -2066,142 +2066,142 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789899033,
+      "last_success": 1789899405,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789898996,
+      "last_success": 1789899364,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789898970,
+      "last_success": 1789899333,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 7,
-      "last_error": "HTTP 403",
-      "last_failure": 1789899102,
+      "failures": 8,
+      "last_error": "direct HTTP 403; reader fallback failed: 403 Client Error: Forbidden for url: https://r.jina.ai/http://catchyourcards.nl/robots.txt",
+      "last_failure": 1789899440,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789899068,
+      "last_success": 1789899422,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789899006,
+      "last_success": 1789899378,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "gamesisland": {
       "failures": 0,
-      "last_success": 1789899109,
+      "last_success": 1789899446,
       "name": "Games Island",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789898999,
+      "last_success": 1789899368,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789899039,
+      "last_success": 1789899410,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789898975,
+      "last_success": 1789899340,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789898981,
+      "last_success": 1789899348,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789898976,
+      "last_success": 1789899341,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789898978,
+      "last_success": 1789899344,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 7,
-      "last_error": "HTTP 403",
-      "last_failure": 1789899090,
+      "failures": 8,
+      "last_error": "direct HTTP 403; reader fallback failed: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pocketgames.nl/robots.txt",
+      "last_failure": 1789899439,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789899017,
+      "last_success": 1789899387,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789899077,
+      "last_success": 1789899439,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789899016,
+      "last_success": 1789899385,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789898973,
+      "last_success": 1789899337,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789899002,
+      "last_success": 1789899371,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789899004,
+      "last_success": 1789899373,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -2215,23 +2215,23 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 29,
-      "last_error": "HTTP 423",
-      "last_failure": 1789899065,
+      "failures": 30,
+      "last_error": "direct HTTP 423; reader fallback failed: 403 Client Error: Forbidden for url: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english",
+      "last_failure": 1789899419,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789899069,
+      "last_success": 1789899424,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789899018,
+      "last_success": 1789899390,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
