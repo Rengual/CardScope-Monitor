@@ -1,98 +1,432 @@
 {
-  "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-2-pack-blister-de": {
-    "title": "Pokémon 30th Anniversary - 2-Pack Blister (DE)",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-2-pack-blister-de",
-    "available": false,
-    "price": ""
+  "products": {
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-2-pack-blister": {
+      "available": false,
+      "price": "",
+      "title": "Pokemon 30th Celebration - 2-Pack Blister",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-2-pack-blister"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-battle-deck": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Battle Deck",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-battle-deck"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-binder-collection": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Binder Collection",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-binder-collection"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-booster-bundle": {
+      "available": false,
+      "price": "",
+      "title": "Pokemon 30th Celebration - Booster Bundle",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-booster-bundle"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ditto-premium-collection": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Ditto Premium Collection",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ditto-premium-collection"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-elite-trainer-box": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Elite Trainer Box",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-elite-trainer-box"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ex-collection": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - ex Collection",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ex-collection"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-figure-collection": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Figure Collection",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-figure-collection"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-mini-tin": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Mini Tin",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-mini-tin"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-poster-collection": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Poster Collection",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-poster-collection"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-tech-sticker-collection": {
+      "available": false,
+      "price": "",
+      "title": "Pokemon 30th Celebration - Tech Sticker Collection",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-tech-sticker-collection"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ultra-premium-collection": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Celebration - Ultra-Premium Collection",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ultra-premium-collection"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-2-pack-blister-de": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Anniversary - 2-Pack Blister (DE)",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-2-pack-blister-de"
+    },
+    "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-top-trainer-box-de": {
+      "available": false,
+      "price": "",
+      "title": "Pokémon 30th Anniversary - Elite Trainer Box (DE)",
+      "url": "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-top-trainer-box-de"
+    },
+    "https://cardsrfun.de/en/products/astral-radiance-sylveon-3-pack-blister": {
+      "available": true,
+      "price": "",
+      "title": "Pokemon Astral Radiance 3-Pack Blister Sylveon / Eevee",
+      "url": "https://cardsrfun.de/en/products/astral-radiance-sylveon-3-pack-blister"
+    },
+    "https://cardsrfun.de/en/products/kopie-von-brilliant-stars-sleeved-booster": {
+      "available": true,
+      "price": "",
+      "title": "Pokemon Astral Radiance - Sleeved Booster",
+      "url": "https://cardsrfun.de/en/products/kopie-von-brilliant-stars-sleeved-booster"
+    },
+    "https://rubygator.nl/collections/deals/products/premium-elite-trainer-box-case-deal-3-1-gratis": {
+      "available": true,
+      "checked_at": 1789889217,
+      "price": "7185",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "TIJDELIJKE ACTIE: 3+1 GRATIS – Elite Trainer Box Acryl Display Case (Set van 4)",
+      "url": "https://rubygator.nl/collections/deals/products/premium-elite-trainer-box-case-deal-3-1-gratis"
+    },
+    "https://rubygator.nl/collections/deals/products/tijdelijke-actie-3-1-gratis-booster-box-acryl-display-case-set-van-4": {
+      "available": true,
+      "checked_at": 1789889218,
+      "price": "6585",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "TIJDELIJKE ACTIE: 3+1 GRATIS – Booster Box Acryl Display Case (Set van 4)",
+      "url": "https://rubygator.nl/collections/deals/products/tijdelijke-actie-3-1-gratis-booster-box-acryl-display-case-set-van-4"
+    },
+    "https://rubygator.nl/products/12-pocket-zippered-binder": {
+      "available": true,
+      "checked_at": 1789889221,
+      "price": "2695",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "12-Pocket Zippered Binder",
+      "url": "https://rubygator.nl/products/12-pocket-zippered-binder"
+    },
+    "https://rubygator.nl/products/30th-celebration-booster-bundle": {
+      "available": false,
+      "checked_at": 1789889222,
+      "price": "6495",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Booster Bundle",
+      "url": "https://rubygator.nl/products/30th-celebration-booster-bundle"
+    },
+    "https://rubygator.nl/products/30th-celebration-ditto-premium-collection": {
+      "available": false,
+      "checked_at": 1789889224,
+      "price": "7995",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Ditto Premium Collection",
+      "url": "https://rubygator.nl/products/30th-celebration-ditto-premium-collection"
+    },
+    "https://rubygator.nl/products/30th-celebration-elite-trainer-box": {
+      "available": false,
+      "checked_at": 1789889223,
+      "price": "12995",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Elite Trainer Box",
+      "url": "https://rubygator.nl/products/30th-celebration-elite-trainer-box"
+    },
+    "https://rubygator.nl/products/30th-celebration-figure-collection-mewtwo": {
+      "available": false,
+      "checked_at": 1789889224,
+      "price": "2495",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Figure Collection Mewtwo",
+      "url": "https://rubygator.nl/products/30th-celebration-figure-collection-mewtwo"
+    },
+    "https://rubygator.nl/products/30th-celebration-greninja-ex-box": {
+      "available": false,
+      "checked_at": 1789889225,
+      "price": "5495",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Greninja ex Box",
+      "url": "https://rubygator.nl/products/30th-celebration-greninja-ex-box"
+    },
+    "https://rubygator.nl/products/30th-celebration-knock-out-collection": {
+      "available": false,
+      "checked_at": 1789889226,
+      "price": "2495",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Knock Out Collection",
+      "url": "https://rubygator.nl/products/30th-celebration-knock-out-collection"
+    },
+    "https://rubygator.nl/products/30th-celebration-pokemon-center-elite-trainer-box": {
+      "available": false,
+      "checked_at": 1789889225,
+      "price": "39995",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Pokémon Center Elite Trainer Box",
+      "url": "https://rubygator.nl/products/30th-celebration-pokemon-center-elite-trainer-box"
+    },
+    "https://rubygator.nl/products/30th-celebration-ultra-premium-collection-day": {
+      "available": false,
+      "checked_at": 1789889223,
+      "price": "39900",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Ultra Premium Collection Day",
+      "url": "https://rubygator.nl/products/30th-celebration-ultra-premium-collection-day"
+    },
+    "https://rubygator.nl/products/30th-celebration-ultra-premium-collection-night": {
+      "available": false,
+      "checked_at": 1789889222,
+      "price": "39900",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "OUT_OF_STOCK",
+      "title": "Pokémon - 30th Celebration - Ultra Premium Collection Night",
+      "url": "https://rubygator.nl/products/30th-celebration-ultra-premium-collection-night"
+    },
+    "https://rubygator.nl/products/4-pocket-zippered-toploader-binder": {
+      "available": true,
+      "checked_at": 1789889220,
+      "price": "1650",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "4-Pocket Zippered Toploader Binder",
+      "url": "https://rubygator.nl/products/4-pocket-zippered-toploader-binder"
+    },
+    "https://rubygator.nl/products/9-pocket-zippered-toploader-binder": {
+      "available": true,
+      "checked_at": 1789889220,
+      "price": "3495",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "9-Pocket Zippered Toploader Binder",
+      "url": "https://rubygator.nl/products/9-pocket-zippered-toploader-binder"
+    },
+    "https://rubygator.nl/products/premium-booster-box-display-case": {
+      "available": true,
+      "checked_at": 1789889219,
+      "price": "2195",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "Premium Booster Box display case",
+      "url": "https://rubygator.nl/products/premium-booster-box-display-case"
+    },
+    "https://rubygator.nl/products/premium-elite-trainer-box-display-case": {
+      "available": true,
+      "checked_at": 1789889218,
+      "price": "2395",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "Premium Elite Trainer Box display case",
+      "url": "https://rubygator.nl/products/premium-elite-trainer-box-display-case"
+    },
+    "https://rubygator.nl/products/toploader-3x4-premium-edition-2025": {
+      "available": true,
+      "checked_at": 1789889219,
+      "price": "375",
+      "shop": "RubyGator",
+      "shop_id": "rubygator",
+      "state": "IN_STOCK",
+      "title": "RubyGator - Premium Toploaders",
+      "url": "https://rubygator.nl/products/toploader-3x4-premium-edition-2025"
+    }
   },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-top-trainer-box-de": {
-    "title": "Pokémon 30th Anniversary - Elite Trainer Box (DE)",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/pokemon-30-jahre-top-trainer-box-de",
-    "available": false,
-    "price": ""
+  "shops": {
+    "bazaarofmagic": {
+      "failures": 1,
+      "last_error": "404 Client Error: Not Found for url: https://www.bazaarofmagic.eu/en-WW/en/search?query=30th%20Celebration",
+      "last_failure": 1789889254,
+      "name": "Bazaar of Magic",
+      "ok": false,
+      "product_count": 0
+    },
+    "cardcorner": {
+      "failures": 1,
+      "last_error": "Keine Produktlinks auf https://www.card-corner.de/pokemon-30th-celebration",
+      "last_failure": 1789889202,
+      "name": "Card-Corner",
+      "ok": false,
+      "product_count": 0
+    },
+    "cardsrfun": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889163,
+      "name": "CardsRfun",
+      "ok": false,
+      "product_count": 0
+    },
+    "danihagebeuk": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889239,
+      "name": "DaniHagebeukTCG",
+      "ok": false,
+      "product_count": 0
+    },
+    "geeksheaven": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889216,
+      "name": "GeeksHeaven",
+      "ok": false,
+      "product_count": 0
+    },
+    "gildis": {
+      "failures": 1,
+      "last_error": "Keine Produktlinks auf https://gildis.pl/search?q=30th%20Celebration",
+      "last_failure": 1789889255,
+      "name": "Gildis",
+      "ok": false,
+      "product_count": 0
+    },
+    "kingcards": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889179,
+      "name": "King Cards",
+      "ok": false,
+      "product_count": 0
+    },
+    "lichcards": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889201,
+      "name": "Lichcards",
+      "ok": false,
+      "product_count": 0
+    },
+    "nosticcards": {
+      "failures": 1,
+      "last_error": "HTTPSConnectionPool(host='nosticcards.nl', port=443): Max retries exceeded with url: /search?q=30th%20Celebration (Caused by NameResolutionError(\"HTTPSConnection(host='nosticcards.nl', port=443): Failed to resolve 'nosticcards.nl' ([Errno -2] Name or service not known)\"))",
+      "last_failure": 1789889183,
+      "name": "Nostic Cards",
+      "ok": false,
+      "product_count": 0
+    },
+    "outpostbrussels": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889190,
+      "name": "Outpost Brussels",
+      "ok": false,
+      "product_count": 0
+    },
+    "pokeelite": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889246,
+      "name": "PokéElite TCG",
+      "ok": false,
+      "product_count": 0
+    },
+    "pokemonplug": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889305,
+      "name": "Pokemon Plug",
+      "ok": false,
+      "product_count": 0
+    },
+    "poketcgcenter": {
+      "failures": 1,
+      "last_error": "Keine Produktlinks auf https://poketcgcenter.com/?s=30th+Celebration",
+      "last_failure": 1789889241,
+      "name": "PokéTCGCenter",
+      "ok": false,
+      "product_count": 0
+    },
+    "rarecards": {
+      "failures": 1,
+      "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
+      "last_failure": 1789889173,
+      "name": "RareCards",
+      "ok": false,
+      "product_count": 0
+    },
+    "rubygator": {
+      "failures": 0,
+      "last_success": 1789889226,
+      "name": "RubyGator",
+      "ok": true,
+      "product_count": 17
+    },
+    "spellenhuis": {
+      "failures": 1,
+      "last_error": "Keine Produktlinks auf https://www.spellenhuis.nl/search?q=30th%20Celebration",
+      "last_failure": 1789889231,
+      "name": "Spellenhuis",
+      "ok": false,
+      "product_count": 0
+    },
+    "squarecard": {
+      "failures": 1,
+      "last_error": "HTTPSConnectionPool(host='squarecard.fr', port=443): Max retries exceeded with url: /search?q=30th%20Celebration (Caused by NameResolutionError(\"HTTPSConnection(host='squarecard.fr', port=443): Failed to resolve 'squarecard.fr' ([Errno -2] Name or service not known)\"))",
+      "last_failure": 1789889262,
+      "name": "SquareCard",
+      "ok": false,
+      "product_count": 0
+    },
+    "tcgdistro": {
+      "failures": 1,
+      "last_error": "HTTPSConnectionPool(host='tcgdistro.de', port=443): Max retries exceeded with url: /search?q=30th%20Celebration (Caused by NameResolutionError(\"HTTPSConnection(host='tcgdistro.de', port=443): Failed to resolve 'tcgdistro.de' ([Errno -2] Name or service not known)\"))",
+      "last_failure": 1789889259,
+      "name": "TCGDistro",
+      "ok": false,
+      "product_count": 0
+    },
+    "tcgshop": {
+      "failures": 1,
+      "last_error": "Keine Produktlinks auf https://www.tcgshop.eu/search?q=30th%20Celebration",
+      "last_failure": 1789889267,
+      "name": "TCGshop",
+      "ok": false,
+      "product_count": 0
+    },
+    "tcgviert": {
+      "failures": 1,
+      "last_error": "HTTPSConnectionPool(host='tcgviert.nl', port=443): Max retries exceeded with url: /search?q=30th%20Celebration (Caused by NameResolutionError(\"HTTPSConnection(host='tcgviert.nl', port=443): Failed to resolve 'tcgviert.nl' ([Errno -2] Name or service not known)\"))",
+      "last_failure": 1789889250,
+      "name": "TCGviert",
+      "ok": false,
+      "product_count": 0
+    }
   },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ex-collection": {
-    "title": "Pokémon 30th Celebration - ex Collection",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ex-collection",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-2-pack-blister": {
-    "title": "Pokemon 30th Celebration - 2-Pack Blister",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-2-pack-blister",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-mini-tin": {
-    "title": "Pokémon 30th Celebration - Mini Tin",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-mini-tin",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-booster-bundle": {
-    "title": "Pokemon 30th Celebration - Booster Bundle",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-booster-bundle",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-binder-collection": {
-    "title": "Pokémon 30th Celebration - Binder Collection",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-binder-collection",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-poster-collection": {
-    "title": "Pokémon 30th Celebration - Poster Collection",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-poster-collection",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-tech-sticker-collection": {
-    "title": "Pokemon 30th Celebration - Tech Sticker Collection",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-tech-sticker-collection",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-elite-trainer-box": {
-    "title": "Pokémon 30th Celebration - Elite Trainer Box",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-elite-trainer-box",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-battle-deck": {
-    "title": "Pokémon 30th Celebration - Battle Deck",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-battle-deck",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ditto-premium-collection": {
-    "title": "Pokémon 30th Celebration - Ditto Premium Collection",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ditto-premium-collection",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ultra-premium-collection": {
-    "title": "Pokémon 30th Celebration - Ultra-Premium Collection",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-ultra-premium-collection",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-figure-collection": {
-    "title": "Pokémon 30th Celebration - Figure Collection",
-    "url": "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-figure-collection",
-    "available": false,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/products/kopie-von-brilliant-stars-sleeved-booster": {
-    "title": "Pokemon Astral Radiance - Sleeved Booster",
-    "url": "https://cardsrfun.de/en/products/kopie-von-brilliant-stars-sleeved-booster",
-    "available": true,
-    "price": ""
-  },
-  "https://cardsrfun.de/en/products/astral-radiance-sylveon-3-pack-blister": {
-    "title": "Pokemon Astral Radiance 3-Pack Blister Sylveon / Eevee",
-    "url": "https://cardsrfun.de/en/products/astral-radiance-sylveon-3-pack-blister",
-    "available": true,
-    "price": ""
-  }
+  "version": 2
 }
