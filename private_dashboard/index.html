@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="30th Control">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Pokémon 30th Control Center</title>
+  <style>
+    :root{--bg:#07111e;--panel:#101d30;--line:#263a55;--text:#f5f7fb;--muted:#94a7bf;--green:#38d39f;--yellow:#f5c65b;--red:#ff7272;--purple:#a990ff;--blue:#67aaff;--cyan:#58d7e8}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top left,#12345b 0,#07111e 38%,#040a12 100%);color:var(--text);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}.wrap{max-width:1450px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:16px}.brand h1{margin:0;font-size:24px}.brand p{margin:4px 0 0;color:var(--muted)}.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill,.btn,.field{border:1px solid var(--line);background:#0c192a;color:var(--text);border-radius:11px;padding:9px 11px}.pill{color:var(--muted)}.pill.ok{background:var(--green);color:#04150e;border-color:transparent;font-weight:800}.pill.degraded{background:var(--yellow);color:#211700;border-color:transparent;font-weight:800}.pill.failed{background:var(--red);color:#220505;border-color:transparent;font-weight:800}.btn{cursor:pointer}.cards{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:10px;margin:14px 0}.card,.panel{background:linear-gradient(180deg,rgba(18,35,58,.96),rgba(12,24,40,.96));border:1px solid var(--line);border-radius:15px}.card{padding:14px}.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.num{font-size:27px;font-weight:850;margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}.purple{color:var(--purple)}.yellow{color:var(--yellow)}.panel{padding:14px;margin-top:12px}.panel h2{font-size:16px;margin:0}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}.tabs{display:flex;gap:6px;margin-top:14px;border-bottom:1px solid var(--line)}.tab{border:0;background:transparent;color:var(--muted);padding:11px 12px;border-bottom:2px solid transparent;font-weight:700}.tab.active{color:var(--text);border-bottom-color:var(--blue)}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(135px,1fr));gap:8px;margin-bottom:10px}.field{outline:none}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:12px}.table{width:100%;border-collapse:collapse;min-width:860px}.table th{position:sticky;top:0;background:#12233a;text-align:left;color:#a9bbd0;padding:10px 11px;font-size:11px;text-transform:uppercase}.table td{padding:10px 11px;border-top:1px solid rgba(38,58,85,.7)}.table tr:hover td{background:rgba(103,170,255,.045)}.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:800}.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.tag.IN_STOCK{color:var(--green);background:rgba(56,211,159,.12)}.tag.LOW_STOCK{color:var(--cyan);background:rgba(88,215,232,.12)}.tag.PREORDER{color:var(--purple);background:rgba(169,144,255,.12)}.tag.COMING_SOON{color:var(--yellow);background:rgba(245,198,91,.12)}.tag.OUT_OF_STOCK{color:#9eb0c6;background:rgba(158,176,198,.12)}.tag.UNKNOWN{color:var(--red);background:rgba(255,114,114,.12)}.problem{padding:9px 0;border-bottom:1px solid rgba(38,58,85,.6)}.problem:last-child{border-bottom:0}.problem b{display:flex;justify-content:space-between;gap:10px}.err{color:#f5aaaa;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.muted{color:var(--muted)}.link{color:var(--blue);text-decoration:none}.link:hover{text-decoration:underline}.empty{padding:24px;text-align:center;color:var(--muted)}.loading{position:fixed;inset:0;background:rgba(3,8,15,.91);display:grid;place-items:center;z-index:20}.loading.hide{display:none}.footer{color:var(--muted);text-align:center;font-size:12px;padding:18px 0 4px}@media(max-width:1100px){.cards{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar .wide{grid-column:1/-1}}@media(max-width:620px){.wrap{padding:12px}.top{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.toolbar .wide{grid-column:auto}.brand h1{font-size:20px}}
+  </style>
+</head>
+<body>
+<div class="loading" id="loading">Control Center lädt …</div>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Pokémon 30th Control Center</h1><p>Privat · Shop-, Produkt- und Monitorübersicht</p></div>
+    <div class="right"><span class="pill" id="last">Letzter Check: —</span><span class="pill" id="health">—</span><button class="btn" id="refresh">↻ Aktualisieren</button></div>
+  </header>
+
+  <section class="cards">
+    <div class="card"><div class="label">Shops</div><div class="num" id="shops">—</div></div>
+    <div class="card"><div class="label">Shops OK</div><div class="num green" id="ok">—</div></div>
+    <div class="card"><div class="label">Probleme</div><div class="num red" id="bad">—</div></div>
+    <div class="card"><div class="label">Produkte</div><div class="num" id="products">—</div></div>
+    <div class="card"><div class="label">Verfügbar</div><div class="num green" id="stock">—</div></div>
+    <div class="card"><div class="label">Preorder</div><div class="num purple" id="pre">—</div></div>
+    <div class="card"><div class="label">Coming Soon</div><div class="num yellow" id="soon">—</div></div>
+  </section>
+
+  <nav class="tabs"><button class="tab active" data-view="overview">Übersicht</button><button class="tab" data-view="products">Produkte</button><button class="tab" data-view="shops">Shops</button></nav>
+
+  <section class="view active" id="overview">
+    <div class="grid">
+      <div class="panel"><div class="head"><h2>Aktuell interessant</h2><span class="muted" id="hotCount"></span></div><div class="tablebox"><table class="table"><thead><tr><th>Produkt</th><th>Shop</th><th>Status</th><th>Preis</th><th></th></tr></thead><tbody id="hot"></tbody></table></div></div>
+      <div class="panel"><div class="head"><h2>Problemshops</h2><span class="muted" id="problemCount"></span></div><div id="problems"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="productsView">
+    <div class="panel">
+      <div class="toolbar"><input class="field wide" id="q" placeholder="Produkt oder Shop suchen …"><select class="field" id="state"><option value="">Alle Status</option><option>IN_STOCK</option><option>LOW_STOCK</option><option>PREORDER</option><option>COMING_SOON</option><option>OUT_OF_STOCK</option><option>UNKNOWN</option></select><select class="field" id="shop"><option value="">Alle Shops</option></select><select class="field" id="sort"><option value="priority">Status-Priorität</option><option value="shop">Shop A–Z</option><option value="title">Produkt A–Z</option><option value="price">Preis aufsteigend</option></select></div>
+      <div class="muted" id="productCount" style="margin-bottom:8px"></div>
+      <div class="tablebox"><table class="table"><thead><tr><th>Produkt</th><th>Shop</th><th>Status</th><th>Preis</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="shopsView">
+    <div class="panel">
+      <div class="toolbar"><input class="field wide" id="sq" placeholder="Shop suchen …"><select class="field" id="sh"><option value="">Alle</option><option value="bad">Nur Probleme</option><option value="ok">Nur OK</option></select><select class="field" id="ss"><option value="health">Probleme zuerst</option><option value="name">Name A–Z</option><option value="products">Produkte absteigend</option><option value="failures">Fehler absteigend</option></select></div>
+      <div class="muted" id="shopCount" style="margin-bottom:8px"></div>
+      <div class="tablebox"><table class="table"><thead><tr><th>Shop</th><th>Health</th><th>Produkte</th><th>Fehler</th><th>Letzter Erfolg</th><th>Fehlertext</th></tr></thead><tbody id="shopRows"></tbody></table></div>
+    </div>
+  </section>
+  <footer class="footer">Zugriff nur mit Control-Center-Login · Statusupdates nur aus dem autorisierten GitHub-Workflow</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const prio={IN_STOCK:0,LOW_STOCK:1,PREORDER:2,COMING_SOON:3,OUT_OF_STOCK:4,UNKNOWN:5};
+let data={products:{},shops:{}}, health={}, products=[], shops=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const time=v=>Number(v)?new Date(Number(v)*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'—';
+const price=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n):'—'};
+const tag=s=>`<span class="tag ${esc(s||'UNKNOWN')}">${esc(s||'UNKNOWN')}</span>`;
+const prow=p=>`<tr><td><b>${esc(p.title||'Ohne Titel')}</b></td><td>${esc(p.shop||p.shop_id||'—')}</td><td>${tag(p.state)}</td><td>${price(p.price)}</td><td><a class="link" target="_blank" rel="noopener" href="${esc(p.url||'#')}">Öffnen ↗</a></td></tr>`;
+async function load(){
+  $('#loading').classList.remove('hide');
+  try{
+    const [a,b]=await Promise.all([fetch('/status.json',{cache:'no-store'}),fetch('/monitor_health.json',{cache:'no-store'})]);
+    if(!a.ok||!b.ok)throw new Error('Statusdaten nicht erreichbar');
+    data=await a.json(); health=await b.json(); products=Object.values(data.products||{}).map(p=>({...p,state:p.state||'UNKNOWN'})); shops=Object.entries(data.shops||{}).map(([id,s])=>({id,...(s||{})})); render();
+  }catch(e){alert('Control Center: '+e.message)}finally{$('#loading').classList.add('hide')}
+}
+function render(){
+  const ok=shops.filter(s=>s.ok===true).length,bad=shops.length-ok,c=s=>products.filter(p=>p.state===s).length;
+  $('#shops').textContent=shops.length;$('#ok').textContent=ok;$('#bad').textContent=bad;$('#products').textContent=products.length;$('#stock').textContent=c('IN_STOCK')+c('LOW_STOCK');$('#pre').textContent=c('PREORDER');$('#soon').textContent=c('COMING_SOON');
+  const hb=$('#health'),hn=health.health||'UNKNOWN';hb.textContent=hn;hb.className='pill '+hn.toLowerCase();
+  const latest=Math.max(Number(health.latest_shop_timestamp)||0,...shops.flatMap(s=>[Number(s.last_success)||0,Number(s.last_failure)||0]));$('#last').textContent='Letzter Check: '+time(latest);
+  const hot=products.filter(p=>['IN_STOCK','LOW_STOCK','PREORDER'].includes(p.state)).sort((a,b)=>(prio[a.state]??9)-(prio[b.state]??9));$('#hotCount').textContent=hot.length+' Produkte';$('#hot').innerHTML=hot.length?hot.slice(0,30).map(prow).join(''):'<tr><td colspan="5" class="empty">Aktuell nichts bestellbar.</td></tr>';
+  const probs=shops.filter(s=>s.ok!==true).sort((a,b)=>(Number(b.failures)||0)-(Number(a.failures)||0));$('#problemCount').textContent=probs.length+' Shops';$('#problems').innerHTML=probs.length?probs.slice(0,20).map(s=>`<div class="problem"><b><span>${esc(s.name||s.id)}</span><span>${Number(s.failures)||0} Fehler</span></b><div class="err" title="${esc(s.last_error||'')}">${esc(s.last_error||'Kein Fehlertext')}</div></div>`).join(''):'<div class="empty">Alle Shops OK.</div>';
+  const opts=[...new Map(products.filter(p=>p.shop_id).map(p=>[p.shop_id,p.shop||p.shop_id])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'de'));$('#shop').innerHTML='<option value="">Alle Shops</option>'+opts.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(''); renderProducts(); renderShops();
+}
+function renderProducts(){const q=$('#q').value.toLowerCase().trim(),st=$('#state').value,sh=$('#shop').value,so=$('#sort').value;let a=products.filter(p=>(!q||`${p.title} ${p.shop} ${p.shop_id}`.toLowerCase().includes(q))&&(!st||p.state===st)&&(!sh||p.shop_id===sh));a.sort((x,y)=>so==='shop'?String(x.shop).localeCompare(String(y.shop),'de'):so==='title'?String(x.title).localeCompare(String(y.title),'de'):so==='price'?(Number(x.price)||Infinity)-(Number(y.price)||Infinity):(prio[x.state]??9)-(prio[y.state]??9));$('#productCount').textContent=`${a.length} von ${products.length} Produkten`;$('#productRows').innerHTML=a.length?a.map(prow).join(''):'<tr><td colspan="5" class="empty">Keine Treffer.</td></tr>'}
+function renderShops(){const q=$('#sq').value.toLowerCase().trim(),hf=$('#sh').value,so=$('#ss').value;let a=shops.filter(s=>(!q||`${s.name} ${s.id}`.toLowerCase().includes(q))&&(!hf||(hf==='ok'?s.ok===true:s.ok!==true)));a.sort((x,y)=>so==='name'?String(x.name).localeCompare(String(y.name),'de'):so==='products'?(Number(y.product_count)||0)-(Number(x.product_count)||0):so==='failures'?(Number(y.failures)||0)-(Number(x.failures)||0):Number(x.ok===true)-Number(y.ok===true));$('#shopCount').textContent=`${a.length} von ${shops.length} Shops`;$('#shopRows').innerHTML=a.length?a.map(s=>`<tr><td><b>${esc(s.name||s.id)}</b><div class="muted">${esc(s.id)}</div></td><td class="${s.ok===true?'green':'red'}"><b>${s.ok===true?'● OK':'● PROBLEM'}</b></td><td>${Number(s.product_count)||0}</td><td>${Number(s.failures)||0}</td><td>${time(s.last_success)}</td><td><div class="err" style="max-width:420px" title="${esc(s.last_error||'')}">${esc(s.last_error||'—')}</div></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Keine Treffer.</td></tr>'}
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));$$('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+(b.dataset.view==='overview'?'overview':b.dataset.view+'View')).classList.add('active')});
+['q','state','shop','sort'].forEach(id=>$('#'+id).addEventListener('input',renderProducts));['sq','sh','ss'].forEach(id=>$('#'+id).addEventListener('input',renderShops));$('#refresh').onclick=load;load();
+</script>
+</body>
+</html>
