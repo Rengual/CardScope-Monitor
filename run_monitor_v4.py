@@ -33,6 +33,61 @@ import run_monitor_v3
 
 monitor = run_monitor_v3.monitor
 
+# A purchasable preorder must not be hidden by generic "coming soon" / future
+# release text. Explicit sold-out wording still wins. This fixes stores such as
+# FantasiaCards and Geo.Store where ordering is open before the ship date.
+_base_availability_from_text = monitor.availability_from_text
+
+
+def _availability_with_orderable_preorders(text):
+    lower = monitor.normalized_text(text).lower()
+    has_false = any(marker in lower for marker in monitor.STOCK_FALSE)
+    has_preorder = any(marker in lower for marker in monitor.PREORDER_MARKERS)
+    has_order_action = any(marker in lower for marker in (
+        "add to cart",
+        "in den warenkorb",
+        "in den warenkorb legen",
+        "vorbestellen",
+        "preorder now",
+        "pre-order now",
+        "pre-orders possible",
+        "preorders possible",
+        "vorbestellungen möglich",
+    ))
+    if has_preorder and has_order_action and not has_false:
+        return "PREORDER"
+    return _base_availability_from_text(text)
+
+
+monitor.availability_from_text = _availability_with_orderable_preorders
+
+_base_shopify_variant_state = monitor.shopify_variant_state
+
+
+def _shopify_orderable_preorder_state(url, page_html, soup, shop):
+    result = _base_shopify_variant_state(url, page_html, soup, shop)
+    if not result:
+        return result
+    state, title, price = result
+    detail_text = monitor.product_detail_text(soup)
+    lower = monitor.normalized_text(f"{title} {detail_text}").lower()
+    has_false = any(marker in lower for marker in monitor.STOCK_FALSE)
+    has_preorder = any(marker in lower for marker in monitor.PREORDER_MARKERS)
+    has_order_action = any(marker in lower for marker in (
+        "add to cart",
+        "in den warenkorb",
+        "in den warenkorb legen",
+        "vorbestellen",
+        "preorder now",
+        "pre-order now",
+    ))
+    if has_preorder and has_order_action and not has_false:
+        state = "PREORDER"
+    return state, title, price
+
+
+monitor.shopify_variant_state = _shopify_orderable_preorder_state
+
 # Some retailers expose known 30th product pages more reliably than their
 # internal search. Keep discovery, but always add those concrete pages as seeds.
 DIRECT_SEEDS = {}
