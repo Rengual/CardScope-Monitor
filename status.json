@@ -653,7 +653,7 @@
       "price": "7990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
-      "state": "OUT_OF_STOCK",
+      "state": "PREORDER",
       "title": "[PRE-ORDER] Pokémon | 30th Celebration Ditto Premium Collection",
       "url": "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-ditto-premium-collection"
     },
@@ -662,7 +662,7 @@
       "price": "9990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
-      "state": "PREORDER",
+      "state": "OUT_OF_STOCK",
       "title": "[PRE-ORDER] Pokémon | 30th Celebration Elite Trainer Box",
       "url": "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-elite-trainer-box"
     },
@@ -671,7 +671,7 @@
       "price": "17990",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
-      "state": "OUT_OF_STOCK",
+      "state": "PREORDER",
       "title": "[PRE-ORDER] Pokémon | 30th Celebration Bundle: Elite Trainer Box + Ditto Premium Collection",
       "url": "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-pack-elite-trainer-box-ditto-premium-collection"
     },
@@ -725,7 +725,7 @@
       "price": "25000",
       "shop": "PokéElite TCG",
       "shop_id": "pokeelite",
-      "state": "PREORDER",
+      "state": "OUT_OF_STOCK",
       "title": "[PRE-ORDER] Pokémon | 30th Celebration Ultra-Premium Collection",
       "url": "https://pokeelitetcg.com/en/products/reserva-pokemon-30th-celebration-ultra-premium-collection"
     },
@@ -1268,16 +1268,6 @@
       "state": "OUT_OF_STOCK",
       "title": "Pokémon - 30th Celebration - Ultra Premium Collection Night",
       "url": "https://rubygator.nl/products/30th-celebration-ultra-premium-collection-night"
-    },
-    "https://tcgviert.com/products/abysse-johto-pokemon-maxi-poster-en": {
-      "available": true,
-      "checked_at": 1789891042,
-      "price": "399",
-      "shop": "TCGviert",
-      "shop_id": "tcgviert",
-      "state": "IN_STOCK",
-      "title": "Abysse | Johto | Pokémon Maxi Poster (EN)",
-      "url": "https://tcgviert.com/products/abysse-johto-pokemon-maxi-poster-en"
     },
     "https://www.bazaarofmagic.eu/en-WW/p/pokemon-30th-celebration-2-booster-blister-eevee/9166177": {
       "available": true,
@@ -2066,142 +2056,142 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789903003,
+      "last_success": 1789903652,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789902961,
+      "last_success": 1789903644,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789902929,
+      "last_success": 1789903624,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 12,
-      "last_error": "direct HTTP 403; reader fallbacks failed: https://r.jina.ai/http://catchyourcards.nl/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://catchyourcards.nl/sitemap_index.xml | https://catchyourcards-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://catchyourcards-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en | https://api.allorigins.win/raw?url=https%3A%2F%2Fcatchyourcards.nl%2Fsitemap_index.xml: 500 Server Error: Internal Server Error for url: https://api.allorigins.win/raw?url=https%3A%2F%2Fcatchyourcards.nl%2Fsitemap_index.xml",
-      "last_failure": 1789903165,
+      "failures": 13,
+      "last_error": "direct HTTP 403; reader fallbacks failed: https://r.jina.ai/http://catchyourcards.nl/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://catchyourcards.nl/sitemap_index.xml | https://catchyourcards-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://catchyourcards-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
+      "last_failure": 1789903640,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789903096,
+      "last_success": 1789903638,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789902975,
+      "last_success": 1789903636,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "gamesisland": {
       "failures": 0,
-      "last_success": 1789903168,
+      "last_success": 1789903644,
       "name": "Games Island",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789902966,
+      "last_success": 1789903629,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789903010,
+      "last_success": 1789903640,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789902936,
+      "last_success": 1789903623,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789902944,
+      "last_success": 1789903628,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789902937,
+      "last_success": 1789903618,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789902940,
+      "last_success": 1789903621,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 12,
-      "last_error": "direct HTTP 403; reader fallbacks failed: https://r.jina.ai/http://pocketgames.nl/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pocketgames.nl/sitemap_index.xml | https://pocketgames-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://pocketgames-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en | https://api.allorigins.win/raw?url=https%3A%2F%2Fpocketgames.nl%2Fsitemap_index.xml: HTTPSConnectionPool(host='api.allorigins.win', port=443): Read timed out. (read timeout=10)",
-      "last_failure": 1789903144,
+      "failures": 13,
+      "last_error": "direct HTTP 403; reader fallbacks failed: https://r.jina.ai/http://pocketgames.nl/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pocketgames.nl/sitemap_index.xml | https://pocketgames-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://pocketgames-nl.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
+      "last_failure": 1789903640,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789902985,
+      "last_success": 1789903630,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789903113,
+      "last_success": 1789903653,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789902984,
+      "last_success": 1789903637,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789902933,
+      "last_success": 1789903624,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789902969,
+      "last_success": 1789903630,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789902971,
+      "last_success": 1789903629,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -2215,23 +2205,23 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 34,
-      "last_error": "direct HTTP 423; reader fallbacks failed: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english: 403 Client Error: Forbidden for url: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english | https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 423 Client Error: Locked for url: https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en | https://api.allorigins.win/raw?url=https%3A%2F%2Fthetcgdistro.com%2Fde%2Fproducts%2Fpokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english: 408 Client Error: Request Timeout for url: https://api.allorigins.win/raw?url=https%3A%2F%2Fthetcgdistro.com%2Fde%2Fproducts%2Fpokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english",
-      "last_failure": 1789903093,
+      "failures": 35,
+      "last_error": "direct HTTP 423; reader fallbacks failed: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english: 403 Client Error: Forbidden for url: https://r.jina.ai/http://thetcgdistro.com/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english | https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 423 Client Error: Locked for url: https://thetcgdistro-com.translate.goog/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
+      "last_failure": 1789903640,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789903099,
+      "last_success": 1789903644,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789902988,
+      "last_success": 1789903637,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
