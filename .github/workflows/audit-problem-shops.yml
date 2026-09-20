@@ -1,0 +1,55 @@
+name: Audit current problem shops
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/audit-problem-shops.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Problemshops ausgeben
+        env:
+          NTFY_TOPIC: audit-dummy
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import run_monitor_v4
+
+          status=json.loads(Path('status.json').read_text(encoding='utf-8'))
+          shop_status=status.get('shops',{})
+          cfg={s['id']:s for s in run_monitor_v4.monitor.SHOPS}
+          blocked=set(run_monitor_v4.BLOCKED)
+          degraded=set(run_monitor_v4.DEGRADED_PROSPECT_IDS)
+          bad=[]
+          for sid,entry in shop_status.items():
+              if not isinstance(entry,dict) or entry.get('ok') is not True:
+                  c=cfg.get(sid,{})
+                  lane='BLOCKED' if sid in blocked else ('DEGRADED' if sid in degraded else 'MAIN')
+                  bad.append((sid,entry,c,lane))
+          bad.sort(key=lambda x:(x[3],-(int(x[1].get('failures',0) or 0)),x[0]))
+          print('PROBLEM_COUNT',len(bad))
+          for sid,e,c,lane in bad:
+              print('---')
+              print('ID',sid)
+              print('NAME',e.get('name') or c.get('name'))
+              print('LANE',lane)
+              print('FAILURES',e.get('failures'))
+              print('ERROR',e.get('last_error'))
+              print('PRODUCT_COUNT',e.get('product_count'))
+              print('BASE',c.get('base'))
+              print('DISCOVERY',c.get('discovery'))
+              print('ALLOW_EMPTY',c.get('allow_empty'))
+              print('READER_FALLBACK',c.get('reader_fallback'))
+              print('FALLBACKS',c.get('fallback_discoveries'))
+          PY
