@@ -140,7 +140,7 @@
       "price": "",
       "shop": "CollGamers",
       "shop_id": "collgamers",
-      "state": "PREORDER",
+      "state": "OUT_OF_STOCK",
       "title": "Collection: Pokémon 30th Celebration Products",
       "url": "https://collgamers.nl/en/collections/pokemon-30th-celebration-products"
     },
@@ -428,7 +428,7 @@
       "price": "150",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - 2-Pack",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-2-Pack/GX-POK-30C-2PACK"
     },
@@ -437,7 +437,7 @@
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - Binder Collection",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Binder-Collection/GX-POK-30C-BINDER"
     },
@@ -446,7 +446,7 @@
       "price": "750",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - Elite Trainer Box",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Elite-Trainer-Box/GX-POK-30C-ETB"
     },
@@ -455,7 +455,7 @@
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - Ex Box - Greninja ex",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Ex-Box-Greninja-ex/GX-POK-30C-EXBOX-GRENINJA"
     },
@@ -464,7 +464,7 @@
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - Ex Box - Sylveon ex",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Ex-Box-Sylveon-ex/GX-POK-30C-EXBOX-SYLVEON"
     },
@@ -473,7 +473,7 @@
       "price": "200",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - Poster Collection",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Poster-Collection/GX-POK-30C-POSTER"
     },
@@ -482,7 +482,7 @@
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - Tin - Greninja ex",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Tin-Greninja-ex/GX-POK-30C-TIN-GRENINJA"
     },
@@ -491,7 +491,7 @@
       "price": "250",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon TCG: 30th Celebration - Tin - Sylveon ex",
       "url": "https://gildis.pl/en/Pokemon-TCG-30th-Celebration-Tin-Sylveon-ex/GX-POK-30C-TIN-SYLVEON"
     },
@@ -500,7 +500,7 @@
       "price": "",
       "shop": "Gildis",
       "shop_id": "gildis",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "30th Celebration",
       "url": "https://gildis.pl/en/Pokemon-TCG/30th-Celebration/"
     },
@@ -1008,50 +1008,50 @@
       "title": "Pokemon TCG: Pokémon TCG: 30th Celebration (Anniversary) Battle Deck [Umbreon ex]",
       "url": "https://pokemonplug.com/products/pokemon-tcg-pokemon-tcg-30th-celebration-anniversary-battle-deck-2"
     },
-    "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-booster-bundle/": {
+    "https://poketcgcenter.com/pokemon-30th-celebration-booster-bundle-kopen/": {
       "available": false,
-      "price": "77.49",
+      "price": "",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
       "state": "PREORDER",
-      "title": "Pokémon TCG: 30th Celebration Booster Bundle",
-      "url": "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-booster-bundle/"
+      "title": "Pokémon 30th Celebration Booster Bundle kopen",
+      "url": "https://poketcgcenter.com/pokemon-30th-celebration-booster-bundle-kopen/"
     },
-    "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ditto-premium-collection/": {
+    "https://poketcgcenter.com/pokemon-30th-celebration-elite-trainer-box-kopen-nederland/": {
       "available": false,
-      "price": "106.50",
+      "price": "",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
       "state": "PREORDER",
-      "title": "Pokémon TCG: 30th Celebration Ditto Premium Collection",
-      "url": "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ditto-premium-collection/"
+      "title": "Pokémon 30th Celebration Elite Trainer Box kopen Nederland",
+      "url": "https://poketcgcenter.com/pokemon-30th-celebration-elite-trainer-box-kopen-nederland/"
     },
-    "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/": {
+    "https://poketcgcenter.com/pokemon-30th-celebration-kopen-nederland/": {
       "available": false,
-      "price": "999.99",
+      "price": "",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
       "state": "PREORDER",
-      "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection—Day & Night",
-      "url": "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/"
+      "title": "Pokémon 30th Celebration kopen Nederland",
+      "url": "https://poketcgcenter.com/pokemon-30th-celebration-kopen-nederland/"
     },
-    "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day/": {
+    "https://poketcgcenter.com/pokemon-30th-celebration-ultra-premium-collection-kopen-nederland/": {
       "available": false,
-      "price": "519.99",
+      "price": "",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
       "state": "PREORDER",
-      "title": "Pokémon TCG: 30th Celebration Ultra Premium Collection Day",
-      "url": "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day/"
+      "title": "Pokémon 30th Celebration Ultra Premium Collection kopen Nederland",
+      "url": "https://poketcgcenter.com/pokemon-30th-celebration-ultra-premium-collection-kopen-nederland/"
     },
-    "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-night/": {
+    "https://poketcgcenter.com/pokemon-center-elite-trainer-box-30th-celebration-kopen/": {
       "available": false,
-      "price": "564.99",
+      "price": "",
       "shop": "PokéTCGCenter",
       "shop_id": "poketcgcenter",
       "state": "PREORDER",
-      "title": "Pokémon TCG: 30th Celebration Ultra Premium Collection Night",
-      "url": "https://poketcgcenter.com/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-night/"
+      "title": "Pokémon Center Elite Trainer Box 30th Celebration kopen",
+      "url": "https://poketcgcenter.com/pokemon-center-elite-trainer-box-30th-celebration-kopen/"
     },
     "https://rarecards.nl/en/products/pokemon-30th-celebration-2-pack-blister-eevee": {
       "available": false,
@@ -1180,11 +1180,11 @@
       "url": "https://rarecards.nl/en/products/pokemon-jp-30th-celebration-premium-deck-set-espeon-umbreon"
     },
     "https://rubygator.nl/collections/pokemon-30th-celebration": {
-      "available": true,
+      "available": false,
       "price": "",
       "shop": "RubyGator",
       "shop_id": "rubygator",
-      "state": "LOW_STOCK",
+      "state": "OUT_OF_STOCK",
       "title": "Pokémon - 30th Celebration",
       "url": "https://rubygator.nl/collections/pokemon-30th-celebration"
     },
@@ -1662,7 +1662,7 @@
       "price": "134.45",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "OUT_OF_STOCK",
+      "state": "UNKNOWN",
       "title": "Pokemon 30th Celebration ETB (Elite Trainer Box, Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Elite-Trainer-Box"
     },
@@ -1716,7 +1716,7 @@
       "price": "46.21",
       "shop": "Card-Corner",
       "shop_id": "cardcorner",
-      "state": "COMING_SOON",
+      "state": "OUT_OF_STOCK",
       "title": "Pokemon 30th Celebration Tin Box (Englisch)",
       "url": "https://www.card-corner.de/Pokemon-30th-Celebration-Tin-Box"
     },
@@ -1743,7 +1743,7 @@
       "price": "",
       "shop": "King Cards",
       "shop_id": "kingcards",
-      "state": "PREORDER",
+      "state": "OUT_OF_STOCK",
       "title": "Collection: Pokémon 30th Celebration",
       "url": "https://www.kingcards.nl/en/collections/pokemon-30th-anniversary"
     },
@@ -2066,142 +2066,142 @@
   "shops": {
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789897187,
+      "last_success": 1789897955,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 36
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789897154,
+      "last_success": 1789897917,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 15
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789897123,
+      "last_success": 1789897888,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 3,
+      "failures": 4,
       "last_error": "HTTP 403",
-      "last_failure": 1789897234,
+      "last_failure": 1789898030,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789897216,
+      "last_success": 1789897988,
       "name": "CollGamers",
       "ok": true,
       "product_count": 6
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789897164,
+      "last_success": 1789897930,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 10
     },
     "gamesisland": {
       "failures": 0,
-      "last_success": 1789897704,
+      "last_success": 1789898036,
       "name": "Games Island",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789897156,
+      "last_success": 1789897921,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 16
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789897192,
+      "last_success": 1789897959,
       "name": "Gildis",
       "ok": true,
       "product_count": 9
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789897128,
+      "last_success": 1789897895,
       "name": "King Cards",
       "ok": true,
       "product_count": 12
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789897134,
+      "last_success": 1789897903,
       "name": "Lichcards",
       "ok": true,
       "product_count": 4
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789897129,
+      "last_success": 1789897896,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789897130,
+      "last_success": 1789897898,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 3,
+      "failures": 4,
       "last_error": "HTTP 403",
-      "last_failure": 1789897231,
+      "last_failure": 1789898017,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
     },
     "pokeelite": {
       "failures": 0,
-      "last_success": 1789897173,
+      "last_success": 1789897939,
       "name": "PokéElite TCG",
       "ok": true,
       "product_count": 9
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789897228,
+      "last_success": 1789898005,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 31
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789897172,
+      "last_success": 1789897937,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 5
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789897125,
+      "last_success": 1789897891,
       "name": "RareCards",
       "ok": true,
       "product_count": 14
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789897159,
+      "last_success": 1789897923,
       "name": "RubyGator",
       "ok": true,
       "product_count": 10
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789897160,
+      "last_success": 1789897925,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
@@ -2215,23 +2215,23 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 25,
+      "failures": 26,
       "last_error": "HTTP 423",
-      "last_failure": 1789897214,
+      "last_failure": 1789897985,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789897217,
+      "last_success": 1789897990,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789897175,
+      "last_success": 1789897941,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
