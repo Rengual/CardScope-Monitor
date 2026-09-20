@@ -88,9 +88,18 @@ COMING_SOON_MARKERS = {
     "prochainement", "wkrótce", "zapytaj o dostępność",
 }
 
-SESSION = requests.Session()
-SESSION.headers.update(HEADERS)
+THREAD_LOCAL = __import__("threading").local()
 CATALOG_PRODUCTS = {}
+RUN_DEADLINE = None
+
+
+def get_session():
+    session = getattr(THREAD_LOCAL, "session", None)
+    if session is None:
+        session = requests.Session()
+        session.headers.update(HEADERS)
+        THREAD_LOCAL.session = session
+    return session
 
 
 def load_status():
@@ -123,7 +132,7 @@ def send_ntfy(title, message, click_url=None, priority="urgent"):
     }
     if click_url:
         headers["Click"] = click_url
-    response = SESSION.post(
+    response = get_session().post(
         NTFY_URL,
         data=message.encode("utf-8"),
         headers=headers,
@@ -251,12 +260,14 @@ def normalize_reader_link(href, base_url):
     return href
 
 
-def fetch(url, attempts=3, reader_fallback=False):
+def fetch(url, attempts=2, reader_fallback=False):
     last_error = None
     blocked_status = None
     for attempt in range(attempts):
         try:
-            r = SESSION.get(url, timeout=25)
+            if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
+                raise TimeoutError("globales Laufzeitlimit erreicht")
+            r = get_session().get(url, timeout=(5, 12))
             if r.status_code in (403, 423, 429, 500, 502, 503, 504):
                 if r.status_code in (403, 423):
                     blocked_status = r.status_code
@@ -283,7 +294,9 @@ def fetch(url, attempts=3, reader_fallback=False):
         reader_errors = []
         for proxy_url in reader_proxy_urls(url):
             try:
-                r = SESSION.get(proxy_url, timeout=30)
+                if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
+                raise TimeoutError("globales Laufzeitlimit erreicht")
+                r = get_session().get(proxy_url, timeout=(5, 10))
                 r.raise_for_status()
                 if not r.text.strip():
                     raise RuntimeError("empty reader response")
@@ -765,6 +778,11 @@ def format_message(product, transition):
 
 
 def main():
+    global RUN_DEADLINE
+    # GitHub Actions runs this monitor every few minutes. Stop starting new
+    # HTTP work after 4.5 minutes so a slow/blocking shop cannot overrun the
+    # next scheduled run.
+    RUN_DEADLINE = time.monotonic() + int(os.environ.get("MONITOR_MAX_SECONDS", "270"))
     old = load_status()
     old_products = old.get("products", {})
     old_shops = old.get("shops", {})
@@ -774,6 +792,9 @@ def main():
     recovered_shop_ids = set()
 
     for shop in SHOPS:
+        if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
+            print("Globales Laufzeitlimit erreicht – keine weiteren Shops starten.")
+            break
         print(f"\n=== {shop['name']} ===")
         shop_old = old_shops.get(shop["id"], {})
         try:
