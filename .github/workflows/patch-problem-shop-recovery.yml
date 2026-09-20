@@ -1,0 +1,32 @@
+name: One-time problem shop recovery patch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/patch-problem-shop-recovery.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recovery-Patch anwenden
+        run: python patch_problem_shop_recovery.py
+      - name: Syntax und Katalogtests
+        run: |
+          python -m py_compile monitor.py german_prospects.py run_monitor_v2.py run_monitor_v5.py merge_status.py
+          python -m unittest -v test_product_catalog.py
+      - name: Änderungen speichern
+        run: |
+          git config user.name "Pokémon 30th Monitor"
+          git config user.email "actions@github.com"
+          git add monitor.py german_prospects.py run_monitor_v2.py run_monitor_v5.py merge_status.py
+          git commit -m "Recover blocked and degraded shop monitoring"
+          git push
