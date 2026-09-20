@@ -1,0 +1,35 @@
+name: One-time problem shop phase 2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/patch-problem-shop-phase2.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Patch anwenden
+        run: python patch_problem_shop_phase2.py
+      - name: Syntax und Tests
+        env:
+          NTFY_TOPIC: test-dummy
+        run: |
+          python -m pip install --disable-pip-version-check requests beautifulsoup4 Flask PyJWT cryptography
+          python -m py_compile monitor.py run_monitor_v5.py merge_status.py private_dashboard/app.py
+          python -m unittest -v test_product_catalog.py
+      - name: Änderungen speichern
+        run: |
+          git config user.name "Pokémon 30th Monitor"
+          git config user.email "actions@github.com"
+          git add monitor.py run_monitor_v5.py merge_status.py private_dashboard/app.py private_dashboard/requirements.txt dashboard/index.html .github/workflows/cardsrfun.yml .github/workflows/private-control-center-sync.yml
+          git commit -m "Separate watch-only shops and add private retailer relay"
+          git push
