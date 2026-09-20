@@ -2070,15 +2070,15 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789911095,
+      "last_success": 1789911794,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 15
     },
     "catchyourcards": {
-      "failures": 29,
+      "failures": 30,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789910884,
+      "last_failure": 1789911789,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0
@@ -2147,9 +2147,9 @@
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 29,
+      "failures": 30,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: HTTP 403",
-      "last_failure": 1789910891,
+      "last_failure": 1789911792,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0
@@ -2205,9 +2205,9 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 51,
+      "failures": 52,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789910882,
+      "last_failure": 1789911795,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0
