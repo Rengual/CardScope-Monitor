@@ -40,6 +40,10 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python -u run_monitor_v2.py
 
+      - name: Shop.app PocketGames Diagnose
+        if: github.event_name == 'push'
+        run: python -u probe_shopapp.py
+
       - name: Status speichern
         run: |
           git config user.name "Pokémon 30th Monitor"
