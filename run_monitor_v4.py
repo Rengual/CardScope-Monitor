@@ -4,11 +4,12 @@ import german_prospects
 from retail_prospects_more import MORE_PROSPECTS
 from retail_prospects_wave3 import WAVE3_PROSPECTS
 from retail_prospects_wave4 import WAVE4_PROSPECTS
+from retail_prospects_wave5 import WAVE5_PROSPECTS
 
 
 # Add all expansion batches before v3 installs the shared prospect hooks.
 existing = {shop["id"] for shop in german_prospects.PROSPECTS}
-for shop in MORE_PROSPECTS + WAVE3_PROSPECTS + WAVE4_PROSPECTS:
+for shop in MORE_PROSPECTS + WAVE3_PROSPECTS + WAVE4_PROSPECTS + WAVE5_PROSPECTS:
     if shop["id"] not in existing:
         german_prospects.PROSPECTS.append(shop)
         german_prospects.PROSPECT_IDS.add(shop["id"])
