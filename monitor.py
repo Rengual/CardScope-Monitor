@@ -227,9 +227,19 @@ def reader_proxy_urls(url):
     if parsed.query:
         google_url += "?" + parsed.query
     google_url += ("&" if "?" in google_url else "?") + "_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en"
+
+    # Public reverse proxies are only a last-resort transport fallback for
+    # shops that block GitHub-hosted runners. AllOrigins supports a raw GET
+    # endpoint and is useful here because it returns the upstream HTML without
+    # requiring a browser-side CORS request.
+    allorigins_url = (
+        "https://api.allorigins.win/raw?url=" + quote(url, safe="")
+    )
+
     return [
         "https://r.jina.ai/http://" + target,
         google_url,
+        allorigins_url,
     ]
 
 
@@ -278,6 +288,7 @@ def fetch(url, attempts=3, reader_fallback=False):
                 if not r.text.strip():
                     raise RuntimeError("empty reader response")
                 r._reader_fallback = True
+                r._reader_proxy_url = proxy_url
                 return r
             except Exception as exc:
                 reader_errors.append(f"{proxy_url}: {exc}")
