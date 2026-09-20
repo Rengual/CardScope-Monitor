@@ -4,7 +4,7 @@ from collections import Counter
 from copy import deepcopy
 from urllib.parse import urlsplit, urlunsplit
 
-CATALOG_VERSION = 3
+CATALOG_VERSION = 4
 SET_ID = "pokemon-30th-anniversary"
 SET_NAME = "Pokémon 30th Anniversary"
 
@@ -15,24 +15,24 @@ NON_POKEMON_MARKERS = (
 )
 
 TYPE_RULES = (
-    ("ELITE_TRAINER_BOX", (r"\belite trainer box\b", r"\betb\b", r"\btop trainer box\b")),
+    ("ELITE_TRAINER_BOX", (r"\belite[ -]?trainer[ -]?box\b", r"\betb\b", r"\btop[ -]?trainer[ -]?box\b")),
     ("ULTRA_PREMIUM_COLLECTION", (
-        r"\bultra[ -]?premium collection\b", r"\bultra[ -]?premium kollektionen?\b", r"\bupc\b",
+        r"\bultra[ -]?premium[ -]?collection\b", r"\bultra[ -]?premium[ -]?kollektionen?\b", r"\bupc\b",
     )),
-    ("BOOSTER_BUNDLE", (r"\bbooster[ -]?bundles?(?: box)?\b", r"\bbundle booster\b")),
-    ("BOOSTER_BOX", (r"\bbooster (?:box|display)\b", r"\bdisplay box\b")),
+    ("BOOSTER_BUNDLE", (r"\bbooster[ -]?bundles?(?:[ -]?box)?\b", r"\bbundle[ -]?booster\b")),
+    ("BOOSTER_BOX", (r"\bbooster[ -]?(?:box|display)\b", r"\bdisplay[ -]?box\b")),
     ("MINI_TIN", (r"\bmini[ -]?tins?\b",)),
-    ("EX_BOX", (r"\bex box\b",)),
-    ("BATTLE_DECK", (r"\bbattle deck\b",)),
+    ("EX_BOX", (r"\bex[ -]?box\b",)),
+    ("BATTLE_DECK", (r"\bbattle[ -]?deck\b",)),
     ("TIN", (r"\btin\b",)),
     ("BLISTER", (r"\bblister\b",)),
-    ("BOOSTER_PACK", (r"\bbooster packs?\b", r"\bsingle booster\b", r"\bbooster\b")),
-    ("PREMIUM_COLLECTION", (r"\bpremium collection\b", r"\bpremium kollektionen?\b")),
+    ("BOOSTER_PACK", (r"\bbooster[ -]?packs?\b", r"\bsingle[ -]?booster\b", r"\bbooster\b")),
+    ("PREMIUM_COLLECTION", (r"\bpremium[ -]?collection\b", r"\bpremium[ -]?kollektionen?\b")),
     ("COLLECTION", (
-        r"\bcollection(?: box)?\b", r"\bkollektionen?\b",
-        r"\b(?:poster|binder|figure|tech sticker) box\b",
+        r"\bcollection(?:[ -]?box)?\b", r"\bkollektionen?\b",
+        r"\b(?:poster|binder|figure|tech[ -]?sticker)[ -]?box\b",
     )),
-    ("CARD_SET", (r"\bfirst partner card set\b", r"\bcard set\b")),
+    ("CARD_SET", (r"\bfirst[ -]?partner[ -]?card[ -]?set\b", r"\bcard[ -]?set\b")),
     ("MULTI_PACK", (r"\b[2-9]\s*[ -]?pack\b",)),
     ("BUNDLE", (r"\bbundle\b",)),
 )
@@ -57,26 +57,26 @@ TYPE_LABELS = {
 }
 
 TYPE_TOKEN_PATTERNS = {
-    "ELITE_TRAINER_BOX": (r"\belite trainer box\b", r"\betb\b", r"\btop trainer box\b"),
+    "ELITE_TRAINER_BOX": (r"\belite[ -]?trainer[ -]?box\b", r"\betb\b", r"\btop[ -]?trainer[ -]?box\b"),
     "ULTRA_PREMIUM_COLLECTION": (
-        r"\bultra[ -]?premium collection\b", r"\bultra[ -]?premium kollektionen?\b", r"\bupc\b",
+        r"\bultra[ -]?premium[ -]?collection\b", r"\bultra[ -]?premium[ -]?kollektionen?\b", r"\bupc\b",
     ),
     "BOOSTER_BUNDLE": (
-        r"\bbooster[ -]?bundles?(?: box)?\b", r"\bbundle booster\b", r"\bbundles?\b", r"\bbox\b",
+        r"\bbooster[ -]?bundles?(?:[ -]?box)?\b", r"\bbundle[ -]?booster\b", r"\bbundles?\b", r"\bbox\b",
     ),
-    "BOOSTER_BOX": (r"\bbooster (?:box|display)\b", r"\bdisplay box\b"),
-    "BOOSTER_PACK": (r"\bbooster packs?\b", r"\bsingle booster\b", r"\bbooster\b"),
+    "BOOSTER_BOX": (r"\bbooster[ -]?(?:box|display)\b", r"\bdisplay[ -]?box\b"),
+    "BOOSTER_PACK": (r"\bbooster[ -]?packs?\b", r"\bsingle[ -]?booster\b", r"\bbooster\b"),
     "MINI_TIN": (r"\bmini[ -]?tins?\b",),
-    "EX_BOX": (r"\bex box\b",),
-    "BATTLE_DECK": (r"\bbattle deck\b",),
+    "EX_BOX": (r"\bex[ -]?box\b",),
+    "BATTLE_DECK": (r"\bbattle[ -]?deck\b",),
     "TIN": (r"\btin\b",),
     "BLISTER": (r"\bblister\b",),
-    "PREMIUM_COLLECTION": (r"\bpremium collection\b", r"\bpremium kollektionen?\b"),
+    "PREMIUM_COLLECTION": (r"\bpremium[ -]?collection\b", r"\bpremium[ -]?kollektionen?\b"),
     "COLLECTION": (
-        r"\bcollection(?: box)?\b", r"\bkollektionen?\b",
-        r"\b(?:poster|binder|figure|tech sticker) box\b",
+        r"\bcollection(?:[ -]?box)?\b", r"\bkollektionen?\b",
+        r"\b(?:poster|binder|figure|tech[ -]?sticker)[ -]?box\b",
     ),
-    "CARD_SET": (r"\bfirst partner card set\b", r"\bcard set\b"),
+    "CARD_SET": (r"\bfirst[ -]?partner[ -]?card[ -]?set\b", r"\bcard[ -]?set\b"),
     "MULTI_PACK": (r"\b[2-9]\s*[ -]?pack\b",),
     "BUNDLE": (r"\bbundle\b",),
 }
@@ -119,15 +119,15 @@ def detect_language(title, url=""):
         return "EN"
 
     language_rules = (
-        ("DE", r"\b(?:german|deutsch)\b", r"(?:^|[\s\[(\-])(?:de|ger)(?:$|[\s\])\-])"),
-        ("JA", r"\b(?:japanese|japanisch)\b", r"(?:^|[\s\[(\-])(?:jp|jpn|ja)(?:$|[\s\])\-])"),
-        ("FR", r"\b(?:french|francais|franzosisch)\b", r"(?:^|[\s\[(\-])(?:fr|fra)(?:$|[\s\])\-])"),
-        ("ES", r"\b(?:spanish|spanisch|espanol)\b", r"(?:^|[\s\[(\-])es(?:$|[\s\])\-])"),
-        ("IT", r"\b(?:italian|italienisch)\b", r"(?:^|[\s\[(\-])it(?:$|[\s\])\-])"),
-        ("KO", r"\b(?:korean|koreanisch)\b", r"(?:^|[\s\[(\-])(?:kr|kor|ko)(?:$|[\s\])\-])"),
-        ("ZH", r"\b(?:chinese|chinesisch)\b", r"(?:^|[\s\[(\-])(?:cn|zh)(?:$|[\s\])\-])"),
-        ("PL", r"\b(?:polish|polnisch)\b", r"(?:^|[\s\[(\-])pl(?:$|[\s\])\-])"),
-        ("PT", r"\b(?:portuguese|portugiesisch)\b", r"(?:^|[\s\[(\-])pt(?:$|[\s\])\-])"),
+        ("DE", r"\b(?:german|deutsch|duits)\b", r"(?:^|[\s\[(\-])(?:de|ger)(?:$|[\s\])\-])"),
+        ("JA", r"\b(?:japanese|japanisch|japans|japonais)\b", r"(?:^|[\s\[(\-])(?:jp|jpn|ja)(?:$|[\s\])\-])"),
+        ("FR", r"\b(?:french|francais|franzosisch|frans)\b", r"(?:^|[\s\[(\-])(?:fr|fra)(?:$|[\s\])\-])"),
+        ("ES", r"\b(?:spanish|spanisch|espanol|spaans)\b", r"(?:^|[\s\[(\-])es(?:$|[\s\])\-])"),
+        ("IT", r"\b(?:italian|italienisch|italiaans)\b", r"(?:^|[\s\[(\-])it(?:$|[\s\])\-])"),
+        ("KO", r"\b(?:korean|koreanisch|koreaans)\b", r"(?:^|[\s\[(\-])(?:kr|kor|ko)(?:$|[\s\])\-])"),
+        ("ZH", r"\b(?:chinese|chinesisch|chinees)\b", r"(?:^|[\s\[(\-])(?:cn|zh)(?:$|[\s\])\-])"),
+        ("PL", r"\b(?:polish|polnisch|pools)\b", r"(?:^|[\s\[(\-])pl(?:$|[\s\])\-])"),
+        ("PT", r"\b(?:portuguese|portugiesisch|portugees)\b", r"(?:^|[\s\[(\-])pt(?:$|[\s\])\-])"),
     )
     for code, word_pattern, code_pattern in language_rules:
         if re.search(word_pattern, context, re.I) or re.search(code_pattern, title_text, re.I):
