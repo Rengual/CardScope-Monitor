@@ -283,7 +283,7 @@ def fetch(url, attempts=2, reader_fallback=False):
             if attempt < attempts - 1:
                 time.sleep(2 ** attempt)
 
-    if reader_fallback and blocked_status in (403, 423):
+    if reader_fallback:
         reader_errors = []
         proxy_limit = int(os.environ.get("READER_PROXY_LIMIT", "2"))
         for proxy_url in reader_proxy_urls(url)[:max(1, proxy_limit)]:
@@ -300,7 +300,7 @@ def fetch(url, attempts=2, reader_fallback=False):
             except Exception as exc:
                 reader_errors.append(f"{proxy_url}: {exc}")
         last_error = RuntimeError(
-            f"direct HTTP {blocked_status}; reader fallbacks failed: " + " | ".join(reader_errors)
+            f"direct fetch failed ({last_error}); reader fallbacks failed: " + " | ".join(reader_errors)
         )
 
     raise last_error

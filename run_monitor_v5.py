@@ -11,6 +11,18 @@ import run_monitor_v4
 
 
 monitor = run_monitor_v4.monitor
+
+RETIRED_SHOP_IDS = {"spielwarenkroemer"}
+monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
+if hasattr(run_monitor_v4, "ALL_CONFIGURED_SHOP_IDS"):
+    run_monitor_v4.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
+
+for _shop in monitor.SHOPS:
+    if _shop.get("id") in {"nosticcards", "pokeelite", "lichcards"}:
+        _shop["allow_empty"] = True
+        _shop["assume_english"] = True
+    if _shop.get("id") in {"tcgdistro", "pocketgames", "catchyourcards"}:
+        _shop["reader_fallback"] = True
 HEALTH_FILE = Path("monitor_health.json")
 
 

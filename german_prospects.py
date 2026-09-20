@@ -255,7 +255,7 @@ def install(monitor):
         shop.update({
             "assume_english": False,
             "allow_empty": True,
-            "reader_fallback": False,
+            "reader_fallback": True,
             "prospect": True,
             "sealed_only": True,
         })
@@ -290,7 +290,7 @@ def install(monitor):
                 continue
             seen_sources.add(url)
             try:
-                response = monitor.fetch(url, attempts=1, reader_fallback=False)
+                response = monitor.fetch(url, attempts=1, reader_fallback=True)
                 reachable = True
             except Exception as exc:
                 if first_error is None:
@@ -298,9 +298,16 @@ def install(monitor):
                 continue
 
             soup = BeautifulSoup(response.text, "html.parser")
-            for anchor in soup.find_all("a", href=True):
-                label = monitor.normalized_text(anchor.get_text(" ", strip=True))
-                href = anchor.get("href", "")
+            candidates = [
+                (anchor.get("href", ""), monitor.normalized_text(anchor.get_text(" ", strip=True)))
+                for anchor in soup.find_all("a", href=True)
+            ]
+            if getattr(response, "_reader_fallback", False):
+                candidates.extend(monitor.discovery_links_from_markdown(response.text))
+
+            for href, label in candidates:
+                if getattr(response, "_reader_fallback", False):
+                    href = monitor.normalize_reader_link(href, shop["base"])
                 context = f"{label} {href}"
                 if not ANNIVERSARY_RE.search(context):
                     continue

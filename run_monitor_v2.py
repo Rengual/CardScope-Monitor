@@ -17,6 +17,22 @@ BASE_SHOPIFY_VARIANT_STATE = monitor.shopify_variant_state
 PREDICTIVE_PRODUCTS = {}
 WP_SEARCH_PRODUCTS = {}
 BLOCKED = {"tcgdistro", "pocketgames", "catchyourcards"}
+STATIC_BLOCKED_PRODUCTS = {
+    "tcgdistro": [
+        ("/products/pokemon-30th-anniversary-etb-pre-order-english", "POKEMON 30TH ANNIVERSARY ETB PRE ORDER - ENGLISH"),
+        ("/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "POKEMON 30TH ANNIVERSARY UPC PRE ORDER - ENGLISH"),
+        ("/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english", "POKEMON 30TH ANNIVERSARY BOOSTER BUNDLE BOX (X25 BUNDLES) PRE ORDER - ENGLISH"),
+        ("/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "POKEMON 30TH ANNIVERSARY UPC SEALED CASE (X4 UPC) PRE ORDER - ENGLISH"),
+        ("/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "POKEMON 30TH ANNIVERSARY ETB CASE PRE ORDER (X10 ETB) - ENGLISH"),
+    ],
+    "pocketgames": [
+        ("/products/30th-anniversary-elite-trainer-box", "Pokemon 30th Anniversary Elite Trainer Box English"),
+        ("/products/30th-anniversary-ex-box", "Pokemon 30th Anniversary ex Box English"),
+        ("/products/30th-anniversary-binder-collection", "Pokemon 30th Anniversary Binder Collection English"),
+        ("/products/30th-anniversary-poster-collection", "Pokemon 30th Anniversary Poster Collection English"),
+        ("/products/30th-anniversary-2-pack-blister", "Pokemon 30th Anniversary 2-Pack Blister English"),
+    ],
+}
 LOG_CONTEXT = threading.local()
 PRINT_LOCK = threading.Lock()
 ORIGINAL_PRINT = builtins.print
@@ -281,6 +297,21 @@ def add_wp_rest_search(shop, links):
 
 
 def discover(shop, known_product_urls=None):
+    if shop["id"] in BLOCKED:
+        shop["reader_fallback"] = True
+        if shop["id"] == "catchyourcards":
+            extra = [
+                "/",
+                "/categorie/pokemon/speciale-boxen/",
+                "/categorie/pokemon/booster-bundle/",
+                "/categorie/pokemon/mini-tins/",
+                "/type-spel/mini-tin/",
+            ]
+            fallbacks = shop.setdefault("fallback_discoveries", [])
+            for path in extra:
+                if path not in fallbacks:
+                    fallbacks.append(path)
+
     if shop["id"] not in BLOCKED:
         links = BASE_DISCOVER(shop, known_product_urls=known_product_urls)
         if not links and shop.get("allow_empty"):
@@ -296,6 +327,11 @@ def discover(shop, known_product_urls=None):
         links.update(BASE_DISCOVER(shop, known_product_urls=known_product_urls))
     except Exception as exc:
         first_error = exc
+
+    for path, title in STATIC_BLOCKED_PRODUCTS.get(shop["id"], []):
+        url = clean_url(urljoin(shop["base"], path))
+        if same_shop_host(url, shop["base"]):
+            links.setdefault(url, title)
 
     if shop["id"] in {"tcgdistro", "pocketgames"}:
         add_predictive_products(shop, links)

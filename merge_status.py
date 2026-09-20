@@ -5,6 +5,9 @@ from pathlib import Path
 import product_catalog
 
 
+RETIRED_SHOP_IDS = {"squarecard", "spielwarenkroemer"}
+
+
 def load(path):
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -49,7 +52,7 @@ def merge(local, remote):
     merged_products = {}
     shop_ids = set(local_shops) | set(remote_shops) | set(local_products) | set(remote_products)
 
-    for shop_id in sorted(shop_ids):
+    for shop_id in sorted(shop_ids - RETIRED_SHOP_IDS):
         local_entry = local_shops.get(shop_id)
         remote_entry = remote_shops.get(shop_id)
         local_stamp = shop_stamp(local_entry)
