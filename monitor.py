@@ -40,12 +40,12 @@ SHOPS = [
     {"id": "danihagebeuk", "name": "DaniHagebeukTCG", "base": "https://danihagebeuktcg.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
     {"id": "poketcgcenter", "name": "PokéTCGCenter", "base": "https://poketcgcenter.com", "discovery": "/?s=30th+Celebration", "assume_english": False},
     {"id": "pokeelite", "name": "PokéElite TCG", "base": "https://pokeelitetcg.com", "discovery": "/en/collections/30-aniversario", "assume_english": False},
-    {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False},
+    {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/search?query=30th%20Celebration", "assume_english": False},
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
     {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-booster-box-pre-order", "assume_english": False},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True},
-    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False},
+    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
     {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
 ]
 
@@ -235,8 +235,11 @@ def discover_product_links(shop):
             or "/product-page/" in href_lower
         )
         is_30th_url = "30th-celebration" in href_lower or "30th-anniversary" in href_lower
-        is_30th_label = bool(re.search(r"\\b30th\\b", label.lower()))
-        if not ((is_product_url and (is_30th_label or is_30th_url)) or is_30th_url):
+        is_30th_label = bool(re.search(r"\b30th\b", label.lower()))
+        if shop.get("broad_discovery"):
+            if not is_product_url:
+                continue
+        elif not ((is_product_url and (is_30th_label or is_30th_url)) or is_30th_url):
             continue
         url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
         if urlparse(url).netloc != urlparse(shop["base"]).netloc:
@@ -544,7 +547,7 @@ def main():
                             print(f"Produktfehler {url}: {exc}")
 
 
-            if not shop_products:
+            if not shop_products and not shop.get("allow_empty"):
                 raise RuntimeError("Keine relevanten englischen 30th-Produkte erkannt")
 
             successful_shop_count += 1
