@@ -20,17 +20,13 @@ jobs:
           from pathlib import Path
           p = Path('product_catalog.py')
           s = p.read_text(encoding='utf-8')
-          old = '''        return one_of((
-              ("SYLVEON_EX", r"\\bsylveon\\s*ex\\b"),
-              ("GRENINJA_EX", r"\\bgreninja\\s*ex\\b"),
-          ))'''
-          new = '''        return one_of((
-              ("SYLVEON_EX", r"\\bsylveon\\b"),
-              ("GRENINJA_EX", r"\\bgreninja\\b"),
-          ))'''
-          if old not in s:
-              raise SystemExit('expected variant block not found')
-          p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          old_a = 'r"\\bsylveon\\s*ex\\b"'
+          old_b = 'r"\\bgreninja\\s*ex\\b"'
+          if old_a not in s or old_b not in s:
+              raise SystemExit('expected variant patterns not found')
+          s = s.replace(old_a, 'r"\\bsylveon\\b"', 1)
+          s = s.replace(old_b, 'r"\\bgreninja\\b"', 1)
+          p.write_text(s, encoding='utf-8')
           PY
       - name: Commit patch
         run: |
