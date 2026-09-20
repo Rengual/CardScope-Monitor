@@ -89,7 +89,9 @@ def save_status(status):
 
 def send_ntfy(title, message, click_url=None, priority="urgent"):
     headers = {
-        "Title": title,
+        # HTTP header values are encoded by requests as latin-1; keep the
+        # metadata ASCII-only and put emoji in the message body instead.
+        "Title": title.encode("ascii", "ignore").decode() or "Pokemon 30th Monitor",
         "Priority": priority,
         "Tags": "pokemon,rotating_light",
     }
@@ -135,16 +137,50 @@ def is_excluded_language(text):
     return False
 
 
-def product_is_relevant(title, page_text, shop):
-    combined = normalized_text(f"{title} {page_text}")
-    lower = combined.lower()
-    if "30th celebration" not in lower and "30th-celebration" not in lower and "30th anniversary" not in lower:
+def product_is_relevant(title, page_text, shop, url=""):
+    title_text = normalized_text(title)
+    lower_title = title_text.lower()
+    lower_url = url.lower()
+    lower_page = normalized_text(page_text).lower()
+
+    if "30th celebration" not in f"{lower_title} {lower_url} {lower_page}" and "30th-celebration" not in f"{lower_title} {lower_url} {lower_page}" and "30th anniversary" not in f"{lower_title} {lower_url} {lower_page}":
         return False
-    if is_excluded_language(combined):
+
+    # Do not inspect the entire page for language exclusions: shop navigation
+    # often contains filters for German/Japanese/French etc. That caused valid
+    # English products to be discarded. Look specifically at title, URL and
+    # explicit language/specification phrases instead.
+    explicit_language = (
+        f"{title_text} {url} "
+        + " ".join(re.findall(
+            r"(?:language|langue|sprache|taal)\\s*[:\\-]?\\s*.{0,40}",
+            page_text,
+            re.I
+        ))
+    )
+
+    if is_excluded_language(explicit_language):
         return False
-    if shop.get("assume_english"):
+
+    if shop.get("assume_english") or "/en/" in lower_url or lower_url.startswith("https://en."):
         return True
-    return is_english_context(combined)
+
+    if re.search(r"\\b(?:language|langue|sprache|taal)\\s*[:\\-]?\\s*(?:english|englisch|engels|anglais|inglés|ingles)\\b", explicit_language, re.I):
+        return True
+
+    if re.search(r"\\b(?:english|englisch|engels|anglais|inglés|ingles)\\b", title_text, re.I):
+        return True
+
+    if re.search(r"(?:^|[\\s\\-_(/])(?:en|eng)(?:[\\s\\-_)/]|$)", title_text.lower()):
+        return True
+
+    # Some EU shops label the English product in the structured data rather
+    # than the visible title. A clean "English" occurrence is enough when the
+    # title itself has no contradictory language marker.
+    if is_english_context(page_text) and not is_excluded_language(title_text):
+        return True
+
+    return False
 
 
 def fetch(url, attempts=3):
@@ -272,7 +308,7 @@ def shopify_variant_state(url, page_html, soup, shop):
             english_variants.append(v)
 
     if not english_variants:
-        if not shop.get("assume_english") and not product_is_relevant(title, page_text, shop):
+        if not shop.get("assume_english") and not product_is_relevant(title, page_text, shop, url):
             return None
         english_variants = variants
 
@@ -300,13 +336,10 @@ def inspect_product(shop, url, link_title):
     title = normalized_text(title_tag.get_text(" ", strip=True) if title_tag else link_title)
     page_text = normalized_text(soup.get_text(" ", strip=True))
 
-    if not product_is_relevant(title, page_text, shop):
-        # Try structured Shopify variant data before rejecting.
-        state_data = shopify_variant_state(url, response.text, soup, shop)
-        if state_data is None:
-            return None
-    else:
-        state_data = shopify_variant_state(url, response.text, soup, shop)
+    relevant = product_is_relevant(title, page_text, shop, url)
+    state_data = shopify_variant_state(url, response.text, soup, shop)
+    if not relevant and state_data is None:
+        return None
 
     if state_data:
         state, title, price = state_data
@@ -314,8 +347,14 @@ def inspect_product(shop, url, link_title):
         state = availability_from_text(page_text)
         price = extract_price(soup, response.text)
 
-    # A generic page with explicit non-English language is never accepted.
-    if is_excluded_language(f"{title} {page_text}"):
+    # Only reject an explicit non-English language in the product title/URL or
+    # an explicit language specification, not unrelated shop navigation.
+    explicit_language = " ".join(re.findall(
+        r"(?:language|langue|sprache|taal)\\s*[:\\-]?\\s*.{0,40}",
+        page_text,
+        re.I
+    ))
+    if is_excluded_language(f"{title} {url} {explicit_language}"):
         return None
 
     return {
