@@ -1,16 +1,15 @@
 import json
 import os
 import re
+import time
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
 
 
-COLLECTION_URL = "https://cardsrfun.de/en/collections/30th-celebration"
 STATUS_FILE = Path("status.json")
-
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}"
 
@@ -20,451 +19,452 @@ HEADERS = {
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/140.0 Safari/537.36"
     ),
-    "Accept": "text/html,application/xhtml+xml",
+    "Accept": "text/html,application/xhtml+xml,application/json",
+    "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 
+# Shops with confirmed 30th Celebration / English Pokémon coverage.
+# The monitor discovers products dynamically; no fixed product list is used.
+SHOPS = [
+    {"id": "cardsrfun", "name": "CardsRfun", "base": "https://cardsrfun.de", "discovery": "/en/collections/30th-celebration", "assume_english": True},
+    {"id": "rarecards", "name": "RareCards", "base": "https://rarecards.nl", "discovery": "/collections/pre-order-pokemon", "assume_english": False},
+    {"id": "kingcards", "name": "King Cards", "base": "https://www.kingcards.nl", "discovery": "/en/collections/kopie-pre-orders", "assume_english": False},
+    {"id": "nosticcards", "name": "Nostic Cards", "base": "https://nosticcards.nl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "outpostbrussels", "name": "Outpost Brussels", "base": "https://outpostbrussels.be", "discovery": "/en/collections/preorders/en", "assume_english": False},
+    {"id": "lichcards", "name": "Lichcards", "base": "https://lichcards.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "cardcorner", "name": "Card-Corner", "base": "https://www.card-corner.de", "discovery": "/pokemon-30th-celebration", "assume_english": False},
+    {"id": "geeksheaven", "name": "GeeksHeaven", "base": "https://geeksheaven.de", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "rubygator", "name": "RubyGator", "base": "https://rubygator.nl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "spellenhuis", "name": "Spellenhuis", "base": "https://www.spellenhuis.nl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "danihagebeuk", "name": "DaniHagebeukTCG", "base": "https://danihagebeuktcg.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "poketcgcenter", "name": "PokéTCGCenter", "base": "https://poketcgcenter.com", "discovery": "/?s=30th+Celebration", "assume_english": False},
+    {"id": "pokeelite", "name": "PokéElite TCG", "base": "https://pokeelitetcg.com", "discovery": "/en/collections/30-aniversario", "assume_english": False},
+    {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.nl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en/search?query=30th%20Celebration", "assume_english": False},
+    {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://tcgdistro.de", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "squarecard", "name": "SquareCard", "base": "https://squarecard.fr", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+    {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
+]
 
-def load_old_status():
+ENGLISH_MARKERS = {
+    "english", "eng", "en", "englisch", "engels", "anglais", "inglés", "ingles",
+    "english version", "language english", "card language english",
+}
+EXCLUDED_LANGUAGE_MARKERS = {
+    "german", "deutsch", "de", "japanese", "japanisch", "jp", "japonais",
+    "français", "french", "französisch", "spanish", "spanisch", "español",
+    "italian", "italienisch", "korean", "koreanisch", "chinese", "chinesisch",
+    "portuguese", "portugiesisch", "polish", "polnisch",
+}
+STOCK_TRUE = {"in stock", "add to cart", "in den warenkorb", "auf lager", "auf lagernd", "available", "add"}
+STOCK_FALSE = {"sold out", "out of stock", "ausverkauft", "nicht vorrätig", "unavailable"}
+PREORDER_MARKERS = {"pre-order", "preorder", "vorbestellen", "vorbestellung", "pre-commande", "reserva", "preventa"}
+LOW_STOCK_MARKERS = {"low stock", "very low stock", "geringer bestand", "nur noch", "few left", "limited stock"}
+
+SESSION = requests.Session()
+SESSION.headers.update(HEADERS)
+
+
+def load_status():
     if not STATUS_FILE.exists():
-        return {}
-
+        return {"products": {}, "shops": {}}
     try:
-        return json.loads(
-            STATUS_FILE.read_text(encoding="utf-8")
-        )
+        raw = json.loads(STATUS_FILE.read_text(encoding="utf-8"))
+        if isinstance(raw, dict) and "products" in raw:
+            return raw
+        # Migrate the old flat CardsRfun format.
+        return {"products": raw if isinstance(raw, dict) else {}, "shops": {}}
     except Exception:
-        return {}
+        return {"products": {}, "shops": {}}
 
 
 def save_status(status):
     STATUS_FILE.write_text(
-        json.dumps(
-            status,
-            ensure_ascii=False,
-            indent=2
-        ),
+        json.dumps(status, ensure_ascii=False, indent=2, sort_keys=True),
         encoding="utf-8",
     )
 
 
-def send_ntfy(title, message):
-    response = requests.post(
+def send_ntfy(title, message, click_url=None, priority="urgent"):
+    headers = {
+        "Title": title,
+        "Priority": priority,
+        "Tags": "pokemon,rotating_light",
+    }
+    if click_url:
+        headers["Click"] = click_url
+    response = SESSION.post(
         NTFY_URL,
         data=message.encode("utf-8"),
-        headers={
-            "Title": title,
-            "Priority": "urgent",
-            "Tags": "pokemon,rotating_light",
-            "Click": COLLECTION_URL,
-        },
+        headers=headers,
         timeout=20,
     )
-
     response.raise_for_status()
 
 
-def get_product_links():
-    print("Lade CardsRfun-Kollektion...")
+def normalized_text(value):
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
-    response = requests.get(
-        COLLECTION_URL,
-        headers=HEADERS,
-        timeout=30,
-    )
 
-    print("HTTP Status:", response.status_code)
-    print("Seitenlänge:", len(response.text))
+def is_english_context(text):
+    t = normalized_text(text).lower()
+    if not t:
+        return False
+    # Exact-ish tokens prevent false positives from words containing "en".
+    tokens = set(re.findall(r"[a-zà-ÿ]+", t))
+    if tokens & {"german", "deutsch", "japanese", "japanisch", "français", "french", "spanish", "spanisch", "español", "korean", "koreanisch"}:
+        return False
+    if re.search(r"\b(?:english|englisch|engels|anglais|inglés|ingles)\b", t):
+        return True
+    if re.search(r"\b(?:language|langue|sprache|taal)\s*[:\-]?\s*(?:en|eng|english|englisch|engels|anglais|inglés)\b", t):
+        return True
+    if re.search(r"(?:^|[\s\-_(/])en(?:[\s\-_)/]|$)", t):
+        return True
+    return False
 
-    response.raise_for_status()
 
-    soup = BeautifulSoup(
-        response.text,
-        "html.parser"
-    )
+def is_excluded_language(text):
+    t = normalized_text(text).lower()
+    if re.search(r"\b(?:german|deutsch|japanese|japanisch|french|français|spanish|spanisch|español|korean|koreanisch|italian|italienisch|chinese|chinesisch)\b", t):
+        return True
+    # Language codes only when presented as a token/label, not arbitrary substrings.
+    if re.search(r"(?:language|langue|sprache|taal)\s*[:\-]?\s*(?:de|jp|fr|es|it|kr|cn)\b", t):
+        return True
+    return False
 
+
+def product_is_relevant(title, page_text, shop):
+    combined = normalized_text(f"{title} {page_text}")
+    lower = combined.lower()
+    if "30th celebration" not in lower and "30th-celebration" not in lower and "30th anniversary" not in lower:
+        return False
+    if is_excluded_language(combined):
+        return False
+    if shop.get("assume_english"):
+        return True
+    return is_english_context(combined)
+
+
+def fetch(url, attempts=3):
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            r = SESSION.get(url, timeout=25)
+            if r.status_code in (403, 429, 500, 502, 503, 504):
+                raise requests.HTTPError(f"HTTP {r.status_code}")
+            r.raise_for_status()
+            if not r.text.strip():
+                raise RuntimeError("empty response")
+            return r
+        except Exception as exc:
+            last_error = exc
+            if attempt < attempts - 1:
+                time.sleep(2 ** attempt)
+    raise last_error
+
+
+def discover_product_links(shop):
+    discovery_url = urljoin(shop["base"], shop["discovery"])
+    response = fetch(discovery_url)
+    soup = BeautifulSoup(response.text, "html.parser")
     links = {}
 
-    for link in soup.find_all("a", href=True):
-
-        href = link["href"]
-
-        if "/products/" not in href:
+    for a in soup.find_all("a", href=True):
+        href = a["href"]
+        if "/products/" not in href and "/product/" not in href:
             continue
+        url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
+        if urlparse(url).netloc != urlparse(shop["base"]).netloc:
+            continue
+        label = normalized_text(a.get_text(" ", strip=True))
+        if url not in links:
+            links[url] = label
 
-        url = urljoin(
-            "https://cardsrfun.de",
-            href
-        )
-
-        # Tracking-Parameter entfernen
-        url = url.split("?")[0]
-
-        # Produktname aus Link bzw. URL
-        text = link.get_text(
-            " ",
-            strip=True
-        )
-
-        if text:
-            title = text
-        else:
-            title = url.rstrip("/").split("/")[-1]
-
-        links[url] = title
-
-    print(
-        f"{len(links)} Produktlinks gefunden."
-    )
+    # Shopify search pages sometimes expose product links only through canonical tags.
+    for link in soup.find_all("link", href=True):
+        href = link.get("href", "")
+        if "/products/" in href:
+            url = urljoin(discovery_url, href).split("?")[0]
+            links.setdefault(url, "")
 
     if not links:
-        # Hilfreiche Diagnose
-        print(
-            "WARNUNG: Keine /products/-Links gefunden."
-        )
-
-        print(
-            "Erste 500 Zeichen der Seite:"
-        )
-
-        print(response.text[:500])
-
-        raise RuntimeError(
-            "CardsRfun liefert keine Produktlinks."
-        )
+        raise RuntimeError(f"Keine Produktlinks auf {discovery_url}")
 
     return links
 
 
-def detect_availability(html):
-    """
-    Versucht zuerst strukturierte Shopify-Daten
-    bzw. JSON-LD zu erkennen.
-    """
-
-    soup = BeautifulSoup(
-        html,
-        "html.parser"
-    )
-
-    # -------------------------------------------------
-    # 1. JSON-LD
-    # -------------------------------------------------
-
-    for script in soup.find_all(
-        "script",
-        type="application/ld+json"
-    ):
-
-        text = script.string or script.get_text()
-
-        if not text:
+def parse_json_ld(soup):
+    data = []
+    for script in soup.find_all("script", type="application/ld+json"):
+        raw = script.string or script.get_text()
+        if not raw:
             continue
-
-        lower = text.lower()
-
-        if (
-            "instock" in lower
-            or "outofstock" in lower
-            or "preorder" in lower
-        ):
-
-            if "outofstock" in lower:
-                return False
-
-            if "instock" in lower:
-                return True
-
-            if "preorder" in lower:
-                return False
-
-    # -------------------------------------------------
-    # 2. Shopify Produkt-JSON
-    # -------------------------------------------------
-
-    lower_html = html.lower()
-
-    # Häufige Shopify-Struktur:
-    # "available":true
-
-    available_true = re.search(
-        r'"available"\s*:\s*true',
-        lower_html
-    )
-
-    available_false = re.search(
-        r'"available"\s*:\s*false',
-        lower_html
-    )
-
-    if available_true:
-        return True
-
-    if available_false:
-        return False
-
-    # -------------------------------------------------
-    # 3. Text auf der Seite
-    # -------------------------------------------------
-
-    text = soup.get_text(
-        " ",
-        strip=True
-    ).lower()
-
-    # Ausverkauft hat Vorrang
-    if any(
-        x in text
-        for x in [
-            "sold out",
-            "out of stock",
-            "nicht vorrätig",
-            "ausverkauft",
-        ]
-    ):
-        return False
-
-    # Bestellbar
-    if any(
-        x in text
-        for x in [
-            "add to cart",
-            "in den warenkorb",
-            "auf lager",
-            "in stock",
-            "low stock",
-            "very low stock",
-            "geringer bestand",
-        ]
-    ):
-        return True
-
-    return False
-
-
-def get_products():
-
-    links = get_product_links()
-
-    products = {}
-
-    for url, link_title in links.items():
-
-        print(
-            "Prüfe:",
-            url
-        )
-
         try:
+            parsed = json.loads(raw)
+            data.extend(parsed if isinstance(parsed, list) else [parsed])
+        except Exception:
+            continue
+    return data
 
-            response = requests.get(
-                url,
-                headers=HEADERS,
-                timeout=30,
-            )
 
-            response.raise_for_status()
+def extract_price(soup, html):
+    meta = soup.find("meta", property="product:price:amount")
+    if meta and meta.get("content"):
+        return normalized_text(meta["content"])
+    for key in ("price", "priceAmount"):
+        m = re.search(rf'"{key}"\s*:\s*"?(\d+[.,]\d{{1,2}})', html, re.I)
+        if m:
+            return m.group(1).replace(",", ".")
+    for obj in parse_json_ld(soup):
+        if isinstance(obj, dict):
+            offers = obj.get("offers")
+            if isinstance(offers, dict) and offers.get("price") is not None:
+                return str(offers["price"])
+    return ""
 
-            available = detect_availability(
-                response.text
-            )
 
-            soup = BeautifulSoup(
-                response.text,
-                "html.parser"
-            )
+def availability_from_text(text):
+    lower = normalized_text(text).lower()
+    if any(x in lower for x in PREORDER_MARKERS):
+        if any(x in lower for x in STOCK_TRUE):
+            return "PREORDER"
+    if any(x in lower for x in LOW_STOCK_MARKERS):
+        return "LOW_STOCK"
+    if any(x in lower for x in STOCK_FALSE):
+        return "OUT_OF_STOCK"
+    if any(x in lower for x in STOCK_TRUE):
+        return "IN_STOCK"
+    return "UNKNOWN"
 
-            # Titel möglichst sauber auslesen
-            title_tag = soup.find(
-                "h1"
-            )
 
-            if title_tag:
-                title = title_tag.get_text(
-                    " ",
-                    strip=True
-                )
-            else:
-                title = link_title
+def variant_language(variant, option_names):
+    parts = []
+    for key in ("title", "name", "public_title", "option1", "option2", "option3"):
+        if variant.get(key):
+            parts.append(str(variant[key]))
+    for name in option_names:
+        if name:
+            parts.append(str(name))
+    return " ".join(parts)
 
-            # Preis
-            price = ""
 
-            meta_price = soup.find(
-                "meta",
-                property="product:price:amount"
-            )
+def shopify_variant_state(url, page_html, soup, shop):
+    product_js = url.rstrip("/") + ".js"
+    try:
+        r = fetch(product_js, attempts=2)
+        obj = r.json()
+    except Exception:
+        return None
 
-            if meta_price:
-                price = meta_price.get(
-                    "content",
-                    ""
-                )
+    title = normalized_text(obj.get("title") or soup.find("h1").get_text(" ", strip=True) if soup.find("h1") else "")
+    page_text = normalized_text(soup.get_text(" ", strip=True))
+    option_names = obj.get("options") or []
+    variants = obj.get("variants") or []
 
-            products[url] = {
-                "title": title,
-                "url": url,
-                "available": available,
-                "price": price,
-            }
+    english_variants = []
+    for v in variants:
+        context = variant_language(v, option_names)
+        excluded = is_excluded_language(context)
+        english = is_english_context(context)
+        if not excluded and english:
+            english_variants.append(v)
 
-        except Exception as error:
+    if not english_variants:
+        if not shop.get("assume_english") and not product_is_relevant(title, page_text, shop):
+            return None
+        english_variants = variants
 
-            print(
-                "Fehler bei",
-                url,
-                ":",
-                error
-            )
+    available = [v for v in english_variants if v.get("available") is True]
+    preorder = "preorder" in page_text.lower() or "pre-order" in page_text.lower() or "vorbestell" in page_text.lower()
+    state = "IN_STOCK" if available else ("PREORDER" if preorder else "OUT_OF_STOCK")
 
-    if not products:
+    if available:
+        variant_text = " ".join(variant_language(v, []) for v in available).lower()
+        if any(x in variant_text for x in LOW_STOCK_MARKERS):
+            state = "LOW_STOCK"
 
-        raise RuntimeError(
-            "Keine Produkte konnten geprüft werden."
-        )
+    price = ""
+    for v in english_variants:
+        if v.get("price") is not None:
+            price = str(v["price"])
+            break
+    return state, title, price
 
-    print(
-        f"{len(products)} Produkte erfolgreich geprüft."
+
+def inspect_product(shop, url, link_title):
+    response = fetch(url)
+    soup = BeautifulSoup(response.text, "html.parser")
+    title_tag = soup.find("h1")
+    title = normalized_text(title_tag.get_text(" ", strip=True) if title_tag else link_title)
+    page_text = normalized_text(soup.get_text(" ", strip=True))
+
+    if not product_is_relevant(title, page_text, shop):
+        # Try structured Shopify variant data before rejecting.
+        state_data = shopify_variant_state(url, response.text, soup, shop)
+        if state_data is None:
+            return None
+    else:
+        state_data = shopify_variant_state(url, response.text, soup, shop)
+
+    if state_data:
+        state, title, price = state_data
+    else:
+        state = availability_from_text(page_text)
+        price = extract_price(soup, response.text)
+
+    # A generic page with explicit non-English language is never accepted.
+    if is_excluded_language(f"{title} {page_text}"):
+        return None
+
+    return {
+        "shop": shop["name"],
+        "shop_id": shop["id"],
+        "title": title or link_title,
+        "url": url,
+        "state": state,
+        "available": state in {"IN_STOCK", "LOW_STOCK"},
+        "price": price,
+        "checked_at": int(time.time()),
+    }
+
+
+def format_message(product, transition):
+    price = f"\nPreis: {product['price']} €" if product.get("price") else ""
+    return (
+        f"{product['shop']}\n"
+        f"{product['title']}\n"
+        f"Sprache: ENGLISH\n"
+        f"Status: {product['state']}{price}\n\n"
+        f"{transition}\n\n"
+        f"{product['url']}"
     )
-
-    return products
 
 
 def main():
+    old = load_status()
+    old_products = old.get("products", {})
+    old_shops = old.get("shops", {})
+    current = {}
+    notifications = []
+    successful_shop_count = 0
 
-    old = load_old_status()
+    for shop in SHOPS:
+        print(f"\n=== {shop['name']} ===")
+        shop_old = old_shops.get(shop["id"], {})
+        try:
+            links = discover_product_links(shop)
+            print(f"{len(links)} Produktlinks gefunden")
+            # A nearly empty result is suspicious and must not erase valid history.
+            if len(links) < 1:
+                raise RuntimeError("verdächtig leere Produktsuche")
 
-    current = get_products()
+            shop_products = {}
+            for url, link_title in links.items():
+                try:
+                    product = inspect_product(shop, url, link_title)
+                    if product:
+                        shop_products[url] = product
+                except Exception as exc:
+                    print(f"Produktfehler {url}: {exc}")
 
-    print(
-        f"Aktuell überwacht: "
-        f"{len(current)} Produkte"
-    )
+            if not shop_products:
+                raise RuntimeError("Keine relevanten englischen 30th-Produkte erkannt")
 
-    # -------------------------------------------------
-    # ERSTER LAUF
-    # -------------------------------------------------
+            successful_shop_count += 1
+            current.update(shop_products)
+            old_shops[shop["id"]] = {
+                "name": shop["name"],
+                "failures": 0,
+                "ok": True,
+                "last_success": int(time.time()),
+                "product_count": len(shop_products),
+            }
 
-    if not old:
+            if shop_old.get("ok") is False and shop_old.get("failures", 0) >= 3:
+                notifications.append((
+                    "✅ Pokémon Monitor: Shop wieder erreichbar",
+                    f"{shop['name']} ist wieder erreichbar.\nProdukte erkannt: {len(shop_products)}",
+                    shop["base"],
+                ))
 
-        save_status(current)
+        except Exception as exc:
+            failures = int(shop_old.get("failures", 0)) + 1
+            old_shops[shop["id"]] = {
+                "name": shop["name"],
+                "failures": failures,
+                "ok": False,
+                "last_error": str(exc),
+                "last_failure": int(time.time()),
+                "product_count": shop_old.get("product_count", 0),
+            }
+            print(f"SHOP-FEHLER ({failures}): {exc}")
+            if failures == 3:
+                notifications.append((
+                    "⚠️ Pokémon Monitor: Shop-Fehler",
+                    f"{shop['name']} konnte 3 Läufe hintereinander nicht geprüft werden.\nFehler: {exc}",
+                    shop["base"],
+                ))
 
-        print(
-            "Erster Lauf abgeschlossen."
-        )
+    if successful_shop_count == 0:
+        raise RuntimeError("Kein Shop konnte erfolgreich geprüft werden")
 
-        print(
-            "Aktueller Bestand gespeichert."
-        )
+    # Preserve previous products for failed shops. Never convert a failed/empty
+    # scrape into mass out-of-stock events.
+    successful_ids = {
+        p["shop_id"] for p in current.values()
+    }
+    for url, old_product in old_products.items():
+        if old_product.get("shop_id") not in successful_ids:
+            current.setdefault(url, old_product)
 
-        print(
-            "Noch keine Benachrichtigungen."
-        )
-
+    # First run: save baseline, no stock notifications.
+    if not old_products:
+        save_status({"products": current, "shops": old_shops, "version": 2})
+        print(f"Erster Lauf: {len(current)} englische Produkte gespeichert.")
         return
 
-    notifications = []
-
-    # -------------------------------------------------
-    # NEUE PRODUKTE
-    # -------------------------------------------------
-
     for url, product in current.items():
-
-        if url not in old:
-
-            print(
-                "NEUES PRODUKT:",
-                product["title"]
-            )
-
-            if product["available"]:
-
-                notifications.append(
-                    (
-                        "🆕🚨 Neues 30th Celebration Produkt!",
-                        format_message(product)
-                    )
-                )
-
+        previous = old_products.get(url)
+        if previous is None:
+            if product["state"] in {"IN_STOCK", "LOW_STOCK"}:
+                notifications.append((
+                    "🆕🚨 Neues 30th Celebration Produkt",
+                    format_message(product, "NEUES PRODUKT – JETZT BESTELLBAR"),
+                    product["url"],
+                ))
             continue
 
-        # -------------------------------------------------
-        # RESTOCK
-        # -------------------------------------------------
+        old_state = previous.get("state")
+        new_state = product.get("state")
 
-        was_available = old[url].get(
-            "available",
-            False
-        )
+        restock = old_state in {"OUT_OF_STOCK", "UNKNOWN", "PREORDER"} and new_state in {"IN_STOCK", "LOW_STOCK"}
+        preorder_live = old_state == "PREORDER" and new_state in {"IN_STOCK", "LOW_STOCK"}
 
-        is_available = product.get(
-            "available",
-            False
-        )
+        if restock or preorder_live:
+            notifications.append((
+                "🚨 30th Celebration RESTOCK!",
+                format_message(product, "RESTOCK / VORBESTELLUNG JETZT BESTELLBAR"),
+                product["url"],
+            ))
 
-        if (
-            not was_available
-            and is_available
-        ):
+    # Deduplicate alerts by URL + state transition.
+    seen = set()
+    for title, message, click_url in notifications:
+        key = (click_url, title)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            send_ntfy(title, message, click_url)
+            print("NTFY:", title, click_url)
+        except Exception as exc:
+            print("NTFY-Fehler:", exc)
 
-            notifications.append(
-                (
-                    "🚨 30th Celebration RESTOCK!",
-                    format_message(product)
-                )
-            )
-
-    # -------------------------------------------------
-    # NTfy
-    # -------------------------------------------------
-
-    for title, message in notifications:
-
-        print()
-        print(
-            "SENDE NTfy:",
-            title
-        )
-
-        send_ntfy(
-            title,
-            message
-        )
-
-    save_status(current)
-
-    print()
-    print(
-        "Fertig."
-    )
-
-    print(
-        f"Benachrichtigungen: "
-        f"{len(notifications)}"
-    )
-
-
-def format_message(product):
-
-    price = product.get(
-        "price",
-        ""
-    )
-
-    price_text = ""
-
-    if price:
-        price_text = (
-            f"\nPreis: {price} €"
-        )
-
-    return (
-        f"{product['title']}"
-        f"{price_text}"
-        f"\n\n"
-        f"JETZT BESTELLBAR!\n\n"
-        f"{product['url']}"
-    )
+    save_status({"products": current, "shops": old_shops, "version": 2})
+    print(f"Fertig. Shops OK: {successful_shop_count}/{len(SHOPS)}")
+    print(f"Produkte: {len(current)} | Benachrichtigungen: {len(seen)}")
 
 
 if __name__ == "__main__":
