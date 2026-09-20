@@ -393,9 +393,11 @@ def discover_product_links(shop):
                 # Shopify product sitemaps contain <loc> entries rather than
                 # anchors. Parse those explicitly and only keep 30th URLs.
                 if fallback.lower().endswith(".xml") or "xml" in content_type:
-                    xml_soup = BeautifulSoup(response.text, "xml")
-                    for loc in xml_soup.find_all("loc"):
-                        href = normalized_text(loc.get_text())
+                    # Do not require lxml/xml parsers on the GitHub runner.
+                    # AllOrigins and some shop proxies can also return an XML
+                    # content-type for a sitemap. Extract <loc> values directly.
+                    for href in re.findall(r"<loc[^>]*>\\s*(.*?)\\s*</loc>", response.text, re.I | re.S):
+                        href = normalized_text(re.sub(r"<[^>]+>", "", href))
                         href_lower = href.lower()
                         if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
                             continue
