@@ -228,17 +228,19 @@ def discover_product_links(shop):
     for a in soup.find_all("a", href=True):
         href = a["href"]
         href_lower = href.lower()
-        if (
-            "/products/" not in href_lower
-            and "/product/" not in href_lower
-            and "30th-celebration" not in href_lower
-            and "30th-anniversary" not in href_lower
-        ):
+        label = normalized_text(a.get_text(" ", strip=True))
+        is_product_url = (
+            "/products/" in href_lower
+            or "/product/" in href_lower
+            or "/product-page/" in href_lower
+        )
+        is_30th_url = "30th-celebration" in href_lower or "30th-anniversary" in href_lower
+        is_30th_label = bool(re.search(r"\\b30th\\b", label.lower()))
+        if not ((is_product_url and (is_30th_label or is_30th_url)) or is_30th_url):
             continue
         url = urljoin(discovery_url, href).split("?")[0].split("#")[0]
         if urlparse(url).netloc != urlparse(shop["base"]).netloc:
             continue
-        label = normalized_text(a.get_text(" ", strip=True))
         if url not in links:
             links[url] = label
 
