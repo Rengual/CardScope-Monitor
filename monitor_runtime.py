@@ -12,7 +12,7 @@ ALL_CONFIGURED_SHOP_IDS = {shop["id"] for shop in monitor.SHOPS}
 
 
 def _canonical_product_url(url):
-    return run_monitor_v3.clean_url(url)
+    return run_monitor_v3.run_monitor_v2.clean_url(url)
 
 
 def _apply_mode(mode):
