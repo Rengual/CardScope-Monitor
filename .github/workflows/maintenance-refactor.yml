@@ -43,12 +43,14 @@ jobs:
               raise SystemExit("Duplicate shop IDs after catalog consolidation")
           PY
 
-      - name: Einmalige Hilfsdateien entfernen und Monitor auslösen
+      - name: Commit vorbereiten
         run: |
-          rm -f maintenance_refactor.py .github/workflows/maintenance-refactor.yml
+          rm -rf __pycache__
+          rm -f maintenance_refactor.py
+          git checkout HEAD -- .github/workflows/cardsrfun.yml .github/workflows/patch-problem-shop-phase2.yml
           date -u +%s > .github/monitor-trigger
 
-      - name: Aufgeräumten Stand speichern
+      - name: Aufgeräumten Code speichern
         run: |
           set -e
           git config user.name "Pokémon 30th Monitor"
