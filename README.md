@@ -31,7 +31,7 @@ Andere 30th-Produktfamilien und gemischte Händler-Bundles werden herausgefilter
 
 - `monitor.py` – einziger öffentlicher Einstiegspunkt, Produktfilter, Health und Alerts
 - `monitor_engine.py` – HTTP, Discovery, Fallbacks, Händler-Sonderlogik und Laufmodi
-- `retailer_catalog.py` – zentrale Datenquelle für Händlerdefinitionen und Direct Seeds
+- `retailer_catalog.py` – einzige Händler-Datenquelle für Core-Shops, Prospects, Direct Seeds und Retired-IDs
 - `product_catalog.py` – kanonische UPC-/ETB-Klassifikation
 - `merge_status.py` – konfliktfreies Zusammenführen paralleler Statusupdates
 - `dashboard/index.html` – Pokémon 30th Control Center
@@ -40,7 +40,7 @@ Die frühere `monitor_core`/`monitor_discovery`/`monitor_fallbacks`/`monitor_ret
 
 ## Shop hinzufügen
 
-Neue Händler werden als Datenblock in `retailer_catalog.py` ergänzt. Runtime- oder Discovery-Code muss dafür nur geändert werden, wenn der Shop tatsächlich eine neue technische Strategie benötigt.
+Neue Händler werden ausschließlich als Datenblock in `retailer_catalog.py` ergänzt. Runtime- oder Discovery-Code muss dafür nur geändert werden, wenn der Shop tatsächlich eine neue technische Strategie benötigt.
 
 Ein Händler sollte möglichst:
 

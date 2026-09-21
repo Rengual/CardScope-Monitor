@@ -21,8 +21,8 @@ from bs4 import BeautifulSoup
 
 
 STATUS_FILE = Path("status.json")
-NTFY_TOPIC = os.environ["NTFY_TOPIC"]
-NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}"
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}" if NTFY_TOPIC else ""
 
 HEADERS = {
     "User-Agent": (
@@ -74,31 +74,9 @@ def relay_fetch(url):
 
 # Shops with confirmed 30th Celebration / English Pokémon coverage.
 # The monitor discovers products dynamically; no fixed product list is used.
-SHOPS = [
-    {"id": "cardsrfun", "name": "CardsRfun", "base": "https://cardsrfun.de", "discovery": "/en/collections/30th-celebration", "assume_english": True},
-    {"id": "rarecards", "name": "RareCards", "base": "https://rarecards.nl", "discovery": "/collections/pre-order-pokemon", "assume_english": False},
-    {"id": "kingcards", "name": "King Cards", "base": "https://www.kingcards.nl", "discovery": "/en/collections/kopie-pre-orders", "assume_english": False},
-    {"id": "nosticcards", "name": "Nostic Cards", "base": "https://www.nostic-cards.nl", "discovery": "/en/collections/pre-orders", "assume_english": False},
-    {"id": "outpostbrussels", "name": "Outpost Brussels", "base": "https://outpostbrussels.be", "discovery": "/en/collections/preorders/en", "assume_english": False},
-    {"id": "lichcards", "name": "Lichcards", "base": "https://lichcards.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
-    {"id": "cardcorner", "name": "Card-Corner", "base": "https://www.card-corner.de", "discovery": "/pokemon-30th-celebration", "assume_english": False},
-    {"id": "geeksheaven", "name": "GeeksHeaven", "base": "https://geeksheaven.de", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
-    {"id": "rubygator", "name": "RubyGator", "base": "https://rubygator.nl", "discovery": "/search?q=30th%20Celebration", "assume_english": False},
-    {"id": "spellenhuis", "name": "Spellenhuis", "base": "https://www.spellenhuis.nl", "discovery": "/trading-cards/pokemon/", "assume_english": False, "max_workers": 1, "listing_only": True},
-    {"id": "danihagebeuk", "name": "DaniHagebeukTCG", "base": "https://danihagebeuktcg.nl", "discovery": "/en/search?q=30th%20Celebration", "assume_english": False},
-    {"id": "poketcgcenter", "name": "PokéTCGCenter", "base": "https://poketcgcenter.com", "discovery": "/?s=30th+Celebration", "assume_english": False},
-    {"id": "pokeelite", "name": "PokéElite TCG", "base": "https://pokeelitetcg.com", "discovery": "/en/collections/30-aniversario", "assume_english": False},
-    {"id": "tcgviert", "name": "TCGviert", "base": "https://tcgviert.com", "discovery": "/collections/brandneu", "assume_english": False, "broad_discovery": True, "allow_empty": True},
-    {"id": "bazaarofmagic", "name": "Bazaar of Magic", "base": "https://www.bazaarofmagic.eu", "discovery": "/en-WW/c/pokemon-tcg/1000399?view=table&items=220", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 10, "discovery_keyword_filter": True},
-    {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
-    {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-etb", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap_products_1.xml?from=all&to=zzzz", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
-    {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_products_1.xml?from=all&to=zzzz"]},
-    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/pok%C3%A9mon-elite-trainer-boxen", "extra_discoveries": ["/pok%C3%A9mon-collection-boxen"], "assume_english": False, "broad_discovery": True, "discovery_keyword_filter": True, "target_link_filter": True, "allow_empty": True},
-    {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True, "target_link_filter": True},
-    {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/collections/pre-orders", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
-    {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
-    {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 4, "discovery_timeout": 120, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml"]},
-]
+from retailer_catalog import CORE_SHOPS
+
+SHOPS = [dict(shop) for shop in CORE_SHOPS]
 
 ENGLISH_MARKERS = {
     "english", "eng", "en", "englisch", "engels", "anglais", "inglés", "ingles",
@@ -180,6 +158,8 @@ def save_status(status):
 
 
 def send_ntfy(title, message, click_url=None, priority="urgent"):
+    if not NTFY_TOPIC:
+        raise RuntimeError("NTFY_TOPIC is required to send notifications")
     headers = {
         # HTTP header values are encoded by requests as latin-1; keep the
         # metadata ASCII-only and put emoji in the message body instead.
@@ -1153,79 +1133,7 @@ def _install_prospects_layer():
     from bs4 import BeautifulSoup
 
 
-    PROSPECTS = [{'id': 'cardbuddys',
-      'name': 'CardBuddys',
-      'base': 'https://cardbuddys.de',
-      'discovery': '/search?q=30th&type=product',
-      'prospect_discoveries': [{'path': '/search?q=30th&type=product'},
-                               {'path': '/collections/pokemon'},
-                               {'path': '/collections/pokemon-boxen'},
-                               {'path': '/collections/pokemon-displays-booster'}]},
-     {'id': 'pokeherze',
-      'name': 'PokeHerze',
-      'base': 'https://pokeherze.de',
-      'discovery': '/collections/pokemon-englisch',
-      'prospect_discoveries': [{'path': '/collections/pokemon-englisch', 'english': True},
-                               {'path': '/collections/booster-englisch', 'english': True},
-                               {'path': '/search?q=30th&type=product'}]},
-     {'id': 'cardcosmos',
-      'name': 'cardcosmos',
-      'base': 'https://cardcosmos.de',
-      'discovery': '/collections/pokemon-karten-englisch',
-      'prospect_discoveries': [{'path': '/collections/pokemon-karten-englisch', 'english': True},
-                               {'path': '/search?q=30th&type=product'}]},
-     {'id': 'eternalgame',
-      'name': 'EternalGame',
-      'base': 'https://eternalgame.de',
-      'discovery': '/collections/pokemon-collections-englisch',
-      'prospect_discoveries': [{'path': '/collections/pokemon-collections-englisch', 'english': True},
-                               {'path': '/search?q=30th&type=product'}]},
-     {'id': 'magicfeel',
-      'name': 'Magic Feel',
-      'base': 'https://www.magic-feel.de',
-      'discovery': '/pokemon/',
-      'prospect_discoveries': [{'path': '/pokemon/'}, {'path': '/search?sSearch=30th'}]},
-     {'id': 'gatetothegames',
-      'name': 'Gate to the Games',
-      'base': 'https://www.gate-to-the-games.de',
-      'discovery': '/Pokemon-Karten/Pokemon-Sammelkarten/',
-      'prospect_discoveries': [{'path': '/Pokemon-Karten/Pokemon-Sammelkarten/'},
-                               {'path': '/Pokemon-Karten/Pokemon-Displays/'},
-                               {'path': '/Pokemon-Karten/Pokemon-Booster/'},
-                               {'path': '/Pokemon-Karten/Sonderboxen/'},
-                               {'path': '/Pokemon-Karten/Pokemon-Tin-Boxen/'}]},
-     {'id': 'traderonline',
-      'name': 'Trader-Online',
-      'base': 'https://trader-online.de',
-      'discovery': '/en/world-of-pokemon/',
-      'prospect_discoveries': [{'path': '/en/world-of-pokemon/'}, {'path': '/en/search?sSearch=30th'}]},
-     {'id': 'pokeice',
-      'name': 'PokeIce',
-      'base': 'https://pokeice.com',
-      'discovery': '/shop-pokemon/',
-      'prospect_discoveries': [{'path': '/shop-pokemon/'}, {'path': '/?s=30th&post_type=product'}]},
-     {'id': 'farmersshop',
-      'name': 'Farmers Shop',
-      'base': 'https://farmers-shop.de',
-      'discovery': '/SAMMELKARTEN-STICKER',
-      'prospect_discoveries': [{'path': '/SAMMELKARTEN-STICKER'}, {'path': '/?qs=30th'}]},
-     {'id': 'vedes',
-      'name': 'VEDES',
-      'base': 'https://www.vedes.com',
-      'discovery': '/m/pokemon-sammelkarten',
-      'prospect_discoveries': [{'path': '/m/pokemon-sammelkarten'}]},
-     {'id': 'smythstoys',
-      'name': 'Smyths Toys',
-      'base': 'https://www.smythstoys.com',
-      'discovery': '/de/de-de/spielzeug/action-spielzeug/pokemon/pokemon-karten/c/SM1001012002',
-      'prospect_discoveries': [{'path': '/de/de-de/spielzeug/action-spielzeug/pokemon/pokemon-karten/c/SM1001012002'}]},
-     {'id': 'lotticards',
-      'name': 'LottiCards',
-      'base': 'https://www.lotticards.de',
-      'discovery': '/pokemon-sammelkarten',
-      'prospect_discoveries': [{'path': '/pokemon-sammelkarten'},
-                               {'path': '/Bestseller__englische-karten', 'english': True},
-                               {'path': '/?qs=30th'}]}]
+    PROSPECTS = []
 
     PROSPECT_IDS = {shop["id"] for shop in PROSPECTS}
     DISCOVERED_ENGLISH = set()
@@ -1945,25 +1853,7 @@ def _install_fallbacks_layer():
     BASE_PROCESS_SHOP = monitor.process_shop
     BASE_IS_EXCLUDED_LANGUAGE = monitor.is_excluded_language
     BASE_SHOPIFY_VARIANT_STATE = monitor.shopify_variant_state
-    PREDICTIVE_PRODUCTS = {}
-    WP_SEARCH_PRODUCTS = {}
-    BLOCKED = {"tcgdistro", "pocketgames", "catchyourcards"}
-    STATIC_BLOCKED_PRODUCTS = {
-        "tcgdistro": [
-            ("/products/pokemon-30th-anniversary-etb-pre-order-english", "POKEMON 30TH ANNIVERSARY ETB PRE ORDER - ENGLISH"),
-            ("/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "POKEMON 30TH ANNIVERSARY UPC PRE ORDER - ENGLISH"),
-            ("/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english", "POKEMON 30TH ANNIVERSARY BOOSTER BUNDLE BOX (X25 BUNDLES) PRE ORDER - ENGLISH"),
-            ("/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "POKEMON 30TH ANNIVERSARY UPC SEALED CASE (X4 UPC) PRE ORDER - ENGLISH"),
-            ("/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "POKEMON 30TH ANNIVERSARY ETB CASE PRE ORDER (X10 ETB) - ENGLISH"),
-        ],
-        "pocketgames": [
-            ("/products/30th-anniversary-elite-trainer-box", "Pokemon 30th Anniversary Elite Trainer Box English"),
-            ("/products/30th-anniversary-ex-box", "Pokemon 30th Anniversary ex Box English"),
-            ("/products/30th-anniversary-binder-collection", "Pokemon 30th Anniversary Binder Collection English"),
-            ("/products/30th-anniversary-poster-collection", "Pokemon 30th Anniversary Poster Collection English"),
-            ("/products/30th-anniversary-2-pack-blister", "Pokemon 30th Anniversary 2-Pack Blister English"),
-        ],
-    }
+    BLOCKED = set()
     LOG_CONTEXT = threading.local()
     PRINT_LOCK = threading.Lock()
     ORIGINAL_PRINT = builtins.print
@@ -2124,227 +2014,18 @@ def _install_fallbacks_layer():
         return False, last_error
 
 
-    def add_predictive_products(shop, links):
-        if shop["id"] not in {"tcgdistro", "pocketgames"}:
-            return
-        queries = ["30th", "30th Anniversary", "30th Celebration"]
-        for base in host_variants(shop["base"]):
-            for q in queries:
-                path = (
-                    "/search/suggest.json?q=" + quote(q)
-                    + "&resources[type]=product&resources[limit]=10"
-                )
-                try:
-                    r = monitor.fetch(urljoin(base, path), attempts=1, reader_fallback=False)
-                    data = r.json()
-                except Exception:
-                    continue
-                products = (((data or {}).get("resources") or {}).get("results") or {}).get("products") or []
-                added = 0
-                for item in products:
-                    title = monitor.normalized_text(item.get("title", ""))
-                    raw_url = item.get("url") or item.get("handle") or ""
-                    if raw_url and not str(raw_url).startswith("http"):
-                        if str(raw_url).startswith("/"):
-                            url = clean_url(urljoin(shop["base"], raw_url))
-                        else:
-                            url = clean_url(urljoin(shop["base"], f"/products/{raw_url}"))
-                    else:
-                        url = clean_url(raw_url)
-                    if not url or not same_shop_host(url, shop["base"]) or not is_30th(f"{title} {url}"):
-                        continue
-                    links.setdefault(url, title)
-                    PREDICTIVE_PRODUCTS[url] = item
-                    added += 1
-                if added:
-                    print(f"Predictive-Search-Fallback: {added} Produkte")
-                    return
-
-
-    def add_shopify_atom(shop, links):
-        if shop["id"] == "pocketgames":
-            paths = ["/collections/pre-orders.atom", "/collections/all.atom", "/products.atom"]
-        elif shop["id"] == "tcgdistro":
-            paths = ["/de/collections/pokemon-etb.atom", "/collections/pokemon-etb.atom", "/products.atom"]
-        else:
-            return
-        for base in host_variants(shop["base"]):
-            for path in paths:
-                try:
-                    r = monitor.fetch(urljoin(base, path), attempts=1, reader_fallback=False)
-                except Exception:
-                    continue
-                added = 0
-                for entry in re.findall(r"<entry\b.*?</entry>", r.text, re.I | re.S):
-                    title_m = re.search(r"<title[^>]*>(.*?)</title>", entry, re.I | re.S)
-                    href_m = re.search(r"<link[^>]+href=[\"']([^\"']+)[\"']", entry, re.I | re.S)
-                    title = monitor.normalized_text(re.sub(r"<[^>]+>", "", title_m.group(1))) if title_m else ""
-                    href = href_m.group(1) if href_m else ""
-                    if not href or not is_30th(f"{title} {href}"):
-                        continue
-                    url = clean_url(urljoin(shop["base"], href))
-                    if same_shop_host(url, shop["base"]):
-                        links.setdefault(url, title)
-                        added += 1
-                if added:
-                    print(f"Atom-Fallback: {added} Produkte")
-                    return
-
-
-    def add_wp_rest_search(shop, links):
-        if shop["id"] != "catchyourcards":
-            return
-        endpoints = [
-            "/?rest_route=/wc/store/v1/products&search=30th&per_page=100",
-            "/?rest_route=/wc/store/v1/products&search=Celebration&per_page=100",
-            "/?rest_route=/wp/v2/search&search=30th&per_page=100&subtype=product",
-            "/wp-json/wp/v2/search?search=30th&per_page=100&subtype=product",
-        ]
-        for base in host_variants(shop["base"]):
-            for path in endpoints:
-                try:
-                    r = monitor.fetch(urljoin(base, path), attempts=1, reader_fallback=False)
-                    data = r.json()
-                except Exception:
-                    continue
-                if not isinstance(data, list):
-                    continue
-                added = 0
-                for item in data:
-                    title_obj = item.get("title", "")
-                    title = title_obj.get("rendered", "") if isinstance(title_obj, dict) else title_obj
-                    title = monitor.normalized_text(title or item.get("name", ""))
-                    url = clean_url(item.get("permalink") or item.get("url") or "")
-                    if not url or not same_shop_host(url, shop["base"]) or not is_30th(f"{title} {url}"):
-                        continue
-                    links.setdefault(url, title)
-                    WP_SEARCH_PRODUCTS[url] = item
-                    if "is_in_stock" in item or "prices" in item:
-                        discovery.WC_CATALOG[url] = item
-                    added += 1
-                if added:
-                    print(f"WordPress-REST-Fallback: {added} Produkte")
-                    return
-
-
     def discover(shop, known_product_urls=None):
-        if shop["id"] in BLOCKED:
-            shop["reader_fallback"] = True
-            if shop["id"] == "catchyourcards":
-                extra = [
-                    "/",
-                    "/categorie/pokemon/speciale-boxen/",
-                    "/categorie/pokemon/booster-bundle/",
-                    "/categorie/pokemon/mini-tins/",
-                    "/type-spel/mini-tin/",
-                ]
-                fallbacks = shop.setdefault("fallback_discoveries", [])
-                for path in extra:
-                    if path not in fallbacks:
-                        fallbacks.append(path)
-
-        if shop["id"] not in BLOCKED:
-            links = BASE_DISCOVER(shop, known_product_urls=known_product_urls)
-            if not links and shop.get("allow_empty"):
-                reachable, detail = verify_allow_empty_reachable(shop)
-                if not reachable:
-                    raise RuntimeError(f"allow_empty verworfen: kein Discovery-Endpunkt erreichbar ({detail})")
-                print(f"Leere Discovery verifiziert erreichbar: {detail}")
-            return links
-
-        links = {}
-        first_error = None
-        try:
-            links.update(BASE_DISCOVER(shop, known_product_urls=known_product_urls))
-        except Exception as exc:
-            first_error = exc
-
-        for path, title in STATIC_BLOCKED_PRODUCTS.get(shop["id"], []):
-            url = clean_url(urljoin(shop["base"], path))
-            if same_shop_host(url, shop["base"]):
-                links.setdefault(url, title)
-
-        if shop["id"] in {"tcgdistro", "pocketgames"}:
-            add_predictive_products(shop, links)
-            add_shopify_atom(shop, links)
-        else:
-            add_wp_rest_search(shop, links)
-
-        if not links:
-            detail = f"; erster Fehler: {first_error}" if first_error else ""
-            raise RuntimeError(f"alle öffentlichen Fallback-Endpunkte blockiert oder leer{detail}")
+        links = BASE_DISCOVER(shop, known_product_urls=known_product_urls)
+        if not links and shop.get("allow_empty"):
+            reachable, detail = verify_allow_empty_reachable(shop)
+            if not reachable:
+                raise RuntimeError(f"allow_empty verworfen: kein Discovery-Endpunkt erreichbar ({detail})")
+            print(f"Leere Discovery verifiziert erreichbar: {detail}")
         return links
 
 
-    def predictive_to_product(shop, url, item, link_title):
-        if not isinstance(item, dict):
-            return None
-        title = monitor.normalized_text(item.get("title") or link_title)
-        if not is_30th(f"{title} {url}") or monitor.is_excluded_language(title):
-            return None
-        if shop["id"] == "tcgdistro" and not monitor.is_english_context(f"{title} {url}"):
-            return None
-        available = item.get("available")
-        if available is None:
-            return None
-        state = "IN_STOCK" if bool(available) else "OUT_OF_STOCK"
-        price = item.get("price") or ""
-        return {
-            "shop": shop["name"], "shop_id": shop["id"], "title": title,
-            "url": url, "state": state, "available": bool(available), "price": str(price),
-        }
-
-
-    def inspect_shopify_json(shop, url, link_title):
-        handle = handle_from_url(url)
-        urls = []
-        for base in host_variants(shop["base"]):
-            if handle:
-                urls.extend([
-                    urljoin(base, f"/products/{handle}.js"),
-                    urljoin(base, f"/products/{handle}.json"),
-                ])
-            urls.extend([url.rstrip("/") + ".js", url.rstrip("/") + ".json"])
-        seen = set()
-        for endpoint in urls:
-            if endpoint in seen:
-                continue
-            seen.add(endpoint)
-            try:
-                r = monitor.fetch(endpoint, attempts=1, reader_fallback=False)
-                data = r.json()
-            except Exception:
-                continue
-            item = data.get("product") if isinstance(data, dict) and isinstance(data.get("product"), dict) else data
-            if not isinstance(item, dict):
-                continue
-            product = discovery.shopify_item_to_product(shop, url, item, link_title)
-            if product:
-                print(f"Produkt-JSON-Fallback: {url}")
-                return product
-        return predictive_to_product(shop, url, PREDICTIVE_PRODUCTS.get(url), link_title)
-
-
     def inspect(shop, url, link_title):
-        if shop["id"] not in BLOCKED:
-            return BASE_INSPECT(shop, url, link_title)
-        first_error = None
-        try:
-            product = BASE_INSPECT(shop, url, link_title)
-            if product:
-                return product
-        except Exception as exc:
-            first_error = exc
-
-        if shop["id"] in {"tcgdistro", "pocketgames"}:
-            product = inspect_shopify_json(shop, url, link_title)
-        else:
-            product = discovery.inspect_catchyourcards_fallback(shop, url, link_title)
-        if product:
-            return product
-        if first_error:
-            raise first_error
-        return None
+        return BASE_INSPECT(shop, url, link_title)
 
 
     def process_shop(shop, shop_old, known_product_urls=None):
@@ -2378,29 +2059,23 @@ def _install_retail_layer():
     monitor = fallbacks.monitor
     BLOCKED = set(fallbacks.BLOCKED)
 
-    # Merge the historical German list with the single consolidated retailer catalog.
-    # Later catalog definitions intentionally override older definitions with the same ID.
-    prospects_by_id = {shop["id"]: dict(shop) for shop in german_prospects.PROSPECTS}
+    # retailer_catalog.py is the single source of retailer data.
+    prospects = []
     for catalog_shop in ALL_PROSPECTS:
         shop = dict(catalog_shop)
         seeds = DIRECT_SEEDS.get(shop["id"], [])
         if seeds:
             shop["direct_seeds"] = list(seeds)
-        prospects_by_id[shop["id"]] = shop
+        prospects.append(shop)
 
-    german_prospects.PROSPECTS[:] = list(prospects_by_id.values())
+    german_prospects.PROSPECTS[:] = prospects
     german_prospects.PROSPECT_IDS.clear()
-    german_prospects.PROSPECT_IDS.update(prospects_by_id)
+    german_prospects.PROSPECT_IDS.update(shop["id"] for shop in prospects)
     PROSPECT_IDS = german_prospects.install(monitor)
 
     # Confirmed GitHub-runner problem shops. They are retried every 30 minutes
     # instead of slowing down every five-minute scan.
-    DEGRADED_PROSPECT_IDS = {
-        "traderonline",
-        "farmersshop",
-        "vedes",
-        "pokeice",
-    }
+    DEGRADED_PROSPECT_IDS = {"pokeice"}
 
     BASE_DISCOVER_V3 = monitor.discover_product_links
     BASE_INSPECT_V3 = monitor.inspect_product

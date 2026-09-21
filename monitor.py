@@ -8,44 +8,20 @@ from urllib.parse import urlsplit, urlunsplit
 
 import product_catalog
 import monitor_engine as engine
+from retailer_catalog import RETIRED_SHOP_IDS
 
 
 monitor = engine.monitor
 
-RETIRED_SHOP_IDS = {
-    "spielwarenkroemer", "traderonline", "farmersshop", "vedes", "evocards",
-    "hawaiicards", "duoshop", "keepseven", "fantasywelt",
-    # Removed because they do not run cleanly/reliably in the monitor.
-    "catchyourcards", "cherrytcg", "galaxus", "kaufland", "lootcave",
-    "nettoonline", "pocketgames", "pokeelite", "pokegeodude", "pokestorm",
-    "tcgdistro", "mueller", "cardgameworld",
-}
 WATCH_ONLY_SHOP_IDS = set()
-monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
-if hasattr(engine, "ALL_CONFIGURED_SHOP_IDS"):
-    engine.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
+_retired_active = {shop.get("id") for shop in monitor.SHOPS} & RETIRED_SHOP_IDS
+if _retired_active:
+    raise RuntimeError(f"retired shops leaked into active catalog: {sorted(_retired_active)}")
 
 for _shop in monitor.SHOPS:
-    if _shop.get("id") in {"nosticcards", "pokeelite", "lichcards"}:
+    if _shop.get("id") in {"nosticcards", "lichcards"}:
         _shop["allow_empty"] = True
         _shop["assume_english"] = True
-    if _shop.get("id") in {"tcgdistro", "pocketgames", "catchyourcards"}:
-        _shop["reader_fallback"] = True
-    if _shop.get("id") == "pokeelite":
-        # Collection is reachable from GitHub while detail pages return HTTP 402.
-        # Parse availability directly from the collection cards instead.
-        _shop.update({"listing_only": True, "reader_fallback": True})
-    if _shop.get("id") == "pokegeodude":
-        # The old deep category endpoint intermittently returns HTTP 500. The
-        # storefront homepage exposes the current English 30th sealed products.
-        _shop.update({
-            "discovery": "/",
-            "prospect_discoveries": [{"path": "/"}, {"path": "/sammelkarten/pokemon"}],
-            "listing_only": True,
-            "allow_empty": False,
-            "assume_english": True,
-            "reader_fallback": True,
-        })
     if _shop.get("id") == "gamesisland":
         _shop["reader_fallback"] = True
     if _shop.get("id") == "tcglove":
@@ -78,8 +54,8 @@ monitor.product_is_relevant = _product_is_relevant_with_catalog_guard
 
 # Shopify products are frequently linked both as /products/<handle> and as
 # /collections/<collection>/products/<handle>. They are the same listing.
-# Preserve an optional locale prefix (/de/, /en/, ...), but remove the
-# collection path so one shop cannot create multiple records for one product.
+# Locale and collection prefixes do not change Shopify product identity.
+# Collapse them so one shop cannot create duplicate records for one product.
 _base_canonical_product_url = engine._canonical_product_url
 
 
@@ -95,10 +71,8 @@ def _canonical_product_url(url):
         marker_index = lower.index(marker)
         prefix = path[:marker_index]
         handle_path = path[marker_index:]
-        # /de/collections/foo/products/x -> /de/products/x
-        locale_match = re.match(r"^/([a-z]{2}(?:-[a-z]{2})?)/", prefix, re.I)
-        locale_prefix = f"/{locale_match.group(1)}" if locale_match else ""
-        path = locale_prefix + handle_path
+        # /de/collections/foo/products/x and /de/products/x -> /products/x
+        path = handle_path
     return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
 
 
