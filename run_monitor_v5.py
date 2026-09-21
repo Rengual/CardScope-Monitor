@@ -41,7 +41,7 @@ for _shop in monitor.SHOPS:
             "discovery": "/",
             "prospect_discoveries": [{"path": "/"}, {"path": "/sammelkarten/pokemon"}],
             "listing_only": True,
-            "allow_empty": True,
+            "allow_empty": False,
             "reader_fallback": True,
         })
     if _shop.get("id") == "gamesisland":
