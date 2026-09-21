@@ -30,18 +30,13 @@ Andere 30th-Produktfamilien und gemischte Händler-Bundles werden herausgefilter
 ## Struktur
 
 - `monitor.py` – einziger öffentlicher Einstiegspunkt, Produktfilter, Health und Alerts
-- `monitor_core.py` – HTTP, Status, generische Discovery und Shop-Verarbeitung
-- `monitor_discovery.py` – zusätzliche Discovery-Strategien
-- `monitor_fallbacks.py` – gemeinsame Fallbacks und Bestandsnormalisierung
-- `monitor_retail.py` – Retailer-spezifische Adapter
-- `monitor_runtime.py` – Laufmodus und Runtime-Auswahl
-- `german_prospects.py` – gemeinsamer Prospect-Adapter und EN/Target-Filter
+- `monitor_engine.py` – HTTP, Discovery, Fallbacks, Händler-Sonderlogik und Laufmodi
 - `retailer_catalog.py` – zentrale Datenquelle für Händlerdefinitionen und Direct Seeds
 - `product_catalog.py` – kanonische UPC-/ETB-Klassifikation
 - `merge_status.py` – konfliktfreies Zusammenführen paralleler Statusupdates
 - `dashboard/index.html` – Pokémon 30th Control Center
 
-Es gibt keine versionierten `run_monitor_v*`-Ketten und keine `retail_prospects_wave*`-Dateien mehr.
+Die frühere `monitor_core`/`monitor_discovery`/`monitor_fallbacks`/`monitor_retail`/`monitor_runtime`-Kette sowie `german_prospects.py` wurden in `monitor_engine.py` konsolidiert. Es gibt außerdem keine versionierten `run_monitor_v*`-Ketten und keine `retail_prospects_wave*`-Dateien mehr.
 
 ## Shop hinzufügen
 

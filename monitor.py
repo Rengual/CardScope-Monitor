@@ -7,10 +7,10 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 import product_catalog
-import monitor_runtime as runtime
+import monitor_engine as engine
 
 
-monitor = runtime.monitor
+monitor = engine.monitor
 
 RETIRED_SHOP_IDS = {
     "spielwarenkroemer", "traderonline", "farmersshop", "vedes", "evocards",
@@ -22,8 +22,8 @@ RETIRED_SHOP_IDS = {
 }
 WATCH_ONLY_SHOP_IDS = set()
 monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
-if hasattr(runtime, "ALL_CONFIGURED_SHOP_IDS"):
-    runtime.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
+if hasattr(engine, "ALL_CONFIGURED_SHOP_IDS"):
+    engine.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
 
 for _shop in monitor.SHOPS:
     if _shop.get("id") in {"nosticcards", "pokeelite", "lichcards"}:
@@ -80,7 +80,7 @@ monitor.product_is_relevant = _product_is_relevant_with_catalog_guard
 # /collections/<collection>/products/<handle>. They are the same listing.
 # Preserve an optional locale prefix (/de/, /en/, ...), but remove the
 # collection path so one shop cannot create multiple records for one product.
-_base_canonical_product_url = runtime._canonical_product_url
+_base_canonical_product_url = engine._canonical_product_url
 
 
 def _canonical_product_url(url):
@@ -102,7 +102,7 @@ def _canonical_product_url(url):
     return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
 
 
-runtime._canonical_product_url = _canonical_product_url
+engine._canonical_product_url = _canonical_product_url
 
 
 # ---------------------------------------------------------------------------
@@ -348,7 +348,7 @@ def _write_health(mode, process_error=None):
 
 def main():
     mode = os.environ.get("MONITOR_MODE", "full").strip().lower()
-    runtime._apply_mode(mode)
+    engine._apply_mode(mode)
 
     # Normalize first so URL cleanup cannot look like a new product. Then
     # migrate/filter the persisted state into the current catalog version before change
