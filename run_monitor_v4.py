@@ -161,7 +161,7 @@ def _discover_clean(shop, known_product_urls=None):
     known = []
     for url in known_product_urls or []:
         clean = _canonical_product_url(url)
-        if clean and clean not in known:
+        if clean and not monitor.is_asset_url(clean) and clean not in known:
             known.append(clean)
 
     seed_urls = DIRECT_SEEDS.get(shop.get("id"), [])
@@ -178,7 +178,7 @@ def _discover_clean(shop, known_product_urls=None):
     cleaned = {}
     for url, title in links.items():
         clean = _canonical_product_url(url)
-        if not clean:
+        if not clean or monitor.is_asset_url(clean):
             continue
         if clean not in cleaned or (not cleaned[clean] and title):
             cleaned[clean] = title
@@ -205,7 +205,7 @@ def _normalize_status_file():
         if product.get("shop_id") not in ALL_CONFIGURED_SHOP_IDS:
             continue
         clean = _canonical_product_url(url)
-        if not clean:
+        if not clean or monitor.is_asset_url(clean):
             continue
         if clean in normalized:
             continue
