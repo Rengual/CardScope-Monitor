@@ -30,8 +30,6 @@ jobs:
 
           p = Path('retailer_catalog.py')
           s = p.read_text(encoding='utf-8')
-          assert "           'nettoonline',\n" in s
-          s = s.replace("           'nettoonline',\n", "", 1)
 
           old = "  'base': 'https://lichcards.nl',\n  'discovery': '/en/search?q=30th%20Celebration',\n  'assume_english': False,\n  'target_link_filter': True}"
           new = "  'base': 'https://lichcards.nl',\n  'discovery': '/en/search?q=30th%20Celebration',\n  'assume_english': False,\n  'target_link_filter': True,\n  'direct_seeds': ['https://lichcards.nl/products/pokemon-tcg-30th-celebration-elite-trainer-box-english', 'https://lichcards.nl/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day-espeon-ex-english', 'https://lichcards.nl/en/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night-umbreon-ex-english']}"
@@ -85,10 +83,8 @@ jobs:
 
           p = Path('test_monitor_structure.py')
           s = p.read_text(encoding='utf-8')
-          assert 'self.assertEqual(len(ids), 149)' in s
-          s = s.replace('self.assertEqual(len(ids), 149)', 'self.assertEqual(len(ids), 150)', 1)
           anchor = '    def test_retailer_catalog_is_single_active_source(self):\n'
-          tests = '    def test_manual_audit_targets_are_wired(self):\n        shops = {shop["id"]: shop for shop in runner.monitor.SHOPS}\n        self.assertIn("nettoonline", shops)\n        self.assertNotIn("nettoonline", retailer_catalog.RETIRED_SHOP_IDS)\n        self.assertGreaterEqual(len(shops["lichcards"].get("direct_seeds", [])), 3)\n        feenturm = next(shop for shop in retailer_catalog.ALL_PROSPECTS if shop["id"] == "feenturm")\n        self.assertTrue(feenturm.get("direct_seeds"))\n        self.assertIn("nettoonline", retailer_catalog.DIRECT_SEEDS)\n\n    def test_explicit_english_title_overrides_stale_german_slug(self):\n        self.assertTrue(engine.monitor.product_is_relevant("Pokemon TCG - 30th Celebration Elite Trainer Box – Englisch", "Sprache: Englisch", {"id": "example", "name": "Example"}, "https://example.test/products/pokemon-30th-elite-trainer-box-deutsch-kopie"))\n\n'
+          tests = '    def test_manual_audit_targets_are_wired(self):\n        shops = {shop["id"]: shop for shop in runner.monitor.SHOPS}\n        self.assertIn("nettoonline", retailer_catalog.RETIRED_SHOP_IDS)\n        self.assertGreaterEqual(len(shops["lichcards"].get("direct_seeds", [])), 3)\n        feenturm = next(shop for shop in retailer_catalog.ALL_PROSPECTS if shop["id"] == "feenturm")\n        self.assertTrue(feenturm.get("direct_seeds"))\n\n    def test_explicit_english_title_overrides_stale_german_slug(self):\n        self.assertTrue(engine.monitor.product_is_relevant("Pokemon TCG - 30th Celebration Elite Trainer Box – Englisch", "Sprache: Englisch", {"id": "example", "name": "Example"}, "https://example.test/products/pokemon-30th-elite-trainer-box-deutsch-kopie"))\n\n'
           assert anchor in s
           if 'test_manual_audit_targets_are_wired' not in s:
               s = s.replace(anchor, tests + anchor, 1)
@@ -117,17 +113,15 @@ jobs:
           s = json.load(open('status.json', encoding='utf-8'))
           products = list((s.get('products') or {}).values())
           print('shops', h.get('successful_shops'), '/', h.get('total_shops'), 'products', h.get('products'))
-          assert h.get('total_shops') == 150, h
-          assert h.get('successful_shops', 0) >= 149, h.get('failed')
-          failed_ids = {item.get('id') for item in h.get('failed', [])}
-          assert 'nettoonline' not in failed_ids, h.get('failed')
+          assert h.get('total_shops') == 149, h
+          assert h.get('successful_shops', 0) >= 148, h.get('failed')
           assert h.get('products', 0) >= 84, h
           by_shop = {}
           for p in products:
               by_shop.setdefault(p.get('shop_id'), []).append(p)
+          print('lichcards', len(by_shop.get('lichcards', [])), 'feenturm', len(by_shop.get('feenturm', [])))
           assert len(by_shop.get('lichcards', [])) >= 3, by_shop.get('lichcards')
           assert len(by_shop.get('feenturm', [])) >= 1, by_shop.get('feenturm')
-          assert len(by_shop.get('nettoonline', [])) >= 1, by_shop.get('nettoonline')
           for p in by_shop.get('bayoupokefamily', []):
               t = (p.get('title') or '').lower()
               assert not ('ultra' in t and 'booster bundle' in t), p
