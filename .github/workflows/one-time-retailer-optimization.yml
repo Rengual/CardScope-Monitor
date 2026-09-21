@@ -1,0 +1,50 @@
+name: One-time retailer optimization
+
+on:
+  push:
+    paths:
+      - 'tools/optimize_retailers.py'
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+      - name: Apply targeted retailer optimizations
+        run: python tools/optimize_retailers.py
+      - name: Validate
+        run: |
+          python -m py_compile monitor.py monitor_engine.py retailer_catalog.py product_catalog.py merge_status.py test_monitor_structure.py test_product_catalog.py
+          python -m unittest test_product_catalog.py test_monitor_structure.py
+          python catalog_audit.py
+          python - <<'PY'
+          import monitor
+          ids = [shop['id'] for shop in monitor.monitor.SHOPS]
+          assert len(ids) == 149, len(ids)
+          assert len(ids) == len(set(ids))
+          print('Validated active shops:', len(ids))
+          PY
+      - name: Commit optimized configuration
+        run: |
+          set -e
+          git config user.name 'Retailer Optimization'
+          git config user.email 'actions@github.com'
+          git add retailer_catalog.py test_monitor_structure.py
+          if git diff --cached --quiet; then
+            echo 'No changes to commit.'
+            exit 0
+          fi
+          git commit -m 'Optimize Saturn and slow retailer discovery'
+          git pull --rebase origin main
+          git push origin main
