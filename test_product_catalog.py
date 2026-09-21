@@ -5,7 +5,7 @@ import product_catalog as catalog
 
 class ProductCatalogTests(unittest.TestCase):
     def test_official_family_count(self):
-        self.assertEqual(len(catalog.OFFICIAL_PRODUCTS), 14)
+        self.assertEqual(len(catalog.OFFICIAL_PRODUCTS), 3)
 
     def test_etb_synonyms_share_identity(self):
         a = catalog.canonical_identity(
@@ -54,11 +54,6 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertEqual(day["official_variant"], "DAY")
         self.assertEqual(night["official_variant"], "NIGHT")
 
-    def test_booster_bundle_is_official(self):
-        item = catalog.canonical_identity("Pokemon 30th Celebration Boosterbundle EN")
-        self.assertEqual(item["product_type"], "BOOSTER_BUNDLE")
-        self.assertTrue(item["official_product"])
-
     def test_booster_display_is_not_official_family(self):
         product = {
             "shop": "Example",
@@ -83,62 +78,6 @@ class ProductCatalogTests(unittest.TestCase):
             "price": "7.99",
         }
         self.assertIsNone(catalog.enrich_product(product))
-
-    def test_tech_sticker_variants(self):
-        a = catalog.canonical_identity(
-            "Pokemon 30th Celebration Tech Sticker Collection Alolan Exeggutor English"
-        )
-        b = catalog.canonical_identity(
-            "Pokemon 30th Celebration Sticker Collection Lucario EN"
-        )
-        self.assertEqual(a["canonical_id"], b["canonical_id"])
-        self.assertEqual(a["official_variant"], "ALOLAN_EXEGGUTOR")
-        self.assertEqual(b["official_variant"], "LUCARIO")
-
-    def test_ex_box_variants_share_family(self):
-        a = catalog.canonical_identity("Pokemon 30th Celebration Greninja ex Box EN")
-        b = catalog.canonical_identity("Pokemon 30th Celebration ex Box Sylveon English")
-        self.assertEqual(a["product_type"], "EX_BOX")
-        self.assertEqual(a["canonical_id"], b["canonical_id"])
-        self.assertEqual(a["official_variant"], "GRENINJA_EX")
-        self.assertEqual(b["official_variant"], "SYLVEON_EX")
-
-    def test_battle_deck_variants_share_family(self):
-        a = catalog.canonical_identity("Pokemon 30th Celebration Battle Deck Espeon ex EN")
-        b = catalog.canonical_identity("Pokemon 30th Celebration Battle Deck Umbreon ex EN")
-        self.assertEqual(a["canonical_id"], b["canonical_id"])
-        self.assertEqual(a["official_variant"], "ESPEON_EX")
-        self.assertEqual(b["official_variant"], "UMBREON_EX")
-
-    def test_figure_collection_variants_share_family(self):
-        a = catalog.canonical_identity("Pokemon 30th Celebration Figure Collection Mew EN")
-        b = catalog.canonical_identity("Pokemon 30th Celebration Figure Collection Mewtwo EN")
-        self.assertEqual(a["canonical_id"], b["canonical_id"])
-        self.assertEqual(a["official_variant"], "MEW")
-        self.assertEqual(b["official_variant"], "MEWTWO")
-
-    def test_all_official_families_are_recognized(self):
-        titles = {
-            "TECH_STICKER_COLLECTION": "Pokemon 30th Celebration Tech Sticker Collection Lucario EN",
-            "TWO_PACK_BLISTER": "Pokemon 30th Celebration 2-Pack Blister Eevee EN",
-            "KNOCK_OUT_COLLECTION": "Pokemon 30th Celebration Knock Out Collection Eevee EN",
-            "BINDER_COLLECTION": "Pokemon 30th Celebration Binder Collection EN",
-            "POSTER_COLLECTION": "Pokemon 30th Celebration Poster Collection EN",
-            "EX_BOX": "Pokemon 30th Celebration Sylveon ex Box EN",
-            "POKEMON_CENTER_ELITE_TRAINER_BOX": "Pokemon Center 30th Celebration Elite Trainer Box EN",
-            "ELITE_TRAINER_BOX": "Pokemon 30th Celebration Elite Trainer Box EN",
-            "BOOSTER_BUNDLE": "Pokemon 30th Celebration Booster Bundle EN",
-            "MINI_TIN": "Pokemon 30th Celebration Mini Tin EN",
-            "BATTLE_DECK": "Pokemon 30th Celebration Battle Deck Espeon ex EN",
-            "DITTO_PREMIUM_COLLECTION": "Pokemon 30th Celebration Ditto Premium Collection EN",
-            "ULTRA_PREMIUM_COLLECTION": "Pokemon 30th Celebration Ultra-Premium Collection Day EN",
-            "FIGURE_COLLECTION": "Pokemon 30th Celebration Figure Collection Mew EN",
-        }
-        self.assertEqual(set(titles), set(catalog.OFFICIAL_PRODUCT_MAP))
-        for expected, title in titles.items():
-            with self.subTest(expected=expected):
-                self.assertEqual(catalog.detect_product_type(title), expected)
-                self.assertTrue(catalog.candidate_allowed(title))
 
     def test_generic_anniversary_collection_is_rejected(self):
         product = {
@@ -257,21 +196,8 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertEqual(group["listing_count"], 2)
         self.assertEqual(group["aggregate_state"], "IN_STOCK")
         self.assertEqual(group["variants"], ["DAY", "NIGHT"])
-        self.assertEqual(enriched["catalog_meta"]["official_family_count"], 14)
+        self.assertEqual(enriched["catalog_meta"]["official_family_count"], 3)
 
-
-    def test_official_retailer_aliases_are_normalized(self):
-        cases = {
-            "POSTER_COLLECTION": "Pokemon 30th Anniversary Celebration Poster Box Englisch",
-            "TECH_STICKER_COLLECTION": "Pokemon 30th Celebration Tech Sticker Blister Lucario EN",
-            "TWO_PACK_BLISTER": "Pokemon 30th Celebration 2 Booster Blister Eevee EN",
-            "EX_BOX": "Pokemon 30th Celebration ex Collection EN",
-            "ULTRA_PREMIUM_COLLECTION": "Pokemon 30 Jahre Ultra-Premium-Kollektionen Nacht englisch",
-        }
-        for expected, title in cases.items():
-            with self.subTest(expected=expected, title=title):
-                self.assertEqual(catalog.detect_product_type(title), expected)
-                self.assertTrue(catalog.candidate_allowed(title))
 
     def test_ex_tin_is_not_an_official_family(self):
         product = {
@@ -286,6 +212,16 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertIsNone(catalog.enrich_product(product))
         self.assertFalse(catalog.candidate_allowed(product["title"], product["url"]))
 
+    def test_old_30th_products_are_rejected(self):
+        for title in (
+            "Pokemon 30th Celebration Booster Bundle EN",
+            "Pokemon 30th Celebration Poster Collection EN",
+            "Pokemon 30th Celebration Greninja ex Box EN",
+            "Pokemon 30th Celebration Mini Tin EN",
+            "Pokemon 30th Celebration Binder Collection EN",
+        ):
+            with self.subTest(title=title):
+                self.assertFalse(catalog.candidate_allowed(title))
 
 if __name__ == "__main__":
     unittest.main()
