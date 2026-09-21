@@ -1,0 +1,123 @@
+name: One-time empty discovery optimization
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/optimize-empty-discovery.yml'
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+      - name: Capture baseline
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d = json.load(open('status.json', encoding='utf-8'))
+          baseline = int(d.get('catalog_meta', {}).get('listings', len(d.get('products', {}))))
+          Path('/tmp/baseline-products.txt').write_text(str(baseline), encoding='utf-8')
+          print('Baseline listings:', baseline)
+          PY
+      - name: Patch discovery reachability handling
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          p = Path('monitor_engine.py')
+          s = p.read_text(encoding='utf-8')
+
+          old = '''    links = {}\n    last_url = None\n    last_error = None\n\n    # Persistently retain previously discovered product URLs.'''
+          new = '''    links = {}\n    last_url = None\n    last_error = None\n    discovery_reachable = False\n    discovery_reachable_url = None\n\n    # Persistently retain previously discovered product URLs.'''
+          assert old in s, 'discovery state anchor missing'
+          s = s.replace(old, new, 1)
+
+          old = '''        try:\n            response = fetch(discovery_url, reader_fallback=shop.get("reader_fallback", False))\n        except Exception as exc:\n            last_error = exc\n            continue\n\n        soup = BeautifulSoup(response.text, "html.parser")'''
+          new = '''        try:\n            response = fetch(discovery_url, reader_fallback=shop.get("reader_fallback", False))\n        except Exception as exc:\n            last_error = exc\n            continue\n\n        discovery_reachable = True\n        discovery_reachable_url = discovery_url\n        soup = BeautifulSoup(response.text, "html.parser")'''
+          assert old in s, 'main discovery fetch anchor missing'
+          s = s.replace(old, new, 1)
+
+          old = '''            try:\n                response = fetch(fallback_url, reader_fallback=shop.get("reader_fallback", False))\n                content_type = response.headers.get("Content-Type", "").lower()'''
+          new = '''            try:\n                response = fetch(fallback_url, reader_fallback=shop.get("reader_fallback", False))\n                discovery_reachable = True\n                discovery_reachable_url = fallback_url\n                content_type = response.headers.get("Content-Type", "").lower()'''
+          assert old in s, 'fallback discovery fetch anchor missing'
+          s = s.replace(old, new, 1)
+
+          old = '''            try:\n                response = fetch(product_url, attempts=2, reader_fallback=shop.get("reader_fallback", False))\n                soup = BeautifulSoup(response.text, "html.parser")'''
+          new = '''            try:\n                response = fetch(product_url, attempts=2, reader_fallback=shop.get("reader_fallback", False))\n                discovery_reachable = True\n                discovery_reachable_url = product_url\n                soup = BeautifulSoup(response.text, "html.parser")'''
+          assert old in s, 'fallback product fetch anchor missing'
+          s = s.replace(old, new, 1)
+
+          old = '''    if not links:\n        if shop.get("allow_empty"):\n            return {}\n        if last_error:\n            raise last_error\n        raise RuntimeError(f"Keine Produktlinks auf {last_url}")'''
+          new = '''    if not links:\n        if shop.get("allow_empty") and discovery_reachable:\n            if discovery_reachable_url:\n                print(f"Leere Discovery verifiziert erreichbar: {discovery_reachable_url}")\n            return {}\n        if last_error:\n            raise last_error\n        if shop.get("allow_empty"):\n            raise RuntimeError(f"allow_empty verworfen: kein Discovery-Endpunkt erreichbar ({last_url})")\n        raise RuntimeError(f"Keine Produktlinks auf {last_url}")'''
+          assert old in s, 'allow_empty return anchor missing'
+          s = s.replace(old, new, 1)
+
+          old = '''    def discover(shop, known_product_urls=None):\n        links = BASE_DISCOVER(shop, known_product_urls=known_product_urls)\n        if not links and shop.get("allow_empty"):\n            reachable, detail = verify_allow_empty_reachable(shop)\n            if not reachable:\n                raise RuntimeError(f"allow_empty verworfen: kein Discovery-Endpunkt erreichbar ({detail})")\n            print(f"Leere Discovery verifiziert erreichbar: {detail}")\n        return links'''
+          new = '''    def discover(shop, known_product_urls=None):\n        # Reachability is now established during the discovery pass itself.\n        # Never repeat the same network probes merely to validate allow_empty.\n        return BASE_DISCOVER(shop, known_product_urls=known_product_urls)'''
+          assert old in s, 'fallback discover wrapper anchor missing'
+          s = s.replace(old, new, 1)
+
+          p.write_text(s, encoding='utf-8')
+          PY
+      - name: Add no-double-probe regression test
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('test_monitor_structure.py')
+          s = p.read_text(encoding='utf-8')
+          anchor = '''    def test_engine_import_does_not_require_ntfy_secret(self):\n'''
+          test = '''    def test_allow_empty_unreachable_is_not_probed_twice(self):\n        original_fetch = engine.monitor.fetch\n        calls = []\n\n        def failing_fetch(url, *args, **kwargs):\n            calls.append(url)\n            raise RuntimeError("offline")\n\n        shop = {\n            "id": "empty-test",\n            "name": "Empty Test",\n            "base": "https://empty.example",\n            "discovery": "/search?q=30th",\n            "allow_empty": True,\n            "reader_fallback": False,\n        }\n        try:\n            engine.monitor.fetch = failing_fetch\n            with self.assertRaises(RuntimeError):\n                engine.monitor.discover_product_links(shop, known_product_urls=[])\n            self.assertEqual(calls, ["https://empty.example/search?q=30th"])\n        finally:\n            engine.monitor.fetch = original_fetch\n\n'''
+          assert anchor in s, 'test insertion anchor missing'
+          if 'test_allow_empty_unreachable_is_not_probed_twice' not in s:
+              s = s.replace(anchor, test + anchor, 1)
+          p.write_text(s, encoding='utf-8')
+          PY
+      - name: Compile and regression tests
+        run: |
+          python -m py_compile monitor.py monitor_engine.py retailer_catalog.py product_catalog.py merge_status.py
+          python -m unittest discover -p 'test_*.py'
+          python catalog_audit.py
+      - name: Full monitor validation
+        env:
+          MONITOR_MODE: full
+          MONITOR_MAX_SECONDS: '270'
+          NTFY_TOPIC: ''
+          RETAIL_RELAY_URL: https://private-control-center-production.up.railway.app/api/retailer-fetch
+        run: python -u monitor.py
+      - name: Require no monitor regression
+        run: |
+          python - <<'PY'
+          import json
+          baseline = int(open('/tmp/baseline-products.txt', encoding='utf-8').read().strip())
+          h = json.load(open('monitor_health.json', encoding='utf-8'))
+          print('shops', h.get('successful_shops'), '/', h.get('total_shops'), 'products', h.get('products'), 'baseline', baseline, 'gamesisland_ms', h.get('shop_timings_ms', {}).get('gamesisland'))
+          assert h.get('total_shops') == 149, h
+          assert h.get('successful_shops', 0) >= 148, h.get('failed')
+          assert h.get('products', 0) >= baseline, (h.get('products'), baseline)
+          PY
+      - name: Commit validated optimization
+        run: |
+          git config user.name 'Monitor Maintenance'
+          git config user.email 'actions@github.com'
+          git add monitor_engine.py test_monitor_structure.py
+          git commit -m 'Avoid duplicate allow-empty discovery probes'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
