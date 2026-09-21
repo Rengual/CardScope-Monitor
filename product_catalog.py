@@ -147,6 +147,22 @@ def looks_like_single_card(title):
     return explicit_card or (collector_number and rarity and detect_product_type(title) == "OTHER")
 
 
+def is_target_standalone_product(title, url=""):
+    context = compact_text(f"{title} {url}")
+    # Only standalone retail units are wanted. Exclude cases, sets, packs and
+    # retailer-created bundles that merely contain one of the target products.
+    if re.search(r"\b(?:sealed[ -]?case|case\s*x?\d*|set[ -]?of|bundle|pack:)\b", context, re.I):
+        return False
+    item = classify_official_product(title, url)
+    if not item:
+        return False
+    product_id = item["id"]
+    if product_id == "ULTRA_PREMIUM_COLLECTION":
+        variant = detect_official_variant(product_id, f"{title} {url}")
+        return variant in {"DAY", "NIGHT"}
+    return product_id in {"ELITE_TRAINER_BOX", "POKEMON_CENTER_ELITE_TRAINER_BOX"}
+
+
 def candidate_allowed(title, url="", page_text=""):
     if contains_non_pokemon_franchise(title, url):
         return False
@@ -156,7 +172,7 @@ def candidate_allowed(title, url="", page_text=""):
         return False
     if not _has_30th_marker(title, url, page_text):
         return False
-    return classify_official_product(title, url) is not None
+    return is_target_standalone_product(title, url)
 
 
 def detect_packaging(title):
@@ -291,7 +307,9 @@ def rejection_reason(product):
     if not _has_30th_marker(title, url):
         return "missing 30th Celebration marker"
     if classify_official_product(title, url) is None:
-        return "not an official 30th Celebration sealed product family"
+        return "not a monitored 30th Celebration product family"
+    if not is_target_standalone_product(title, url):
+        return "not a standalone target product (UPC Day/Night or ETB)"
     return ""
 
 
