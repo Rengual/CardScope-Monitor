@@ -232,8 +232,8 @@ def detect_official_variant(product_id, title):
         ))
     if product_id == "ULTRA_PREMIUM_COLLECTION":
         return one_of((
-            ("DAY", r"\b(?:day|tag)\b"),
-            ("NIGHT", r"\b(?:night|nacht)\b"),
+            ("DAY", r"\b(?:day|tag|espeon|psiana)\b"),
+            ("NIGHT", r"\b(?:night|nacht|umbreon|nachtara)\b"),
         ))
     if product_id == "FIGURE_COLLECTION":
         return one_of((
@@ -348,6 +348,11 @@ def build_catalog(products):
             })
 
         exemplar = pairs[0][1]
+        variant_groups = {}
+        for listing in listings:
+            variant = listing.get("official_variant", "UNSPECIFIED")
+            variant_groups.setdefault(variant, []).append(listing)
+
         catalog[canonical_id] = {
             "canonical_id": canonical_id,
             "canonical_title": exemplar.get("canonical_title", ""),
@@ -360,6 +365,7 @@ def build_catalog(products):
             "official_product_id": exemplar.get("official_product_id", ""),
             "official_product_name": exemplar.get("official_product_name", ""),
             "variants": sorted(variants),
+            "variant_groups": variant_groups,
             "sealed": True,
             "listing_count": len(listings),
             "shop_count": len({shop for shop in shops if shop}),
