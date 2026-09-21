@@ -30,6 +30,22 @@ for _shop in monitor.SHOPS:
         _shop["assume_english"] = True
     if _shop.get("id") in {"tcgdistro", "pocketgames", "catchyourcards"}:
         _shop["reader_fallback"] = True
+    if _shop.get("id") == "pokeelite":
+        # Collection is reachable from GitHub while detail pages return HTTP 402.
+        # Parse availability directly from the collection cards instead.
+        _shop.update({"listing_only": True, "reader_fallback": True})
+    if _shop.get("id") == "pokegeodude":
+        # The old deep category endpoint intermittently returns HTTP 500. The
+        # storefront homepage exposes the current English 30th sealed products.
+        _shop.update({
+            "discovery": "/",
+            "prospect_discoveries": [{"path": "/"}, {"path": "/sammelkarten/pokemon"}],
+            "listing_only": True,
+            "allow_empty": True,
+            "reader_fallback": True,
+        })
+    if _shop.get("id") == "gamesisland":
+        _shop["reader_fallback"] = True
     if _shop.get("id") == "tcglove":
         _shop.update({
             "discovery": "/pokemon/pokemon-vorbestellung/",

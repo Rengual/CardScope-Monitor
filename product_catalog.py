@@ -469,6 +469,12 @@ def enrich_status(status):
             })
             continue
         enriched = dict(product)
+        raw_price = str(enriched.get("price", "") or "").strip().replace(",", ".")
+        try:
+            if raw_price and float(raw_price) <= 0:
+                enriched["price"] = ""
+        except ValueError:
+            pass
         enriched.update(canonical_identity(product.get("title", ""), product.get("url", "")))
         products[url] = enriched
 

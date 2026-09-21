@@ -130,6 +130,15 @@ THREAD_LOCAL = __import__("threading").local()
 CATALOG_PRODUCTS = {}
 RUN_DEADLINE = None
 
+ASSET_EXTENSIONS = (
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif", ".ico",
+    ".css", ".js", ".mjs", ".map", ".woff", ".woff2", ".ttf", ".otf",
+)
+
+
+def is_asset_url(url):
+    return urlparse(str(url or "")).path.lower().endswith(ASSET_EXTENSIONS)
+
 
 def get_session():
     session = getattr(THREAD_LOCAL, "session", None)
@@ -384,6 +393,8 @@ def discover_product_links(shop, known_product_urls=None):
         if urlparse(known_url).netloc != urlparse(shop["base"]).netloc:
             continue
         known_path = urlparse(known_url).path.lower()
+        if is_asset_url(known_url):
+            continue
         if any(marker in known_path for marker in ("/products/", "/product/", "/product-page/", "/p/")):
             links.setdefault(known_url.split("?")[0].split("#")[0], "")
     known_link_count = len(links)
@@ -407,6 +418,8 @@ def discover_product_links(shop, known_product_urls=None):
         soup = BeautifulSoup(response.text, "html.parser")
         for a in soup.find_all("a", href=True):
             href = a["href"]
+            if is_asset_url(href):
+                continue
             href_lower = href.lower()
             label = normalized_text(a.get_text(" ", strip=True))
             is_product_url = (
@@ -436,6 +449,8 @@ def discover_product_links(shop, known_product_urls=None):
 
         if getattr(response, "_reader_fallback", False):
             for href, label in discovery_links_from_markdown(response.text):
+                if is_asset_url(href):
+                    continue
                 href_lower = href.lower()
                 label_lower = label.lower()
                 is_product_url = any(marker in href_lower for marker in ("/products/", "/product/", "/product-page/", "/p/"))
@@ -458,6 +473,8 @@ def discover_product_links(shop, known_product_urls=None):
 
         for link in soup.find_all("link", href=True):
             href = link.get("href", "")
+            if is_asset_url(href):
+                continue
             if "/products/" in href or "/p/" in href:
                 url = urljoin(discovery_url, href).split("?")[0]
                 if urlparse(url).netloc == urlparse(shop["base"]).netloc:
@@ -484,6 +501,8 @@ def discover_product_links(shop, known_product_urls=None):
                     # content-type for a sitemap. Extract <loc> values directly.
                     for href in re.findall(r"<loc[^>]*>\s*(.*?)\s*</loc>", response.text, re.I | re.S):
                         href = normalized_text(re.sub(r"<[^>]+>", "", href))
+                        if is_asset_url(href):
+                            continue
                         href_lower = href.lower()
                         if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
                             continue
@@ -516,6 +535,8 @@ def discover_product_links(shop, known_product_urls=None):
                     soup = BeautifulSoup(response.text, "html.parser")
                     for a in soup.find_all("a", href=True):
                         href = a["href"]
+                        if is_asset_url(href):
+                            continue
                         href_lower = href.lower()
                         label = normalized_text(a.get_text(" ", strip=True))
                         if not any(x in href_lower for x in ("/products/", "/product/", "/product-page/", "/p/")):
@@ -862,7 +883,7 @@ def process_shop(shop, shop_old, known_product_urls=None):
 
         if shop.get("listing_only"):
             discovery_url = urljoin(shop["base"], shop["discovery"])
-            listing_response = fetch(discovery_url)
+            listing_response = fetch(discovery_url, reader_fallback=shop.get("reader_fallback", False))
             listing_soup = BeautifulSoup(listing_response.text, "html.parser")
             for url, link_title in links.items():
                 anchor = None
