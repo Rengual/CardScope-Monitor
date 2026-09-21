@@ -89,7 +89,7 @@
           "shop": "CardsRfun",
           "shop_id": "cardsrfun",
           "state": "COMING_SOON",
-          "title": "Pokémon 30th Celebration - Elite Trainer Box",
+          "title": "Pokemon 30th Celebration - Elite Trainer Box",
           "url": "https://cardsrfun.de/products/30th-celebration-elite-trainer-box"
         },
         {
@@ -539,7 +539,7 @@
             "shop": "CardsRfun",
             "shop_id": "cardsrfun",
             "state": "COMING_SOON",
-            "title": "Pokémon 30th Celebration - Elite Trainer Box",
+            "title": "Pokemon 30th Celebration - Elite Trainer Box",
             "url": "https://cardsrfun.de/products/30th-celebration-elite-trainer-box"
           },
           {
@@ -2299,7 +2299,7 @@
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
       "state": "COMING_SOON",
-      "title": "Pokémon 30th Celebration - Elite Trainer Box",
+      "title": "Pokemon 30th Celebration - Elite Trainer Box",
       "url": "https://cardsrfun.de/products/30th-celebration-elite-trainer-box"
     },
     "https://cardsrfun.de/products/30th-celebration-ultra-premium-collection": {
@@ -4335,7 +4335,7 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1790008406,
+      "last_success": 1790009116,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 2
@@ -4881,10 +4881,11 @@
       "product_count": 0
     },
     "pokeice": {
-      "failures": 0,
-      "last_success": 1790007641,
+      "failures": 1,
+      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://pokeice.com/shop-pokemon/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pokeice.com/shop-pokemon/)",
+      "last_failure": 1790009112,
       "name": "PokeIce",
-      "ok": true,
+      "ok": false,
       "product_count": 0
     },
     "pokeking": {
