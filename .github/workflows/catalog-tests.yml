@@ -10,6 +10,8 @@ on:
       - "test_product_catalog.py"
       - "catalog_audit.py"
       - "monitor.py"
+      - "monitor_engine.py"
+      - "retailer_catalog.py"
       - "merge_status.py"
       - ".github/workflows/catalog-tests.yml"
 
