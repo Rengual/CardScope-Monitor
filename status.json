@@ -14062,154 +14062,154 @@
   "shops": {
     "adventurecardz": {
       "failures": 0,
-      "last_success": 1789952920,
+      "last_success": 1789953294,
       "name": "AdventureCardz",
       "ok": true,
       "product_count": 0
     },
     "akashicards": {
       "failures": 0,
-      "last_success": 1789952975,
+      "last_success": 1789953366,
       "name": "Akashi Cards",
       "ok": true,
       "product_count": 0
     },
     "akihabaratcg": {
       "failures": 0,
-      "last_success": 1789952969,
+      "last_success": 1789953350,
       "name": "Akihabara TCG",
       "ok": true,
       "product_count": 0
     },
     "amazingtoys": {
       "failures": 0,
-      "last_success": 1789953012,
+      "last_success": 1789953406,
       "name": "AMAZINGTOYS",
       "ok": true,
       "product_count": 3
     },
     "animany": {
       "failures": 0,
-      "last_success": 1789953042,
+      "last_success": 1789953443,
       "name": "Animany",
       "ok": true,
       "product_count": 0
     },
     "balucards": {
       "failures": 0,
-      "last_success": 1789952926,
+      "last_success": 1789953302,
       "name": "Balucards",
       "ok": true,
       "product_count": 0
     },
     "battlebear": {
       "failures": 0,
-      "last_success": 1789952922,
+      "last_success": 1789953286,
       "name": "Battle Bear",
       "ok": true,
       "product_count": 0
     },
     "battleofcards": {
       "failures": 0,
-      "last_success": 1789952944,
+      "last_success": 1789953328,
       "name": "BattleofCards",
       "ok": true,
       "product_count": 0
     },
     "bayoupokefamily": {
       "failures": 0,
-      "last_success": 1789952984,
+      "last_success": 1789953367,
       "name": "BayouPokeFamily",
       "ok": true,
       "product_count": 12
     },
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789952881,
+      "last_success": 1789953259,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 33
     },
     "bbspiele": {
       "failures": 0,
-      "last_success": 1789952963,
+      "last_success": 1789953347,
       "name": "BB-Spiele",
       "ok": true,
       "product_count": 0
     },
     "boosterisland": {
       "failures": 0,
-      "last_success": 1789952968,
+      "last_success": 1789953356,
       "name": "Booster Island",
       "ok": true,
       "product_count": 0
     },
     "breakthecase": {
       "failures": 0,
-      "last_success": 1789952906,
+      "last_success": 1789953281,
       "name": "BreakTheCase",
       "ok": true,
       "product_count": 5
     },
     "brofessoreich": {
       "failures": 0,
-      "last_success": 1789952939,
+      "last_success": 1789953327,
       "name": "Brofessor Eich",
       "ok": true,
       "product_count": 0
     },
     "bulkparadise": {
       "failures": 0,
-      "last_success": 1789953034,
+      "last_success": 1789953424,
       "name": "BulkParadise TCG",
       "ok": true,
       "product_count": 0
     },
     "cardbuddys": {
       "failures": 0,
-      "last_success": 1789952877,
+      "last_success": 1789953253,
       "name": "CardBuddys",
       "ok": true,
       "product_count": 0
     },
     "cardcatcher": {
       "failures": 0,
-      "last_success": 1789952925,
+      "last_success": 1789953295,
       "name": "CardCatcher",
       "ok": true,
       "product_count": 0
     },
     "cardclash": {
       "failures": 0,
-      "last_success": 1789953031,
+      "last_success": 1789953422,
       "name": "CardClash",
       "ok": true,
       "product_count": 0
     },
     "cardcollector": {
       "failures": 0,
-      "last_success": 1789953031,
+      "last_success": 1789953423,
       "name": "Card Collector",
       "ok": true,
       "product_count": 0
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789952866,
+      "last_success": 1789953245,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 13
     },
     "cardcosmos": {
       "failures": 0,
-      "last_success": 1789952927,
+      "last_success": 1789953312,
       "name": "cardcosmos",
       "ok": true,
       "product_count": 0
     },
     "cardgames24": {
       "failures": 0,
-      "last_success": 1789953033,
+      "last_success": 1789953426,
       "name": "CardGames24",
       "ok": true,
       "product_count": 0
@@ -14225,21 +14225,21 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789952850,
+      "last_success": 1789953226,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 24
     },
     "cardstation": {
       "failures": 0,
-      "last_success": 1789952928,
+      "last_success": 1789953312,
       "name": "Card Station",
       "ok": true,
       "product_count": 0
     },
     "cardsuniques": {
       "failures": 0,
-      "last_success": 1789953036,
+      "last_success": 1789953429,
       "name": "Cards-Uniques",
       "ok": true,
       "product_count": 0
@@ -14253,7 +14253,7 @@
     },
     "catchemcards": {
       "failures": 0,
-      "last_success": 1789953030,
+      "last_success": 1789953423,
       "name": "CatchemCards",
       "ok": true,
       "product_count": 0
@@ -14269,14 +14269,14 @@
     },
     "ccncards": {
       "failures": 0,
-      "last_success": 1789952964,
+      "last_success": 1789953348,
       "name": "CCN Cards",
       "ok": true,
       "product_count": 0
     },
     "celestialgameshop": {
       "failures": 0,
-      "last_success": 1789952943,
+      "last_success": 1789953328,
       "name": "Celestial GameShop",
       "ok": true,
       "product_count": 0
@@ -14292,140 +14292,140 @@
     },
     "collectorexpert": {
       "failures": 0,
-      "last_success": 1789953028,
+      "last_success": 1789953419,
       "name": "Collector Expert",
       "ok": true,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789952865,
+      "last_success": 1789953243,
       "name": "CollGamers",
       "ok": true,
       "product_count": 5
     },
     "comicattack": {
       "failures": 0,
-      "last_success": 1789953034,
+      "last_success": 1789953424,
       "name": "Comic Attack",
       "ok": true,
       "product_count": 0
     },
     "coolupcards": {
       "failures": 0,
-      "last_success": 1789953044,
+      "last_success": 1789953436,
       "name": "CoolUp Cards",
       "ok": true,
       "product_count": 0
     },
     "crispycards": {
       "failures": 0,
-      "last_success": 1789952904,
+      "last_success": 1789953273,
       "name": "CrispyCards",
       "ok": true,
       "product_count": 0
     },
     "crocuscards": {
       "failures": 0,
-      "last_success": 1789953033,
+      "last_success": 1789953423,
       "name": "Crocus Cards",
       "ok": true,
       "product_count": 0
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789952863,
+      "last_success": 1789953247,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 7
     },
     "deichcards": {
       "failures": 0,
-      "last_success": 1789952944,
+      "last_success": 1789953329,
       "name": "Deichcards",
       "ok": true,
       "product_count": 0
     },
     "drachenheld": {
       "failures": 0,
-      "last_success": 1789953032,
+      "last_success": 1789953423,
       "name": "Drachenheld",
       "ok": true,
       "product_count": 0
     },
     "elitcg": {
       "failures": 0,
-      "last_success": 1789953030,
+      "last_success": 1789953423,
       "name": "ELITCG",
       "ok": true,
       "product_count": 15
     },
     "epicpanda": {
       "failures": 0,
-      "last_success": 1789952984,
+      "last_success": 1789953372,
       "name": "Epic Panda",
       "ok": true,
       "product_count": 6
     },
     "escamon": {
       "failures": 0,
-      "last_success": 1789952926,
+      "last_success": 1789953300,
       "name": "Escamon",
       "ok": true,
       "product_count": 0
     },
     "eternalgame": {
       "failures": 0,
-      "last_success": 1789952879,
+      "last_success": 1789953249,
       "name": "EternalGame",
       "ok": true,
       "product_count": 0
     },
     "exclusivecardvault": {
       "failures": 0,
-      "last_success": 1789952968,
+      "last_success": 1789953349,
       "name": "Exclusive Cardvault",
       "ok": true,
       "product_count": 0
     },
     "fancycards24": {
       "failures": 0,
-      "last_success": 1789952946,
+      "last_success": 1789953329,
       "name": "FancyCards24",
       "ok": true,
       "product_count": 0
     },
     "fantasiacards": {
       "failures": 0,
-      "last_success": 1789952913,
+      "last_success": 1789953291,
       "name": "FantasiaCards",
       "ok": true,
       "product_count": 4
     },
     "feenturm": {
       "failures": 0,
-      "last_success": 1789952932,
+      "last_success": 1789953319,
       "name": "Feenturm",
       "ok": true,
       "product_count": 0
     },
     "figurity": {
       "failures": 0,
-      "last_success": 1789952927,
+      "last_success": 1789953299,
       "name": "Figurity",
       "ok": true,
       "product_count": 0
     },
     "friendscollective": {
       "failures": 0,
-      "last_success": 1789953010,
+      "last_success": 1789953400,
       "name": "Friends Collective",
       "ok": true,
       "product_count": 0
     },
     "fuhrioustc": {
       "failures": 0,
-      "last_success": 1789953037,
+      "last_success": 1789953430,
       "name": "Fuhrious TC",
       "ok": true,
       "product_count": 0
@@ -14442,127 +14442,127 @@
     },
     "galeria": {
       "failures": 0,
-      "last_success": 1789953046,
+      "last_success": 1789953439,
       "name": "GALERIA",
       "ok": true,
       "product_count": 0
     },
     "gamesisland": {
-      "failures": 0,
-      "last_success": 1789952872,
+      "failures": 1,
+      "last_error": "allow_empty verworfen: kein Discovery-Endpunkt erreichbar (direct fetch failed (HTTPSConnectionPool(host='games-island.eu', port=443): Max retries exceeded with url: /sitemap_index.xml (Caused by ConnectTimeoutError(<HTTPSConnection(host='games-island.eu', port=443) at 0x7f7b287fa8a0>, 'Connection to games-island.eu timed out. (connect timeout=5)'))); reader fallbacks failed: https://r.jina.ai/http://games-island.eu/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://games-island.eu/sitemap_index.xml | https://games-island-eu.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 404 Client Error: Not Found for url: https://games-island-eu.translate.goog/sitemap_index.xml?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en)",
+      "last_failure": 1789953335,
       "name": "Games Island",
-      "ok": true,
+      "ok": false,
       "product_count": 0
     },
     "gatetothegames": {
       "failures": 0,
-      "last_success": 1789952925,
+      "last_success": 1789953296,
       "name": "Gate to the Games",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789952850,
+      "last_success": 1789953224,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 14
     },
     "gemcards": {
       "failures": 0,
-      "last_success": 1789952929,
+      "last_success": 1789953312,
       "name": "Gem Cards",
       "ok": true,
       "product_count": 0
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789952862,
+      "last_success": 1789953237,
       "name": "Gildis",
       "ok": true,
       "product_count": 5
     },
     "glitchless": {
       "failures": 0,
-      "last_success": 1789953041,
+      "last_success": 1789953433,
       "name": "Glitchless Game Store",
       "ok": true,
       "product_count": 0
     },
     "goblinsgnomes": {
       "failures": 0,
-      "last_success": 1789953046,
+      "last_success": 1789953435,
       "name": "Goblins & Gnomes Gaming",
       "ok": true,
       "product_count": 1
     },
     "hallofgames": {
       "failures": 0,
-      "last_success": 1789953041,
+      "last_success": 1789953432,
       "name": "Hall of Games TCG",
       "ok": true,
       "product_count": 0
     },
     "hartfelder": {
       "failures": 0,
-      "last_success": 1789952950,
+      "last_success": 1789953333,
       "name": "Hartfelder Spielzeug",
       "ok": true,
       "product_count": 0
     },
     "hugendubel": {
       "failures": 0,
-      "last_success": 1789952886,
+      "last_success": 1789953261,
       "name": "Hugendubel",
       "ok": true,
       "product_count": 0
     },
     "ideeundspiel": {
       "failures": 0,
-      "last_success": 1789952951,
+      "last_success": 1789953333,
       "name": "idee+spiel",
       "ok": true,
       "product_count": 0
     },
     "imperialcards": {
       "failures": 0,
-      "last_success": 1789952929,
+      "last_success": 1789953309,
       "name": "ImperialCards",
       "ok": true,
       "product_count": 0
     },
     "innventory": {
       "failures": 0,
-      "last_success": 1789953035,
+      "last_success": 1789953427,
       "name": "Innventory",
       "ok": true,
       "product_count": 0
     },
     "jungleworldtcg": {
-      "failures": 1,
-      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTPSConnectionPool(host='jungle-world-tcg.de', port=443): Max retries exceeded with url: /Pokemon/englisch/ (Caused by ConnectTimeoutError(<HTTPSConnection(host='jungle-world-tcg.de', port=443) at 0x7f6e7cb51b50>, 'Connection to jungle-world-tcg.de timed out. (connect timeout=5)'))); reader fallbacks failed: https://r.jina.ai/http://jungle-world-tcg.de/Pokemon/englisch/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://jungle-world-tcg.de/Pokemon/englisch/ | https://jungle-world-tcg-de.translate.goog/Pokemon/englisch/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 400 Client Error: Bad Request for url: https://jungle-world-tcg-de.translate.goog/Pokemon/englisch/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en)",
-      "last_failure": 1789952952,
+      "failures": 0,
+      "last_success": 1789953326,
       "name": "Jungle World TCG",
-      "ok": false,
+      "ok": true,
       "product_count": 0
     },
     "kantokiosk": {
       "failures": 0,
-      "last_success": 1789952950,
+      "last_success": 1789953336,
       "name": "Kanto Kiosk",
       "ok": true,
       "product_count": 0
     },
     "karacardz": {
       "failures": 0,
-      "last_success": 1789952931,
+      "last_success": 1789953312,
       "name": "KaraCardz",
       "ok": true,
       "product_count": 0
     },
     "kartenbucht": {
       "failures": 0,
-      "last_success": 1789952960,
+      "last_success": 1789953341,
       "name": "Kartenbucht",
       "ok": true,
       "product_count": 0
@@ -14579,56 +14579,56 @@
     },
     "kingbreaktcg": {
       "failures": 0,
-      "last_success": 1789952984,
+      "last_success": 1789953371,
       "name": "KingBreakTCG",
       "ok": true,
       "product_count": 3
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789952836,
+      "last_success": 1789953221,
       "name": "King Cards",
       "ok": true,
       "product_count": 11
     },
     "kleineskarussell": {
       "failures": 0,
-      "last_success": 1789952975,
+      "last_success": 1789953362,
       "name": "Kleines Karussell",
       "ok": true,
       "product_count": 0
     },
     "kofuku": {
       "failures": 0,
-      "last_success": 1789952912,
+      "last_success": 1789953281,
       "name": "Kofuku",
       "ok": true,
       "product_count": 0
     },
     "krakencards": {
       "failures": 0,
-      "last_success": 1789952984,
+      "last_success": 1789953366,
       "name": "Kraken Cards",
       "ok": true,
       "product_count": 0
     },
     "lairos": {
       "failures": 0,
-      "last_success": 1789953039,
+      "last_success": 1789953430,
       "name": "Lairo's Shop",
       "ok": true,
       "product_count": 0
     },
     "lakecards": {
       "failures": 0,
-      "last_success": 1789952954,
+      "last_success": 1789953336,
       "name": "LakeCards",
       "ok": true,
       "product_count": 0
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789952844,
+      "last_success": 1789953222,
       "name": "Lichcards",
       "ok": true,
       "product_count": 0
@@ -14645,63 +14645,63 @@
     },
     "lotticards": {
       "failures": 0,
-      "last_success": 1789952925,
+      "last_success": 1789953257,
       "name": "LottiCards",
       "ok": true,
       "product_count": 0
     },
     "magicfeel": {
       "failures": 0,
-      "last_success": 1789952888,
+      "last_success": 1789953262,
       "name": "Magic Feel",
       "ok": true,
       "product_count": 0
     },
     "marogames": {
       "failures": 0,
-      "last_success": 1789953015,
+      "last_success": 1789953419,
       "name": "MaRo Games",
       "ok": true,
       "product_count": 13
     },
     "mayenerfantasyland": {
       "failures": 0,
-      "last_success": 1789952968,
+      "last_success": 1789953353,
       "name": "Mayener Fantasyland",
       "ok": true,
       "product_count": 0
     },
     "mediamarkt": {
       "failures": 0,
-      "last_success": 1789952958,
+      "last_success": 1789953338,
       "name": "MediaMarkt",
       "ok": true,
       "product_count": 0
     },
     "mentastore": {
       "failures": 0,
-      "last_success": 1789952995,
+      "last_success": 1789953387,
       "name": "Mentastore",
       "ok": true,
       "product_count": 6
     },
     "mocards": {
       "failures": 0,
-      "last_success": 1789953039,
+      "last_success": 1789953431,
       "name": "MoCards",
       "ok": true,
       "product_count": 0
     },
     "moonshadow": {
       "failures": 0,
-      "last_success": 1789952948,
+      "last_success": 1789953334,
       "name": "Moon-Shadow",
       "ok": true,
       "product_count": 0
     },
     "mucollectibles": {
       "failures": 0,
-      "last_success": 1789952945,
+      "last_success": 1789953329,
       "name": "MUCollectibles",
       "ok": true,
       "product_count": 0
@@ -14715,7 +14715,7 @@
     },
     "nakamastore": {
       "failures": 0,
-      "last_success": 1789953026,
+      "last_success": 1789953413,
       "name": "Nakama Store",
       "ok": true,
       "product_count": 0
@@ -14732,84 +14732,84 @@
     },
     "neweratcg": {
       "failures": 0,
-      "last_success": 1789953039,
+      "last_success": 1789953430,
       "name": "New Era TCG",
       "ok": true,
       "product_count": 0
     },
     "nikacards": {
       "failures": 0,
-      "last_success": 1789953037,
+      "last_success": 1789953428,
       "name": "NiKa Cards",
       "ok": true,
       "product_count": 0
     },
     "nikitastcg": {
       "failures": 0,
-      "last_success": 1789953025,
+      "last_success": 1789953415,
       "name": "NikitasTCG",
       "ok": true,
       "product_count": 0
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789952819,
+      "last_success": 1789953196,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 4
     },
     "novicgames": {
       "failures": 0,
-      "last_success": 1789952943,
+      "last_success": 1789953326,
       "name": "Novic Games",
       "ok": true,
       "product_count": 3
     },
     "ollibaba": {
       "failures": 0,
-      "last_success": 1789953037,
+      "last_success": 1789953427,
       "name": "Olli-Baba",
       "ok": true,
       "product_count": 0
     },
     "otto": {
       "failures": 0,
-      "last_success": 1789953047,
+      "last_success": 1789953438,
       "name": "OTTO",
       "ok": true,
       "product_count": 0
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789952835,
+      "last_success": 1789953210,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 12
     },
     "peeronline": {
       "failures": 0,
-      "last_success": 1789952964,
+      "last_success": 1789953345,
       "name": "Peer's Online-Shop",
       "ok": true,
       "product_count": 0
     },
     "playingcards": {
       "failures": 0,
-      "last_success": 1789952979,
+      "last_success": 1789953362,
       "name": "playingcards.de",
       "ok": true,
       "product_count": 4
     },
     "playmaniac": {
       "failures": 0,
-      "last_success": 1789953034,
+      "last_success": 1789953425,
       "name": "Play-Maniac",
       "ok": true,
       "product_count": 0
     },
     "plugstars": {
       "failures": 0,
-      "last_success": 1789953026,
+      "last_success": 1789953417,
       "name": "Plugstars",
       "ok": true,
       "product_count": 12
@@ -14825,37 +14825,37 @@
     },
     "pokebrixx": {
       "failures": 0,
-      "last_success": 1789952960,
+      "last_success": 1789953344,
       "name": "Poke Brixx",
       "ok": true,
       "product_count": 0
     },
     "pokecado": {
       "failures": 0,
-      "last_success": 1789953009,
+      "last_success": 1789953405,
       "name": "Pokécado",
       "ok": true,
       "product_count": 15
     },
     "pokeelite": {
-      "failures": 4,
-      "last_error": "direct fetch failed (402 Client Error: Payment Required for url: https://pokeelitetcg.com/en/collections/30-aniversario); reader fallbacks failed: https://r.jina.ai/http://pokeelitetcg.com/en/collections/30-aniversario: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pokeelitetcg.com/en/collections/30-aniversario | https://pokeelitetcg-com.translate.goog/en/collections/30-aniversario?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 402 Client Error: Payment Required for url: https://pokeelitetcg-com.translate.goog/en/collections/30-aniversario?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
-      "last_failure": 1789952852,
+      "failures": 5,
+      "last_error": "direct fetch failed (402 Client Error: Payment Required for url: https://pokeelitetcg.com/en/collections/30-aniversario); reader fallbacks failed: https://r.jina.ai/http://pokeelitetcg.com/en/collections/30-aniversario: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pokeelitetcg.com/en/collections/30-aniversario | https://pokeelitetcg-com.translate.goog/en/collections/30-aniversario?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 429 Client Error: Too Many Requests for url: https://pokeelitetcg-com.translate.goog/en/collections/30-aniversario?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
+      "last_failure": 1789953231,
       "name": "PokéElite TCG",
       "ok": false,
       "product_count": 9
     },
     "pokegeodude": {
-      "failures": 16,
-      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 500); reader fallbacks failed: https://r.jina.ai/http://pokegeodude.shop/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pokegeodude.shop/ | https://pokegeodude-shop.translate.goog/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 429 Client Error: Too Many Requests for url: https://www.google.com/sorry/index?continue=https://pokegeodude-shop.translate.goog/%3F_x_tr_sl%3Dauto%26_x_tr_tl%3Den%26_x_tr_hl%3Den&q=EgQEmnXwGJWHwtUGIjAEuL7XeGGtTRxT03xigQxVGUZGaefTW1XufvPRFu0CBbrNzLaxWiHAPib465RyX6AyAnJSWgFD)",
-      "last_failure": 1789952920,
+      "failures": 17,
+      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 500); reader fallbacks failed: https://r.jina.ai/http://pokegeodude.shop/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pokegeodude.shop/ | https://pokegeodude-shop.translate.goog/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 400 Client Error: Bad Request for url: https://pokegeodude-shop.translate.goog/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en)",
+      "last_failure": 1789953293,
       "name": "Geo.Store / PokeGeodude",
       "ok": false,
       "product_count": 4
     },
     "pokeherze": {
       "failures": 0,
-      "last_success": 1789952877,
+      "last_success": 1789953246,
       "name": "PokeHerze",
       "ok": true,
       "product_count": 0
@@ -14869,203 +14869,203 @@
     },
     "pokeking": {
       "failures": 0,
-      "last_success": 1789952973,
+      "last_success": 1789953343,
       "name": "PokeKing",
       "ok": true,
       "product_count": 0
     },
     "pokelumina": {
       "failures": 0,
-      "last_success": 1789952944,
+      "last_success": 1789953329,
       "name": "PokeLumina",
       "ok": true,
       "product_count": 0
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789952925,
+      "last_success": 1789953312,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 27
     },
     "pokemontcgshop": {
       "failures": 0,
-      "last_success": 1789952940,
+      "last_success": 1789953323,
       "name": "pokemon-tcg-shop",
       "ok": true,
       "product_count": 0
     },
     "pokeprinz": {
       "failures": 0,
-      "last_success": 1789952973,
+      "last_success": 1789953362,
       "name": "PokéPrinz",
       "ok": true,
       "product_count": 1
     },
     "pokeroom": {
       "failures": 0,
-      "last_success": 1789953029,
+      "last_success": 1789953395,
       "name": "Pokeroom",
       "ok": true,
       "product_count": 12
     },
     "pokestop": {
       "failures": 0,
-      "last_success": 1789952956,
+      "last_success": 1789953340,
       "name": "PokeStop",
       "ok": true,
       "product_count": 0
     },
     "pokestorm": {
       "failures": 0,
-      "last_success": 1789952957,
+      "last_success": 1789953338,
       "name": "PokeStorm",
       "ok": true,
       "product_count": 0
     },
     "pokesynek": {
       "failures": 0,
-      "last_success": 1789952971,
+      "last_success": 1789953364,
       "name": "Pokesynek",
       "ok": true,
       "product_count": 0
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789952853,
+      "last_success": 1789953235,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 4
     },
     "pokeuri": {
       "failures": 0,
-      "last_success": 1789953004,
+      "last_success": 1789953386,
       "name": "PokéUri",
       "ok": true,
       "product_count": 5
     },
     "popatcg": {
       "failures": 0,
-      "last_success": 1789953040,
+      "last_success": 1789953442,
       "name": "PoPa TCG",
       "ok": true,
       "product_count": 0
     },
     "pruckiscards": {
       "failures": 0,
-      "last_success": 1789952967,
+      "last_success": 1789953352,
       "name": "Prueckis Cards",
       "ok": true,
       "product_count": 0
     },
     "pushdichtcg": {
       "failures": 0,
-      "last_success": 1789953038,
+      "last_success": 1789953430,
       "name": "PUSHDICH-TCG",
       "ok": true,
       "product_count": 0
     },
     "racoonrises": {
       "failures": 0,
-      "last_success": 1789953048,
+      "last_success": 1789953438,
       "name": "Racoon Rises",
       "ok": true,
       "product_count": 0
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789952835,
+      "last_success": 1789953223,
       "name": "RareCards",
       "ok": true,
       "product_count": 6
     },
     "rocketcardstore": {
       "failures": 0,
-      "last_success": 1789952945,
+      "last_success": 1789953330,
       "name": "Rocket Card Store",
       "ok": true,
       "product_count": 0
     },
     "rofu": {
       "failures": 0,
-      "last_success": 1789953048,
+      "last_success": 1789953438,
       "name": "ROFU Kinderland",
       "ok": true,
       "product_count": 0
     },
     "rossmann": {
       "failures": 0,
-      "last_success": 1789952883,
+      "last_success": 1789953258,
       "name": "ROSSMANN",
       "ok": true,
       "product_count": 0
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789952850,
+      "last_success": 1789953227,
       "name": "RubyGator",
       "ok": true,
       "product_count": 9
     },
     "samycards": {
       "failures": 0,
-      "last_success": 1789952925,
+      "last_success": 1789953296,
       "name": "Samy Cards",
       "ok": true,
       "product_count": 0
     },
     "sapphirecards": {
       "failures": 0,
-      "last_success": 1789952939,
+      "last_success": 1789953322,
       "name": "Sapphire-Cards",
       "ok": true,
       "product_count": 0
     },
     "saturn": {
       "failures": 0,
-      "last_success": 1789952961,
+      "last_success": 1789953342,
       "name": "SATURN",
       "ok": true,
       "product_count": 0
     },
     "sealedcardzz": {
       "failures": 0,
-      "last_success": 1789952983,
+      "last_success": 1789953375,
       "name": "SealedCardzz",
       "ok": true,
       "product_count": 7
     },
     "smythstoys": {
       "failures": 0,
-      "last_success": 1789952880,
+      "last_success": 1789953255,
       "name": "Smyths Toys",
       "ok": true,
       "product_count": 0
     },
     "spellbookcelle": {
       "failures": 0,
-      "last_success": 1789953042,
+      "last_success": 1789953436,
       "name": "Spellbook Celle",
       "ok": true,
       "product_count": 0
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789952850,
+      "last_success": 1789953226,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 20
     },
     "spielekiste": {
       "failures": 0,
-      "last_success": 1789952888,
+      "last_success": 1789953261,
       "name": "Spielekiste Potsdam",
       "ok": true,
       "product_count": 0
     },
     "spieles": {
       "failures": 0,
-      "last_success": 1789952960,
+      "last_success": 1789953343,
       "name": "spiel-es.de",
       "ok": true,
       "product_count": 0
@@ -15079,7 +15079,7 @@
     },
     "steeldack": {
       "failures": 0,
-      "last_success": 1789952929,
+      "last_success": 1789953305,
       "name": "steelduck TCG & Games",
       "ok": true,
       "product_count": 0
@@ -15095,7 +15095,7 @@
     },
     "tcgfundgrube": {
       "failures": 0,
-      "last_success": 1789953050,
+      "last_success": 1789953442,
       "name": "TCG Fundgrube",
       "ok": true,
       "product_count": 1
@@ -15109,112 +15109,112 @@
     },
     "tcgnexus": {
       "failures": 0,
-      "last_success": 1789953017,
+      "last_success": 1789953404,
       "name": "TCG Nexus",
       "ok": true,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789952873,
+      "last_success": 1789953259,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgshopmoers": {
       "failures": 0,
-      "last_success": 1789952964,
+      "last_success": 1789953348,
       "name": "TCG Shop Moers",
       "ok": true,
       "product_count": 0
     },
     "tcgsiegburg": {
       "failures": 0,
-      "last_success": 1789953039,
+      "last_success": 1789953431,
       "name": "TCG-Siegburg",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789952865,
+      "last_success": 1789953239,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
     },
     "teamlunti": {
       "failures": 0,
-      "last_success": 1789953032,
+      "last_success": 1789953423,
       "name": "Team Lunti",
       "ok": true,
       "product_count": 0
     },
     "tobistoys": {
       "failures": 0,
-      "last_success": 1789953034,
+      "last_success": 1789953426,
       "name": "Tobis Toys",
       "ok": true,
       "product_count": 0
     },
     "toytreasure": {
       "failures": 0,
-      "last_success": 1789952947,
+      "last_success": 1789953332,
       "name": "Toy Treasure",
       "ok": true,
       "product_count": 0
     },
     "tradingtoys": {
       "failures": 0,
-      "last_success": 1789952960,
+      "last_success": 1789953347,
       "name": "TradingToys / Wensing Spielwaren",
       "ok": true,
       "product_count": 0
     },
     "trinketmage": {
       "failures": 0,
-      "last_success": 1789953049,
+      "last_success": 1789953442,
       "name": "Trinket Mage",
       "ok": true,
       "product_count": 0
     },
     "twosleeve": {
       "failures": 0,
-      "last_success": 1789952928,
+      "last_success": 1789953310,
       "name": "2Sleeve",
       "ok": true,
       "product_count": 0
     },
     "ultracomix": {
       "failures": 0,
-      "last_success": 1789952957,
+      "last_success": 1789953340,
       "name": "Ultra Comix",
       "ok": true,
       "product_count": 0
     },
     "varietycards": {
       "failures": 0,
-      "last_success": 1789952939,
+      "last_success": 1789953326,
       "name": "Variety Cards",
       "ok": true,
       "product_count": 2
     },
     "webbaskartenecke": {
       "failures": 0,
-      "last_success": 1789953031,
+      "last_success": 1789953420,
       "name": "Webbas Kartenecke",
       "ok": true,
       "product_count": 0
     },
     "xzone": {
       "failures": 0,
-      "last_success": 1789953016,
+      "last_success": 1789953405,
       "name": "Xzone.de",
       "ok": true,
       "product_count": 14
     },
     "yonkotcg": {
       "failures": 0,
-      "last_success": 1789952965,
+      "last_success": 1789953353,
       "name": "YONKO TCG",
       "ok": true,
       "product_count": 0
