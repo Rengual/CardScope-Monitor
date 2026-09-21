@@ -20,10 +20,7 @@ RETIRED_SHOP_IDS = {
     "nettoonline", "pocketgames", "pokeelite", "pokegeodude", "pokestorm",
     "tcgdistro",
 }
-WATCH_ONLY_SHOP_IDS = {
-    "tcgdistro", "catchyourcards", "pocketgames", "cherrytcg",
-    "kaufland", "galaxus", "lootcave",
-}
+WATCH_ONLY_SHOP_IDS = set()
 monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
 if hasattr(run_monitor_v4, "ALL_CONFIGURED_SHOP_IDS"):
     run_monitor_v4.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
@@ -249,6 +246,22 @@ def _send_new_preorder_alerts(before, after):
 
 def _enrich_status_file():
     status = monitor.load_status()
+
+    # Hard cleanup: retired shops must leave no stale status or product records.
+    shops = status.get("shops", {})
+    if isinstance(shops, dict):
+        status["shops"] = {
+            shop_id: entry for shop_id, entry in shops.items()
+            if shop_id not in RETIRED_SHOP_IDS
+        }
+
+    products = status.get("products", {})
+    if isinstance(products, dict):
+        status["products"] = {
+            url: product for url, product in products.items()
+            if product.get("shop_id") not in RETIRED_SHOP_IDS
+        }
+
     enriched, rejected = product_catalog.enrich_status(status)
     monitor.save_status(enriched)
     meta = enriched.get("catalog_meta", {})
