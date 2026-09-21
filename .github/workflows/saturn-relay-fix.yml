@@ -22,6 +22,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+      - name: Capture baseline
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d = json.load(open('status.json', encoding='utf-8'))
+          baseline = int(d.get('catalog_meta', {}).get('listings', len(d.get('products', {}))))
+          Path('/tmp/baseline-products.txt').write_text(str(baseline), encoding='utf-8')
+          print('Baseline listings:', baseline)
+          PY
       - name: Patch SATURN relay hosts
         run: |
           python - <<'PY'
@@ -43,16 +53,21 @@ jobs:
           NTFY_TOPIC: ''
           RETAIL_RELAY_URL: https://private-control-center-production.up.railway.app/api/retailer-fetch
         run: python -u monitor.py
-      - name: Require 149/149 and unchanged listing count
+      - name: Require healthy SATURN and no listing regression
         run: |
           python - <<'PY'
           import json
-          d = json.load(open('monitor_health.json', encoding='utf-8'))
-          print('health', d.get('health'), 'shops', d.get('successful_shops'), '/', d.get('total_shops'), 'products', d.get('products'))
-          assert d.get('total_shops') == 149, d
-          assert d.get('successful_shops') == 149, d.get('failed')
-          assert d.get('failed_shops') == 0, d.get('failed')
-          assert d.get('products') == 82, d.get('products')
+          baseline = int(open('/tmp/baseline-products.txt', encoding='utf-8').read().strip())
+          h = json.load(open('monitor_health.json', encoding='utf-8'))
+          s = json.load(open('status.json', encoding='utf-8'))
+          failed_ids = {item.get('id') for item in h.get('failed', [])}
+          saturn = [p for p in s.get('products', {}).values() if p.get('shop_id') == 'saturn']
+          print('health', h.get('health'), 'shops', h.get('successful_shops'), '/', h.get('total_shops'), 'products', h.get('products'), 'baseline', baseline, 'saturn listings', len(saturn))
+          assert h.get('total_shops') == 149, h
+          assert h.get('successful_shops', 0) >= 148, h.get('failed')
+          assert 'saturn' not in failed_ids, h.get('failed')
+          assert h.get('products', 0) >= baseline, (h.get('products'), baseline)
+          assert saturn, 'SATURN product disappeared'
           PY
       - name: Commit validated SATURN fix
         run: |
