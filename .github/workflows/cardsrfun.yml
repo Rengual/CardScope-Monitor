@@ -60,6 +60,9 @@ jobs:
         run: |
           set -e
           cp status.json /tmp/monitor-run-status.json
+          if [[ -f monitor_health.json ]]; then
+            cp monitor_health.json /tmp/monitor-health.json
+          fi
           git config user.name "Pokémon 30th Monitor"
           git config user.email "actions@github.com"
 
@@ -91,11 +94,14 @@ jobs:
         if: always()
         run: |
           set -e
-          if [[ ! -f monitor_health.json ]]; then
+          if [[ -f /tmp/monitor-health.json ]]; then
+            cp /tmp/monitor-health.json monitor_health.json
+          elif [[ ! -f monitor_health.json ]]; then
             echo "monitor_health.json fehlt; nichts zu speichern."
             exit 0
+          else
+            cp monitor_health.json /tmp/monitor-health.json
           fi
-          cp monitor_health.json /tmp/monitor-health.json
           git config user.name "Pokémon 30th Monitor"
           git config user.email "actions@github.com"
 
