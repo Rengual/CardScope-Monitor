@@ -8,6 +8,7 @@ on:
     paths:
       - "product_catalog.py"
       - "test_product_catalog.py"
+      - "test_monitor_structure.py"
       - "catalog_audit.py"
       - "monitor.py"
       - "monitor_engine.py"
@@ -30,8 +31,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Produktkatalog testen
-        run: python -m unittest -v test_product_catalog.py
+      - name: Test-Abhängigkeiten installieren
+        run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+
+      - name: Produktkatalog und Monitor-Struktur testen
+        run: python -m unittest -v test_product_catalog.py test_monitor_structure.py
 
       - name: Bestehenden Datenbestand prüfen
         run: python -u catalog_audit.py
