@@ -1,10 +1,19 @@
 from pathlib import Path
 import runpy
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
 # Apply the validated structural migration first.
 runpy.run_path(str(ROOT / "tools/cleanup_structure_v2.py"), run_name="__main__")
+
+# The GitHub Actions token may not modify workflow files. Keep that change out
+# of this action commit; it is applied separately through the GitHub connector.
+subprocess.run(
+    ["git", "checkout", "--", ".github/workflows/catalog-tests.yml"],
+    cwd=ROOT,
+    check=True,
+)
 
 # Normalize Shopify product identity consistently: locale and collection
 # prefixes do not identify different physical products.
