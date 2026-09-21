@@ -719,9 +719,17 @@ def variant_language(variant, option_names):
 
 
 def shopify_variant_state(url, page_html, soup, shop):
+    # Only Shopify-style product URLs expose the public <product>.js
+    # endpoint. Avoid two pointless network attempts on WooCommerce,
+    # PrestaShop, JTL and other retailers before parsing their HTML.
+    if "/products/" not in urlparse(url).path.lower():
+        return None
+
     product_js = url.rstrip("/") + ".js"
     try:
-        r = fetch(product_js, attempts=2)
+        # A failed JSON probe falls back to the already fetched HTML,
+        # so one attempt is enough and preserves product coverage.
+        r = fetch(product_js, attempts=1)
         obj = r.json()
     except Exception:
         return None
