@@ -14179,14 +14179,14 @@
     },
     "cardgameworld": {
       "failures": 0,
-      "last_success": 1789962411,
+      "last_success": 1789964517,
       "name": "Card Game World",
       "ok": true,
       "product_count": 4
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789964274,
+      "last_success": 1789964507,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 24
@@ -14207,7 +14207,7 @@
     },
     "cardtree": {
       "failures": 0,
-      "last_success": 1789962407,
+      "last_success": 1789964511,
       "name": "CardTree",
       "ok": true,
       "product_count": 0
@@ -14220,9 +14220,9 @@
       "product_count": 0
     },
     "catchyourcards": {
-      "failures": 82,
+      "failures": 83,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://catchyourcards.nl/type-spel/mini-tin/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://catchyourcards.nl/type-spel/mini-tin/ | https://catchyourcards-nl.translate.goog/type-spel/mini-tin/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://catchyourcards-nl.translate.goog/type-spel/mini-tin/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
-      "last_failure": 1789962401,
+      "last_failure": 1789964502,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0,
@@ -14243,9 +14243,9 @@
       "product_count": 0
     },
     "cherrytcg": {
-      "failures": 39,
+      "failures": 40,
       "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 423); reader fallbacks failed: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon: 403 Client Error: Forbidden for url: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon | https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 423 Client Error: Locked for url: https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en)",
-      "last_failure": 1789962402,
+      "last_failure": 1789964506,
       "name": "CherryTCG",
       "ok": false,
       "product_count": 0,
@@ -14392,9 +14392,9 @@
       "product_count": 0
     },
     "galaxus": {
-      "failures": 27,
+      "failures": 28,
       "last_error": "3/3 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789962403,
+      "last_failure": 1789964507,
       "last_success": 1789928393,
       "name": "Galaxus",
       "ok": false,
@@ -14528,9 +14528,9 @@
       "product_count": 0
     },
     "kaufland": {
-      "failures": 27,
+      "failures": 28,
       "last_error": "5/5 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789962401,
+      "last_failure": 1789964505,
       "last_success": 1789928390,
       "name": "Kaufland",
       "ok": false,
@@ -14594,9 +14594,9 @@
       "product_count": 0
     },
     "lootcave": {
-      "failures": 27,
+      "failures": 28,
       "last_error": "2/2 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789962402,
+      "last_failure": 1789964506,
       "last_success": 1789928392,
       "name": "Lootcave",
       "ok": false,
@@ -14668,7 +14668,7 @@
     },
     "mueller": {
       "failures": 0,
-      "last_success": 1789962398,
+      "last_success": 1789964502,
       "name": "MÜLLER",
       "ok": true,
       "product_count": 0
@@ -14681,9 +14681,9 @@
       "product_count": 0
     },
     "nettoonline": {
-      "failures": 27,
+      "failures": 28,
       "last_error": "4/4 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789962398,
+      "last_failure": 1789964503,
       "last_success": 1789928388,
       "name": "Netto Online",
       "ok": false,
@@ -14774,9 +14774,9 @@
       "product_count": 12
     },
     "pocketgames": {
-      "failures": 82,
+      "failures": 83,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789962405,
+      "last_failure": 1789964509,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0,
@@ -14820,7 +14820,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1789962392,
+      "last_success": 1789964497,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
@@ -15030,7 +15030,7 @@
     },
     "starzcollectibles": {
       "failures": 0,
-      "last_success": 1789962397,
+      "last_success": 1789964501,
       "name": "Starz Collectibles",
       "ok": true,
       "product_count": 0
@@ -15043,9 +15043,9 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 104,
+      "failures": 105,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789962406,
+      "last_failure": 1789964510,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0,
@@ -15060,7 +15060,7 @@
     },
     "tcglove": {
       "failures": 0,
-      "last_success": 1789962410,
+      "last_success": 1789964514,
       "name": "TcG Love",
       "ok": true,
       "product_count": 14
