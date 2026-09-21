@@ -353,7 +353,6 @@ def main():
     # Normalize first so URL cleanup cannot look like a new product. Then
     # migrate/filter the persisted state into catalog version 5 before change
     # detection, so removing an old false positive cannot trigger alerts.
-    run_monitor_v4._normalize_status_file()
     _enrich_status_file()
     before = monitor.load_status().get("products", {})
 
