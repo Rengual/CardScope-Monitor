@@ -1,0 +1,37 @@
+name: Netto relay maintenance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/netto-relay-maintenance.yml"
+      - "netto_relay_patch.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Apply relay patch
+        run: python netto_relay_patch.py
+      - name: Verify source
+        run: |
+          python -m py_compile monitor.py run_monitor_v5.py private_dashboard/app.py
+          grep -q 'netto-online.de' monitor.py
+          grep -q 'netto-online.de' private_dashboard/app.py
+      - name: Commit tested changes
+        run: |
+          git config user.name "Pokémon 30th Maintenance"
+          git config user.email "actions@github.com"
+          git add monitor.py run_monitor_v5.py private_dashboard/app.py
+          git commit -m "Recover Netto through private retailer relay"
+          git push origin main
