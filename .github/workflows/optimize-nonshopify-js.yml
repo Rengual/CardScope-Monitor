@@ -1,0 +1,113 @@
+name: Optimize Non-Shopify JS Probes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/optimize-nonshopify-js.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Python installieren
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Pakete installieren
+        run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+
+      - name: Sichere Optimierung anwenden
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path("monitor_engine.py")
+          text = path.read_text(encoding="utf-8")
+          old = '''def shopify_variant_state(url, page_html, soup, shop):
+              product_js = url.rstrip("/") + ".js"
+              try:
+                  r = fetch(product_js, attempts=2)
+                  obj = r.json()
+              except Exception:
+                  return None
+          '''
+          new = '''def shopify_variant_state(url, page_html, soup, shop):
+              # Only Shopify-style product URLs expose the public <product>.js
+              # endpoint. Avoid two pointless network attempts on WooCommerce,
+              # PrestaShop, JTL and other retailers before parsing their HTML.
+              if "/products/" not in urlparse(url).path.lower():
+                  return None
+
+              product_js = url.rstrip("/") + ".js"
+              try:
+                  # A failed JSON probe falls back to the already fetched HTML,
+                  # so one attempt is enough and preserves product coverage.
+                  r = fetch(product_js, attempts=1)
+                  obj = r.json()
+              except Exception:
+                  return None
+          '''
+          if old not in text:
+              raise SystemExit("shopify_variant_state anchor not found")
+          path.write_text(text.replace(old, new, 1), encoding="utf-8")
+          PY
+
+      - name: Syntax, Verhalten und Katalog testen
+        env:
+          NTFY_TOPIC: optimization-test
+        run: |
+          python -m py_compile monitor.py monitor_engine.py retailer_catalog.py product_catalog.py merge_status.py
+          python -m unittest -v test_product_catalog.py
+          python - <<'PY'
+          from bs4 import BeautifulSoup
+          import monitor_engine as engine
+          import monitor
+
+          ids = [shop["id"] for shop in monitor.monitor.SHOPS]
+          assert len(ids) == 151, len(ids)
+          assert len(ids) == len(set(ids)), "duplicate shop ids"
+
+          original_fetch = engine.fetch
+          def forbidden_fetch(*args, **kwargs):
+              raise AssertionError("non-Shopify URL must not probe .js")
+          engine.fetch = forbidden_fetch
+          try:
+              result = engine.shopify_variant_state(
+                  "https://example.test/product/pokemon-30th-celebration-etb",
+                  "<html></html>",
+                  BeautifulSoup("<html></html>", "html.parser"),
+                  {"id": "test", "name": "Test"},
+              )
+              assert result is None
+          finally:
+              engine.fetch = original_fetch
+
+          print(f"Safe optimization validation OK: {len(ids)} Shops")
+          PY
+
+      - name: Optimierung committen
+        run: |
+          set -e
+          git config user.name "Pokémon 30th Optimizer"
+          git config user.email "actions@github.com"
+          git add monitor_engine.py
+          git commit -m "Skip redundant non-Shopify JS probes"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
