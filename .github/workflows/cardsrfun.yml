@@ -53,7 +53,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RETAIL_RELAY_URL: https://private-control-center-production.up.railway.app/api/retailer-fetch
-        run: python -u run_monitor_v5.py
+        run: python -u monitor.py
 
       - name: Status konfliktfrei speichern
         if: steps.monitor.outcome == 'success'
