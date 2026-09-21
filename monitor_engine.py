@@ -1295,7 +1295,16 @@ def _install_prospects_layer():
 
 
     def _clean(url):
-        return str(url or "").split("#", 1)[0]
+        value = str(url or "").strip().replace("\\/", "/")
+        # Some retailer templates expose JSON-escaped absolute product URLs
+        # inside href attributes. After urljoin() this can look like
+        # https://shop/base/\"https://shop/product\". Prefer the embedded
+        # absolute URL and strip only transport escaping; keep query strings.
+        matches = re.findall(r"https?://[^\s\"'<>]+", value)
+        if len(matches) > 1:
+            value = matches[-1]
+        value = value.strip(" \t\r\n\\\"'")
+        return value.split("#", 1)[0]
 
 
     def _explicit_non_english(monitor, text):
