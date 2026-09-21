@@ -15,6 +15,10 @@ monitor = run_monitor_v4.monitor
 RETIRED_SHOP_IDS = {
     "spielwarenkroemer", "traderonline", "farmersshop", "vedes", "evocards",
     "hawaiicards", "duoshop", "keepseven", "fantasywelt",
+    # Removed because they do not run cleanly/reliably in the monitor.
+    "catchyourcards", "cherrytcg", "galaxus", "kaufland", "lootcave",
+    "nettoonline", "pocketgames", "pokeelite", "pokegeodude", "pokestorm",
+    "tcgdistro",
 }
 WATCH_ONLY_SHOP_IDS = {
     "tcgdistro", "catchyourcards", "pocketgames", "cherrytcg",
