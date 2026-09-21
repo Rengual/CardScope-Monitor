@@ -18,7 +18,7 @@ RETIRED_SHOP_IDS = {
 }
 WATCH_ONLY_SHOP_IDS = {
     "tcgdistro", "catchyourcards", "pocketgames", "cherrytcg",
-    "nettoonline", "kaufland", "galaxus", "lootcave",
+    "kaufland", "galaxus", "lootcave",
 }
 monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
 if hasattr(run_monitor_v4, "ALL_CONFIGURED_SHOP_IDS"):

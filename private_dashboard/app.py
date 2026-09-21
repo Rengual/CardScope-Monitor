@@ -24,7 +24,7 @@ OIDC_AUDIENCE = "pokemon-30th-control-center"
 ALLOWED_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "Rengual/Cardsrfun-monitor")
 JWKS = PyJWKClient("https://token.actions.githubusercontent.com/.well-known/jwks")
 
-RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de"}
+RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de"}
 RETAIL_RELAY_MAX_BYTES = 2_000_000
 RETAIL_RELAY_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
