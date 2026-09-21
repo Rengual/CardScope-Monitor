@@ -52,10 +52,11 @@ jobs:
         run: |
           git config user.name "Monitor Structure Cleanup"
           git config user.email "actions@github.com"
-          git add monitor.py monitor_engine.py retailer_catalog.py test_monitor_structure.py .github/workflows/catalog-tests.yml README.md
+          git add monitor.py monitor_engine.py retailer_catalog.py test_monitor_structure.py README.md
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
           git commit -m "Clean monitor structure and add regression tests"
+          git pull --rebase origin main
           git push origin main
