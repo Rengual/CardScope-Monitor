@@ -83,9 +83,8 @@ ALL_CONFIGURED_SHOP_IDS = _runtime_layer.ALL_CONFIGURED_SHOP_IDS
 
 runner = read("monitor.py")
 runner = runner.replace("import monitor_runtime as runtime", "import monitor_engine as engine")
-runner = runner.replace("monitor = runtime.monitor", "monitor = engine.monitor")
-runner = runner.replace("runtime.", "engine.")
-if "monitor_runtime" in runner or "runtime." in runner:
+runner = re.sub(r"\bruntime\b", "engine", runner)
+if "monitor_runtime" in runner or re.search(r"\bruntime\b", runner):
     raise RuntimeError("monitor.py still contains runtime-layer references")
 (ROOT / "monitor.py").write_text(runner, encoding="utf-8")
 
