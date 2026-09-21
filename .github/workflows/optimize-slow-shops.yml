@@ -1,0 +1,47 @@
+name: One-time slow shop optimization
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/optimize_slow_shops.py"
+      - ".github/workflows/optimize-slow-shops.yml"
+  workflow_dispatch:
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+      - name: Patch and validate
+        env:
+          NTFY_TOPIC: test
+        run: |
+          python tools/optimize_slow_shops.py
+          python -m py_compile monitor_engine.py monitor.py product_catalog.py
+          python -m unittest discover -p 'test_*.py'
+          python - <<'PY'
+          import monitor
+          shops = {shop['id']: shop for shop in monitor.monitor.SHOPS}
+          assert len(shops) == 149, len(shops)
+          assert shops['pokemonplug'].get('target_link_filter') is True
+          assert shops['tcgshop'].get('target_link_filter') is True
+          assert shops['tcgshop'].get('discovery_keyword_filter') is True
+          assert len(shops['tcgshop'].get('extra_discoveries', [])) == 1
+          print('validated 149 shops and targeted filters')
+          PY
+      - name: Commit optimization
+        run: |
+          git config user.name "Pokémon 30th Monitor"
+          git config user.email "actions@github.com"
+          git add monitor_engine.py
+          git commit -m "Optimize Pokemon Plug and TCGshop scans"
+          git push origin main
