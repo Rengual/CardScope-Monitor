@@ -21,7 +21,9 @@ jobs:
           python-version: "3.12"
 
       - name: Refactor anwenden
-        run: python maintenance_refactor.py
+        run: |
+          sed -i 's/public = public.replace("run_monitor_v4\\.", "runtime\\.")/public = public.replace("run_monitor_v4", "runtime")/' maintenance_refactor.py
+          python maintenance_refactor.py
 
       - name: Syntax und Katalogtests
         env:
