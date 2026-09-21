@@ -6,7 +6,7 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
       "franchise": "POKEMON",
       "language": "EN",
-      "listing_count": 49,
+      "listing_count": 48,
       "listings": [
         {
           "available": false,
@@ -553,18 +553,6 @@
           "official_variant": "STANDARD",
           "pack_quantity": 1,
           "packaging": "SINGLE",
-          "price": "14.90",
-          "shop": "TCG Fundgrube",
-          "shop_id": "tcgfundgrube",
-          "state": "OUT_OF_STOCK",
-          "title": "Pokemon - 30th Anniversary First Partner Card Set (Vol. 1) - CH",
-          "url": "https://tcg-fundgrube.de/products/pokemon-fatale-flammen-top-trainer-box-ch"
-        },
-        {
-          "available": false,
-          "official_variant": "STANDARD",
-          "pack_quantity": 1,
-          "packaging": "SINGLE",
           "price": "179.99",
           "shop": "Variety Cards",
           "shop_id": "varietycards",
@@ -604,11 +592,11 @@
       "sealed": true,
       "set_id": "pokemon-tcg-30th-celebration",
       "set_name": "Pokémon TCG: 30th Celebration",
-      "shop_count": 33,
+      "shop_count": 32,
       "state_counts": {
         "COMING_SOON": 7,
         "IN_STOCK": 7,
-        "OUT_OF_STOCK": 30,
+        "OUT_OF_STOCK": 29,
         "PREORDER": 2,
         "UNKNOWN": 3
       },
@@ -1153,18 +1141,6 @@
             "state": "OUT_OF_STOCK",
             "title": "Pokemon - 30th Celebration Elite Trainer Box ETB Case (EN)",
             "url": "https://sealedcardzz.com/products/pre-order-pokemon-30th-celebration-elite-trainer-box-etb-en-kopie"
-          },
-          {
-            "available": false,
-            "official_variant": "STANDARD",
-            "pack_quantity": 1,
-            "packaging": "SINGLE",
-            "price": "14.90",
-            "shop": "TCG Fundgrube",
-            "shop_id": "tcgfundgrube",
-            "state": "OUT_OF_STOCK",
-            "title": "Pokemon - 30th Anniversary First Partner Card Set (Vol. 1) - CH",
-            "url": "https://tcg-fundgrube.de/products/pokemon-fatale-flammen-top-trainer-box-ch"
           },
           {
             "available": false,
@@ -2719,11 +2695,11 @@
   },
   "catalog_meta": {
     "canonical_products": 3,
-    "listings": 109,
+    "listings": 108,
     "official_families_present": 3,
     "official_family_count": 3,
     "official_whitelist": true,
-    "rejected_products": 0,
+    "rejected_products": 1,
     "version": 6
   },
   "products": {
@@ -4402,31 +4378,6 @@
       "title": "Pokemon - 30th Celebration Elite Trainer Box ETB Case (EN)",
       "url": "https://sealedcardzz.com/products/pre-order-pokemon-30th-celebration-elite-trainer-box-etb-en-kopie"
     },
-    "https://tcg-fundgrube.de/products/pokemon-fatale-flammen-top-trainer-box-ch": {
-      "available": false,
-      "canonical_id": "p30-elite-trainer-box",
-      "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
-      "catalog_version": 6,
-      "franchise": "POKEMON",
-      "identity_core": "standard",
-      "language": "EN",
-      "official_product": true,
-      "official_product_id": "ELITE_TRAINER_BOX",
-      "official_product_name": "Elite Trainer Box",
-      "official_variant": "STANDARD",
-      "pack_quantity": 1,
-      "packaging": "SINGLE",
-      "price": "14.90",
-      "product_type": "ELITE_TRAINER_BOX",
-      "sealed": true,
-      "set_id": "pokemon-tcg-30th-celebration",
-      "set_name": "Pokémon TCG: 30th Celebration",
-      "shop": "TCG Fundgrube",
-      "shop_id": "tcgfundgrube",
-      "state": "OUT_OF_STOCK",
-      "title": "Pokemon - 30th Anniversary First Partner Card Set (Vol. 1) - CH",
-      "url": "https://tcg-fundgrube.de/products/pokemon-fatale-flammen-top-trainer-box-ch"
-    },
     "https://tcg-love.de/30th-celebration-ultra-premium-collection-day-pikachu-ex-espeon-ex-english/": {
       "available": false,
       "canonical_id": "p30-ultra-premium-collection",
@@ -5633,7 +5584,7 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789971437,
+      "last_success": 1789971985,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 6
@@ -6238,7 +6189,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1789971167,
+      "last_success": 1789971991,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
@@ -6477,7 +6428,7 @@
       "last_failure": 1789971527,
       "name": "TCG Fundgrube",
       "ok": false,
-      "product_count": 1
+      "product_count": 0
     },
     "tcglove": {
       "failures": 0,
