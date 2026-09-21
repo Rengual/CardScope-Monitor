@@ -1,17 +1,18 @@
 import os
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import german_prospects
-from retail_prospects_registry import (
-    ALL_PROSPECTS,
-    DEGRADED_PROSPECT_IDS as REGISTRY_DEGRADED_IDS,
-    DIRECT_SEEDS,
-)
+import monitor_retail as run_monitor_v3
 
 
-# Load every retailer batch through one registry. Duplicate IDs are already
+monitor = run_monitor_v3.monitor
+BLOCKED = set(run_monitor_v3.BLOCKED)
 DEGRADED_PROSPECT_IDS = set(run_monitor_v3.DEGRADED_PROSPECT_IDS)
 PROSPECT_IDS = set(german_prospects.PROSPECT_IDS)
+ALL_CONFIGURED_SHOP_IDS = {shop["id"] for shop in monitor.SHOPS}
+
+
+def _canonical_product_url(url):
+    return run_monitor_v3.clean_url(url)
 
 
 def _apply_mode(mode):
