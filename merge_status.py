@@ -1,11 +1,13 @@
 import json
+import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import product_catalog
 
 
-RETIRED_SHOP_IDS = {"squarecard", "spielwarenkroemer", "traderonline", "farmersshop", "vedes", "evocards", "hawaiicards", "duoshop", "keepseven", "fantasywelt"}
+RETIRED_SHOP_IDS = {'tcgdistro', 'lootcave', 'pokegeodude', 'cardgameworld', 'cherrytcg', 'vedes', 'keepseven', 'duoshop', 'nettoonline', 'fantasywelt', 'kaufland', 'hawaiicards', 'pocketgames', 'pokestorm', 'farmersshop', 'pokeelite', 'traderonline', 'spielwarenkroemer', 'squarecard', 'mueller', 'evocards', 'galaxus', 'catchyourcards'}
 
 
 def load(path):
@@ -28,17 +30,40 @@ def shop_stamp(entry):
     return max(values, default=-1)
 
 
+def canonical_product_url(url):
+    clean = str(url or "").split("?", 1)[0].split("#", 1)[0]
+    if not clean:
+        return clean
+    parts = urlsplit(clean)
+    path = parts.path
+    lower = path.lower()
+    marker = "/products/"
+    if marker in lower:
+        marker_index = lower.index(marker)
+        prefix = path[:marker_index]
+        handle_path = path[marker_index:]
+        locale_match = re.match(r"^/([a-z]{2}(?:-[a-z]{2})?)/", prefix, re.I)
+        locale_prefix = f"/{locale_match.group(1)}" if locale_match else ""
+        path = locale_prefix + handle_path
+    return urlunsplit((parts.scheme, parts.netloc, path, "", ""))
+
+
 def products_by_shop(status):
     grouped = {}
     unowned = {}
     for url, product in status.get("products", {}).items():
         if not isinstance(product, dict):
             continue
-        shop_id = product.get("shop_id")
+        canonical_url = canonical_product_url(product.get("url") or url)
+        if not canonical_url:
+            continue
+        normalized = dict(product)
+        normalized["url"] = canonical_url
+        shop_id = normalized.get("shop_id")
         if shop_id:
-            grouped.setdefault(shop_id, {})[url] = product
+            grouped.setdefault(shop_id, {})[canonical_url] = normalized
         else:
-            unowned[url] = product
+            unowned[canonical_url] = normalized
     return grouped, unowned
 
 

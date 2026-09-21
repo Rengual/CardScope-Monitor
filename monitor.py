@@ -18,7 +18,7 @@ RETIRED_SHOP_IDS = {
     # Removed because they do not run cleanly/reliably in the monitor.
     "catchyourcards", "cherrytcg", "galaxus", "kaufland", "lootcave",
     "nettoonline", "pocketgames", "pokeelite", "pokegeodude", "pokestorm",
-    "tcgdistro",
+    "tcgdistro", "mueller", "cardgameworld",
 }
 WATCH_ONLY_SHOP_IDS = set()
 monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
@@ -158,7 +158,11 @@ def _process_shop_with_health(shop, shop_old, known_product_urls=None):
         if enriched is None:
             rejected.append(product)
             continue
-        enriched_products[url] = enriched
+        canonical_url = _canonical_product_url(enriched.get("url") or url)
+        if not canonical_url:
+            continue
+        enriched["url"] = canonical_url
+        enriched_products[canonical_url] = enriched
     if rejected:
         for product in rejected:
             print(
@@ -263,10 +267,17 @@ def _enrich_status_file():
 
     products = status.get("products", {})
     if isinstance(products, dict):
-        status["products"] = {
-            url: product for url, product in products.items()
-            if product.get("shop_id") not in RETIRED_SHOP_IDS
-        }
+        normalized_products = {}
+        for url, product in products.items():
+            if not isinstance(product, dict) or product.get("shop_id") in RETIRED_SHOP_IDS:
+                continue
+            canonical_url = _canonical_product_url(product.get("url") or url)
+            if not canonical_url:
+                continue
+            normalized = dict(product)
+            normalized["url"] = canonical_url
+            normalized_products[canonical_url] = normalized
+        status["products"] = normalized_products
 
     enriched, rejected = product_catalog.enrich_status(status)
     monitor.save_status(enriched)
