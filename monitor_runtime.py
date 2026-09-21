@@ -16,7 +16,7 @@ def _load_all_prospects():
     root = Path(__file__).resolve().parent
     waves = sorted(
         root.glob("retail_prospects_wave*.py"),
-        key=lambda path: int(re.search(r"wave(\\d+)$", path.stem).group(1)),
+        key=lambda path: int(re.search(r"wave(\d+)$", path.stem).group(1)),
     )
     modules.extend(path.stem for path in waves)
 
