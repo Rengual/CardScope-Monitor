@@ -62,6 +62,12 @@ class MonitorStructureTests(unittest.TestCase):
         finally:
             engine.monitor.fetch = original_fetch
 
+    def test_targeted_retailer_optimizations_are_configured(self):
+        shops = {shop["id"]: shop for shop in runner.monitor.SHOPS}
+        self.assertTrue(shops["saturn"].get("listing_only"))
+        for shop_id in ("cardcorner", "bazaarofmagic", "lichcards", "danihagebeuk", "kingcards"):
+            self.assertTrue(shops[shop_id].get("target_link_filter"), shop_id)
+
     def test_engine_import_does_not_require_ntfy_secret(self):
         env = os.environ.copy()
         env.pop("NTFY_TOPIC", None)
