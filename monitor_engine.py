@@ -34,7 +34,7 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 
-RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de"}
+RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de", "mueller.de", "www.mueller.de", "cardgameworld.be", "www.cardgameworld.be"}
 RETAIL_RELAY_AUDIENCE = "pokemon-30th-control-center"
 
 
