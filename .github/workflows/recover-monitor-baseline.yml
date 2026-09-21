@@ -1,0 +1,37 @@
+name: Recover Monitor Baseline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/recover-monitor-baseline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Letzten guten Monitorstand wiederherstellen
+        run: |
+          set -e
+          git checkout a163be7dd490471676056cd84b1ea9c6ac668ccf -- monitor_engine.py status.json monitor_health.json
+          git config user.name "Pokémon 30th Recovery"
+          git config user.email "actions@github.com"
+          git add monitor_engine.py status.json monitor_health.json
+          git commit -m "Restore known-good monitor baseline"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
