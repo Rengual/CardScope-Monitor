@@ -1,0 +1,63 @@
+name: One-time SATURN relay validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/saturn-relay-fix.yml'
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+      - name: Patch SATURN relay hosts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('monitor_engine.py')
+          s = p.read_text(encoding='utf-8')
+          old = 'RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de"}'
+          new = 'RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de", "saturn.de", "www.saturn.de", "mediamarkt.de", "www.mediamarkt.de"}'
+          if old not in s:
+              raise SystemExit('expected relay host line not found')
+          p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          PY
+      - name: Regression tests
+        run: python -m unittest discover -p 'test_*.py'
+      - name: Full monitor validation
+        env:
+          MONITOR_MODE: full
+          MONITOR_MAX_SECONDS: '270'
+          NTFY_TOPIC: ''
+          RETAIL_RELAY_URL: https://private-control-center-production.up.railway.app/api/retailer-fetch
+        run: python -u monitor.py
+      - name: Require 149/149 and unchanged listing count
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open('monitor_health.json', encoding='utf-8'))
+          print('health', d.get('health'), 'shops', d.get('successful_shops'), '/', d.get('total_shops'), 'products', d.get('products'))
+          assert d.get('total_shops') == 149, d
+          assert d.get('successful_shops') == 149, d.get('failed')
+          assert d.get('failed_shops') == 0, d.get('failed')
+          assert d.get('products') == 82, d.get('products')
+          PY
+      - name: Commit validated SATURN fix
+        run: |
+          git config user.name 'Monitor Maintenance'
+          git config user.email 'actions@github.com'
+          git add monitor_engine.py
+          git commit -m 'Use retail relay for SATURN and MediaMarkt'
+          git push origin main
