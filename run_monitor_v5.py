@@ -112,6 +112,7 @@ run_monitor_v4._canonical_product_url = _canonical_product_url_v5
 # ---------------------------------------------------------------------------
 _detail_lock = threading.Lock()
 _detail_stats = {}
+_shop_timings = {}
 _base_inspect_product = monitor.inspect_product
 
 
@@ -141,6 +142,7 @@ _base_process_shop = monitor.process_shop
 
 def _process_shop_with_health(shop, shop_old, known_product_urls=None):
     shop_id = shop.get("id", "")
+    started_at = time.monotonic()
     with _detail_lock:
         _detail_stats[shop_id] = {"attempts": 0, "failures": 0}
 
@@ -213,6 +215,10 @@ def _process_shop_with_health(shop, shop_old, known_product_urls=None):
         else:
             result["status"].pop("watch_only", None)
 
+    elapsed_ms = int((time.monotonic() - started_at) * 1000)
+    with _detail_lock:
+        _shop_timings[shop_id] = elapsed_ms
+    print(f"[{shop.get('name', shop_id)}] LAUFZEIT: {elapsed_ms / 1000:.2f}s")
     return result
 
 
@@ -326,6 +332,11 @@ def _write_health(mode, process_error=None):
         "catalog_products": len(status.get("catalog", {})),
         "failed": failed,
         "process_error": str(process_error or ""),
+        "shop_timings_ms": dict(sorted(_shop_timings.items(), key=lambda item: item[1], reverse=True)),
+        "slowest_shops": [
+            {"id": shop_id, "duration_ms": duration}
+            for shop_id, duration in sorted(_shop_timings.items(), key=lambda item: item[1], reverse=True)[:20]
+        ],
     }
     HEALTH_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
