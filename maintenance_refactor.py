@@ -88,7 +88,7 @@ write("monitor_fallbacks.py", fallbacks)
 
 public = read("monitor.py")
 public = public.replace("import monitor_runtime as run_monitor_v4", "import monitor_runtime as runtime")
-public = public.replace("run_monitor_v4.", "runtime.")
+public = public.replace("run_monitor_v4", "runtime")
 public = public.replace("_base_v4_main", "_base_main")
 public = public.replace("_canonical_product_url_v5", "_canonical_product_url")
 public = public.replace("# PREORDER alerts: V4 already alerts when an existing product transitions to\n# PREORDER. V5 adds the missing case: a completely new product first appears\n", "# PREORDER alerts: existing transitions are handled by the base monitor; this\n# adds the missing case where a completely new product first appears\n")
