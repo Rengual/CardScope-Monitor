@@ -5505,31 +5505,6 @@
       "title": "Vorbestellung Pokemon 30Th Celebration Ultra Premium Collection Umbreon",
       "url": "https://bayoupokefamily.com/products/vorbestellung-pokemon-30th-celebration-ultra-premium-collection-umbreon?variant=65521298473309&_pos=9&_sid=5a8c36c5d&_ss=r"
     },
-    "https://cardgameworld.be/en/home/2981-pokemon-30th-celebration-elite-trainer-box-eng-0196214144828.html": {
-      "available": true,
-      "canonical_id": "p30-elite-trainer-box",
-      "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
-      "catalog_version": 6,
-      "franchise": "POKEMON",
-      "identity_core": "standard",
-      "language": "EN",
-      "official_product": true,
-      "official_product_id": "ELITE_TRAINER_BOX",
-      "official_product_name": "Elite Trainer Box",
-      "official_variant": "STANDARD",
-      "pack_quantity": 1,
-      "packaging": "SINGLE",
-      "price": "199.95",
-      "product_type": "ELITE_TRAINER_BOX",
-      "sealed": true,
-      "set_id": "pokemon-tcg-30th-celebration",
-      "set_name": "Pokémon TCG: 30th Celebration",
-      "shop": "Card Game World",
-      "shop_id": "cardgameworld",
-      "state": "IN_STOCK",
-      "title": "Pokémon 30th Celebration - Elite Trainer Box - ENG",
-      "url": "https://cardgameworld.be/en/home/2981-pokemon-30th-celebration-elite-trainer-box-eng-0196214144828.html"
-    },
     "https://cardsrfun.de/en/collections/30th-celebration/products/30th-celebration-elite-trainer-box": {
       "available": false,
       "canonical_id": "p30-elite-trainer-box",
@@ -10361,14 +10336,6 @@
       "ok": true,
       "product_count": 0
     },
-    "cardgameworld": {
-      "failures": 16,
-      "last_error": "16/16 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789981967,
-      "name": "Card Game World",
-      "ok": false,
-      "product_count": 1
-    },
     "cardsrfun": {
       "failures": 0,
       "last_success": 1789981895,
@@ -10801,14 +10768,6 @@
       "last_success": 1789981929,
       "name": "MUCollectibles",
       "ok": true,
-      "product_count": 0
-    },
-    "mueller": {
-      "failures": 17,
-      "last_error": "Müller Reader-Fallback nicht erreichbar (direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://www.mueller.de/b/pokemon/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://www.mueller.de/b/pokemon/; retail relay failed: 400 Client Error: Bad Request for url: https://private-control-center-production.up.railway.app/api/retailer-fetch)",
-      "last_failure": 1789981903,
-      "name": "MÜLLER",
-      "ok": false,
       "product_count": 0
     },
     "nakamastore": {

@@ -9,18 +9,7 @@
   "success_ratio": 0.9868,
   "products": 206,
   "catalog_products": 3,
-  "failed": [
-    {
-      "id": "mueller",
-      "name": "MÜLLER",
-      "error": "Müller Reader-Fallback nicht erreichbar (direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://www.mueller.de/b/pokemon/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://www.mueller.de/b/pokemon/; retail relay failed: 400 Client Error: Bad Request for url: https://private-control-center-production.up.railway.app/api/retailer-fetch)"
-    },
-    {
-      "id": "cardgameworld",
-      "name": "Card Game World",
-      "error": "16/16 gefundene Produktseiten konnten nicht geprüft werden"
-    }
-  ],
+  "failed": [],
   "process_error": "",
   "shop_timings_ms": {
     "pokemonplug": 62279,
@@ -42,7 +31,6 @@
     "fantasiacards": 26581,
     "pokesynek": 23460,
     "amazingtoys": 22984,
-    "cardgameworld": 22517,
     "pokecado": 22369,
     "bayoupokefamily": 22347,
     "elitcg": 22021,
@@ -126,7 +114,6 @@
     "pokeice": 5764,
     "saturn": 5731,
     "cardtree": 5666,
-    "mueller": 5630,
     "lakecards": 5456,
     "rofu": 5397,
     "neweratcg": 5192,
@@ -251,10 +238,6 @@
     {
       "id": "amazingtoys",
       "duration_ms": 22984
-    },
-    {
-      "id": "cardgameworld",
-      "duration_ms": 22517
     }
   ]
 }

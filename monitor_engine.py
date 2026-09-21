@@ -34,7 +34,7 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 
-RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de", "mueller.de", "www.mueller.de", "cardgameworld.be", "www.cardgameworld.be"}
+RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de"}
 RETAIL_RELAY_AUDIENCE = "pokemon-30th-control-center"
 
 
@@ -1110,133 +1110,79 @@ def _install_prospects_layer():
     from bs4 import BeautifulSoup
 
 
-    PROSPECTS = [
-        {
-            "id": "cardbuddys",
-            "name": "CardBuddys",
-            "base": "https://cardbuddys.de",
-            "discovery": "/search?q=30th&type=product",
-            "prospect_discoveries": [
-                {"path": "/search?q=30th&type=product"},
-                {"path": "/collections/pokemon"},
-                {"path": "/collections/pokemon-boxen"},
-                {"path": "/collections/pokemon-displays-booster"},
-            ],
-        },
-        {
-            "id": "pokeherze",
-            "name": "PokeHerze",
-            "base": "https://pokeherze.de",
-            "discovery": "/collections/pokemon-englisch",
-            "prospect_discoveries": [
-                {"path": "/collections/pokemon-englisch", "english": True},
-                {"path": "/collections/booster-englisch", "english": True},
-                {"path": "/search?q=30th&type=product"},
-            ],
-        },
-        {
-            "id": "cardcosmos",
-            "name": "cardcosmos",
-            "base": "https://cardcosmos.de",
-            "discovery": "/collections/pokemon-karten-englisch",
-            "prospect_discoveries": [
-                {"path": "/collections/pokemon-karten-englisch", "english": True},
-                {"path": "/search?q=30th&type=product"},
-            ],
-        },
-        {
-            "id": "eternalgame",
-            "name": "EternalGame",
-            "base": "https://eternalgame.de",
-            "discovery": "/collections/pokemon-collections-englisch",
-            "prospect_discoveries": [
-                {"path": "/collections/pokemon-collections-englisch", "english": True},
-                {"path": "/search?q=30th&type=product"},
-            ],
-        },
-        {
-            "id": "magicfeel",
-            "name": "Magic Feel",
-            "base": "https://www.magic-feel.de",
-            "discovery": "/pokemon/",
-            "prospect_discoveries": [
-                {"path": "/pokemon/"},
-                {"path": "/search?sSearch=30th"},
-            ],
-        },
-        {
-            "id": "gatetothegames",
-            "name": "Gate to the Games",
-            "base": "https://www.gate-to-the-games.de",
-            "discovery": "/Pokemon-Karten/Pokemon-Sammelkarten/",
-            "prospect_discoveries": [
-                {"path": "/Pokemon-Karten/Pokemon-Sammelkarten/"},
-                {"path": "/Pokemon-Karten/Pokemon-Displays/"},
-                {"path": "/Pokemon-Karten/Pokemon-Booster/"},
-                {"path": "/Pokemon-Karten/Sonderboxen/"},
-                {"path": "/Pokemon-Karten/Pokemon-Tin-Boxen/"},
-            ],
-        },
-        {
-            "id": "traderonline",
-            "name": "Trader-Online",
-            "base": "https://trader-online.de",
-            "discovery": "/en/world-of-pokemon/",
-            "prospect_discoveries": [
-                {"path": "/en/world-of-pokemon/"},
-                {"path": "/en/search?sSearch=30th"},
-            ],
-        },
-        {
-            "id": "pokeice",
-            "name": "PokeIce",
-            "base": "https://pokeice.com",
-            "discovery": "/shop-pokemon/",
-            "prospect_discoveries": [
-                {"path": "/shop-pokemon/"},
-                {"path": "/?s=30th&post_type=product"},
-            ],
-        },
-        {
-            "id": "farmersshop",
-            "name": "Farmers Shop",
-            "base": "https://farmers-shop.de",
-            "discovery": "/SAMMELKARTEN-STICKER",
-            "prospect_discoveries": [
-                {"path": "/SAMMELKARTEN-STICKER"},
-                {"path": "/?qs=30th"},
-            ],
-        },
-        {
-            "id": "vedes",
-            "name": "VEDES",
-            "base": "https://www.vedes.com",
-            "discovery": "/m/pokemon-sammelkarten",
-            "prospect_discoveries": [
-                {"path": "/m/pokemon-sammelkarten"},
-            ],
-        },
-        {
-            "id": "smythstoys",
-            "name": "Smyths Toys",
-            "base": "https://www.smythstoys.com",
-            "discovery": "/de/de-de/spielzeug/action-spielzeug/pokemon/pokemon-karten/c/SM1001012002",
-            "prospect_discoveries": [
-                {"path": "/de/de-de/spielzeug/action-spielzeug/pokemon/pokemon-karten/c/SM1001012002"},
-            ],
-        },
-        {
-            "id": "lotticards",
-            "name": "LottiCards",
-            "base": "https://www.lotticards.de",
-            "discovery": "/pokemon-sammelkarten",
-            "prospect_discoveries": [
-                {"path": "/pokemon-sammelkarten"},
-                {"path": "/Bestseller__englische-karten", "english": True},
-                {"path": "/?qs=30th"},
-            ],
-        },
-    ]
+    PROSPECTS = [{'id': 'cardbuddys',
+      'name': 'CardBuddys',
+      'base': 'https://cardbuddys.de',
+      'discovery': '/search?q=30th&type=product',
+      'prospect_discoveries': [{'path': '/search?q=30th&type=product'},
+                               {'path': '/collections/pokemon'},
+                               {'path': '/collections/pokemon-boxen'},
+                               {'path': '/collections/pokemon-displays-booster'}]},
+     {'id': 'pokeherze',
+      'name': 'PokeHerze',
+      'base': 'https://pokeherze.de',
+      'discovery': '/collections/pokemon-englisch',
+      'prospect_discoveries': [{'path': '/collections/pokemon-englisch', 'english': True},
+                               {'path': '/collections/booster-englisch', 'english': True},
+                               {'path': '/search?q=30th&type=product'}]},
+     {'id': 'cardcosmos',
+      'name': 'cardcosmos',
+      'base': 'https://cardcosmos.de',
+      'discovery': '/collections/pokemon-karten-englisch',
+      'prospect_discoveries': [{'path': '/collections/pokemon-karten-englisch', 'english': True},
+                               {'path': '/search?q=30th&type=product'}]},
+     {'id': 'eternalgame',
+      'name': 'EternalGame',
+      'base': 'https://eternalgame.de',
+      'discovery': '/collections/pokemon-collections-englisch',
+      'prospect_discoveries': [{'path': '/collections/pokemon-collections-englisch', 'english': True},
+                               {'path': '/search?q=30th&type=product'}]},
+     {'id': 'magicfeel',
+      'name': 'Magic Feel',
+      'base': 'https://www.magic-feel.de',
+      'discovery': '/pokemon/',
+      'prospect_discoveries': [{'path': '/pokemon/'}, {'path': '/search?sSearch=30th'}]},
+     {'id': 'gatetothegames',
+      'name': 'Gate to the Games',
+      'base': 'https://www.gate-to-the-games.de',
+      'discovery': '/Pokemon-Karten/Pokemon-Sammelkarten/',
+      'prospect_discoveries': [{'path': '/Pokemon-Karten/Pokemon-Sammelkarten/'},
+                               {'path': '/Pokemon-Karten/Pokemon-Displays/'},
+                               {'path': '/Pokemon-Karten/Pokemon-Booster/'},
+                               {'path': '/Pokemon-Karten/Sonderboxen/'},
+                               {'path': '/Pokemon-Karten/Pokemon-Tin-Boxen/'}]},
+     {'id': 'traderonline',
+      'name': 'Trader-Online',
+      'base': 'https://trader-online.de',
+      'discovery': '/en/world-of-pokemon/',
+      'prospect_discoveries': [{'path': '/en/world-of-pokemon/'}, {'path': '/en/search?sSearch=30th'}]},
+     {'id': 'pokeice',
+      'name': 'PokeIce',
+      'base': 'https://pokeice.com',
+      'discovery': '/shop-pokemon/',
+      'prospect_discoveries': [{'path': '/shop-pokemon/'}, {'path': '/?s=30th&post_type=product'}]},
+     {'id': 'farmersshop',
+      'name': 'Farmers Shop',
+      'base': 'https://farmers-shop.de',
+      'discovery': '/SAMMELKARTEN-STICKER',
+      'prospect_discoveries': [{'path': '/SAMMELKARTEN-STICKER'}, {'path': '/?qs=30th'}]},
+     {'id': 'vedes',
+      'name': 'VEDES',
+      'base': 'https://www.vedes.com',
+      'discovery': '/m/pokemon-sammelkarten',
+      'prospect_discoveries': [{'path': '/m/pokemon-sammelkarten'}]},
+     {'id': 'smythstoys',
+      'name': 'Smyths Toys',
+      'base': 'https://www.smythstoys.com',
+      'discovery': '/de/de-de/spielzeug/action-spielzeug/pokemon/pokemon-karten/c/SM1001012002',
+      'prospect_discoveries': [{'path': '/de/de-de/spielzeug/action-spielzeug/pokemon/pokemon-karten/c/SM1001012002'}]},
+     {'id': 'lotticards',
+      'name': 'LottiCards',
+      'base': 'https://www.lotticards.de',
+      'discovery': '/pokemon-sammelkarten',
+      'prospect_discoveries': [{'path': '/pokemon-sammelkarten'},
+                               {'path': '/Bestseller__englische-karten', 'english': True},
+                               {'path': '/?qs=30th'}]}]
 
     PROSPECT_IDS = {shop["id"] for shop in PROSPECTS}
     DISCOVERED_ENGLISH = set()
@@ -2405,9 +2351,7 @@ def _install_retail_layer():
     PROSPECT_IDS = german_prospects.install(monitor)
 
     # Confirmed GitHub-runner problem shops. They are retried every 30 minutes
-    # instead of slowing down every five-minute scan. Müller is intentionally not
-    # here: its direct pages return 403 from GitHub, but the public reader fallback
-    # is confirmed to work for both category and product pages.
+    # instead of slowing down every five-minute scan.
     DEGRADED_PROSPECT_IDS = {
         "traderonline",
         "farmersshop",
@@ -2418,155 +2362,17 @@ def _install_retail_layer():
     BASE_DISCOVER_V3 = monitor.discover_product_links
     BASE_INSPECT_V3 = monitor.inspect_product
 
-    MUELLER_DISCOVERY_PATHS = [
-        "/b/pokemon/",
-        "/c/spielwaren/spiele-puzzles/sammelkarten/",
-    ]
-    MUELLER_ANNIVERSARY_RE = re.compile(
-        r"(?:\b30th\b|30th[-\s]?(?:anniversary|celebration)|\b30\s*jahre\b|30[-\s]?jahre|30\.\s*jahre|30\s*years)",
-        re.I,
-    )
-    MUELLER_SEALED_RE = re.compile(
-        r"(?:booster|display|box|collection|kollektion|tin|bundle|blister|elite\s*trainer|\betb\b|"
-        r"deck|ultra\s*premium|premium\s*collection|poster|binder|ordner|sticker|mini\s*tin|case)",
-        re.I,
-    )
-    MUELLER_TCG_RE = re.compile(r"(?:sammelkart|trading\s*card|\btcg\b)", re.I)
-
-
-    def _same_host(url, base):
-        a = urlparse(url).netloc.lower().removeprefix("www.")
-        b = urlparse(base).netloc.lower().removeprefix("www.")
-        return bool(a and a == b)
-
-
-    def _mueller_clean_url(url, base):
-        parsed = urlparse(url)
-        base_parsed = urlparse(base)
-        if parsed.netloc and parsed.netloc.lower().removeprefix("www.") == base_parsed.netloc.lower().removeprefix("www."):
-            query = f"?{parsed.query}" if parsed.query else ""
-            return f"{base_parsed.scheme}://{base_parsed.netloc}{parsed.path}{query}"
-        return url
-
-
-    def discover_with_mueller_reader(shop, known_product_urls=None):
-        if shop.get("id") != "mueller":
-            return BASE_DISCOVER_V3(shop, known_product_urls=known_product_urls)
-
-        links = {}
-        for known_url in known_product_urls or []:
-            if _same_host(known_url, shop["base"]):
-                links.setdefault(_mueller_clean_url(known_url, shop["base"]), "")
-
-        reachable = False
-        first_error = None
-        for path in MUELLER_DISCOVERY_PATHS:
-            source_url = urljoin(shop["base"], path)
-            try:
-                response = monitor.fetch(source_url, attempts=1, reader_fallback=True)
-                reachable = True
-            except Exception as exc:
-                if first_error is None:
-                    first_error = exc
-                continue
-
-            candidates = []
-            if getattr(response, "_reader_fallback", False):
-                candidates.extend(monitor.discovery_links_from_markdown(response.text))
-            else:
-                from bs4 import BeautifulSoup
-                soup = BeautifulSoup(response.text, "html.parser")
-                candidates.extend(
-                    (a.get("href", ""), monitor.normalized_text(a.get_text(" ", strip=True)))
-                    for a in soup.find_all("a", href=True)
-                )
-
-            for href, label in candidates:
-                # discovery_links_from_markdown returns (href, label); keep the same
-                # order for HTML candidates above.
-                context = f"{label} {href}"
-                if "pokemon" not in context.lower() and "pokémon" not in context.lower():
-                    continue
-                if not MUELLER_ANNIVERSARY_RE.search(context):
-                    continue
-                if not MUELLER_SEALED_RE.search(context):
-                    continue
-                candidate = _mueller_clean_url(urljoin(source_url, href), shop["base"])
-                if not _same_host(candidate, shop["base"]):
-                    continue
-                if "/p/" not in urlparse(candidate).path.lower():
-                    continue
-                links.setdefault(candidate, monitor.normalized_text(label))
-
-        if not reachable:
-            raise RuntimeError(f"Müller Reader-Fallback nicht erreichbar ({first_error})")
-        if not links:
-            print("Müller Reader-Fallback erreichbar – aktuell keine passenden EN-30th-Kandidaten gelistet")
-        else:
-            print(f"Müller Reader-Fallback: {len(links)} 30th-Kandidaten")
-        return links
-
-
-    def inspect_with_mueller_reader(shop, url, link_title):
-        # Gildis' 30th category page used to be retained as if it were a product.
+    def inspect_with_retail_guards(shop, url, link_title):
+        # Gildis' 30th category page is a collection, not a product.
         if shop.get("id") == "gildis":
             path = urlparse(url).path.rstrip("/").lower()
             if path == "/en/pokemon-tcg/30th-celebration":
                 return None
-
-        if shop.get("id") != "mueller":
-            return BASE_INSPECT_V3(shop, url, link_title)
-
-        response = monitor.fetch(url, attempts=1, reader_fallback=True)
-        text = monitor.normalized_text(response.text)
-        title = monitor.normalized_text(link_title)
-        if not title:
-            heading = re.search(r"(?:^|\n)#\s+([^\n]{4,250})", response.text)
-            if heading:
-                title = monitor.normalized_text(heading.group(1))
-        if not title:
-            slug = urlparse(url).path.rstrip("/").split("/")[-1]
-            title = monitor.normalized_text(slug.replace("-", " "))
-
-        context = f"{title} {url}"
-        if "pokemon" not in (context + " " + text).lower() and "pokémon" not in (context + " " + text).lower():
-            return None
-        if not MUELLER_ANNIVERSARY_RE.search(context):
-            return None
-        if not MUELLER_SEALED_RE.search(context):
-            return None
-        if not MUELLER_TCG_RE.search(f"{title} {text}"):
-            return None
-
-        # User wants English products only. Müller is a German storefront, so do
-        # not infer English from the page locale; require an explicit EN marker.
-        language_context = f"{title} " + " ".join(re.findall(
-            r"(?:sprache|language)\s*[:\-]?\s*.{0,60}", text, re.I
-        ))
-        if not monitor.is_english_context(language_context):
-            return None
-        if monitor.is_excluded_language(f"{title} {url}"):
-            return None
-
-        state = monitor.availability_from_text(text)
-        price = ""
-        m = re.search(r"(?:€\s*([0-9]+[.,][0-9]{2})|([0-9]+[.,][0-9]{2})\s*€)", text)
-        if m:
-            price = (m.group(1) or m.group(2)).replace(",", ".")
-
-        return {
-            "shop": shop["name"],
-            "shop_id": shop["id"],
-            "title": title,
-            "url": _mueller_clean_url(url, shop["base"]),
-            "state": state,
-            "available": state in {"IN_STOCK", "LOW_STOCK"},
-            "price": price,
-        }
+        return BASE_INSPECT_V3(shop, url, link_title)
 
 
-    monitor.discover_product_links = discover_with_mueller_reader
-    monitor.inspect_product = inspect_with_mueller_reader
+    monitor.discover_product_links = BASE_DISCOVER_V3
+    monitor.inspect_product = inspect_with_retail_guards
 
     return _types.SimpleNamespace(**locals())
 
