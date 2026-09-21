@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "tools/cleanup_structure_v2.py"
+      - "tools/cleanup_structure_v3.py"
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
       - name: Apply safe cleanup
         env:
           NTFY_TOPIC: structure-test
-        run: python -u tools/cleanup_structure_v2.py
+        run: python -u tools/cleanup_structure_v3.py
 
       - name: Compile
         env:
