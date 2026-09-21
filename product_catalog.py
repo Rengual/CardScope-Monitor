@@ -4,7 +4,7 @@ from collections import Counter
 from copy import deepcopy
 from urllib.parse import urlsplit, urlunsplit
 
-CATALOG_VERSION = 5
+CATALOG_VERSION = 6
 SET_ID = "pokemon-tcg-30th-celebration"
 SET_NAME = "Pokémon TCG: 30th Celebration"
 
@@ -13,52 +13,6 @@ SET_NAME = "Pokémon TCG: 30th Celebration"
 # these sealed retail families. Retailer-created bundles/cases are packaging
 # forms of these products, not additional catalog products.
 OFFICIAL_PRODUCTS = (
-    {
-        "id": "TECH_STICKER_COLLECTION",
-        "name": "Tech Sticker Collection",
-        "patterns": (
-            r"\btech[ -]?sticker[ -]?(?:collection|kollektionen?)\b",
-            r"\bsticker[ -]?(?:collection|kollektionen?)\b",
-            r"\btech[ -]?sticker[ -]?(?:blister|box)\b",
-        ),
-    },
-    {
-        "id": "TWO_PACK_BLISTER",
-        "name": "2-Pack Blister",
-        "patterns": (
-            r"\b(?:2|two)[ -]?(?:pack[ -]?)?blister\b",
-            r"\b2er[ -]?blister\b",
-            r"\b2[ -]?booster[ -]?blister\b",
-        ),
-    },
-    {
-        "id": "KNOCK_OUT_COLLECTION",
-        "name": "Knock Out Collection",
-        "patterns": (r"\bknock[ -]?out[ -]?(?:collection|kollektionen?)\b",),
-    },
-    {
-        "id": "BINDER_COLLECTION",
-        "name": "Binder Collection",
-        "patterns": (r"\bbinder[ -]?(?:collection|kollektionen?)\b",),
-    },
-    {
-        "id": "POSTER_COLLECTION",
-        "name": "Poster Collection",
-        "patterns": (
-            r"\bposter[ -]?(?:collection|kollektionen?)\b",
-            r"\bposter[ -]?box\b",
-        ),
-    },
-    {
-        "id": "EX_BOX",
-        "name": "Pokémon ex Box",
-        "patterns": (
-            r"\bex[ -]?box\b",
-            r"\bex[ -]?(?:collection|kollektionen?)\b",
-            r"\b(?:sylveon|greninja)[ -]?ex\b.*\bbox\b",
-            r"\bbox\b.*\b(?:sylveon|greninja)[ -]?ex\b",
-        ),
-    },
     {
         "id": "POKEMON_CENTER_ELITE_TRAINER_BOX",
         "name": "Pokémon Center Elite Trainer Box",
@@ -77,34 +31,6 @@ OFFICIAL_PRODUCTS = (
         ),
     },
     {
-        "id": "BOOSTER_BUNDLE",
-        "name": "Booster Bundle",
-        "patterns": (
-            r"\bbooster[ -]?bundles?\b",
-            r"\bboosterbundles?\b",
-            r"\bbundle[ -]?booster\b",
-        ),
-    },
-    {
-        "id": "MINI_TIN",
-        "name": "Mini Tin",
-        "patterns": (r"\bmini[ -]?tins?\b",),
-    },
-    {
-        "id": "BATTLE_DECK",
-        "name": "Battle Deck",
-        "patterns": (r"\bbattle[ -]?decks?\b",),
-    },
-    {
-        "id": "DITTO_PREMIUM_COLLECTION",
-        "name": "Ditto Premium Collection",
-        "patterns": (
-            r"\bditto\b.*\bpremium[ -]?(?:collection|kollektionen?)\b",
-            r"\bpremium[ -]?(?:collection|kollektionen?)\b.*\bditto\b",
-            r"\bditto[ -]?(?:collection|kollektionen?)\b",
-        ),
-    },
-    {
         "id": "ULTRA_PREMIUM_COLLECTION",
         "name": "Ultra-Premium Collection—Day & Night",
         "patterns": (
@@ -112,14 +38,6 @@ OFFICIAL_PRODUCTS = (
             r"\bupc\b",
             r"\bpremium[ -]?(?:collection|kollektionen?)\b.*\b(?:day|night|tag|nacht)\b",
             r"\b(?:day|night|tag|nacht)\b.*\bpremium[ -]?(?:collection|kollektionen?)\b",
-        ),
-    },
-    {
-        "id": "FIGURE_COLLECTION",
-        "name": "Figure Collection—Mew & Mewtwo",
-        "patterns": (
-            r"\bfigure[ -]?(?:collection|kollektionen?)\b",
-            r"\bfigur[ -]?(?:collection|kollektionen?)\b",
         ),
     },
 )
