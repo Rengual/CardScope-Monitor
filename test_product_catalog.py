@@ -54,6 +54,11 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertEqual(day["official_variant"], "DAY")
         self.assertEqual(night["official_variant"], "NIGHT")
 
+        espeon = catalog.canonical_identity("Pokemon 30th Celebration Ultra Premium Collection Espeon English")
+        umbreon = catalog.canonical_identity("Pokemon 30th Celebration Ultra Premium Collection Umbreon English")
+        self.assertEqual(espeon["official_variant"], "DAY")
+        self.assertEqual(umbreon["official_variant"], "NIGHT")
+
     def test_booster_display_is_not_official_family(self):
         product = {
             "shop": "Example",
@@ -196,6 +201,7 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertEqual(group["listing_count"], 2)
         self.assertEqual(group["aggregate_state"], "IN_STOCK")
         self.assertEqual(group["variants"], ["DAY", "NIGHT"])
+        self.assertEqual(set(group["variant_groups"]), {"DAY", "NIGHT"})
         self.assertEqual(enriched["catalog_meta"]["official_family_count"], 3)
 
 
