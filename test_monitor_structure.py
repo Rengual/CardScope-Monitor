@@ -68,6 +68,30 @@ class MonitorStructureTests(unittest.TestCase):
         for shop_id in ("cardcorner", "bazaarofmagic", "lichcards", "danihagebeuk", "kingcards"):
             self.assertTrue(shops[shop_id].get("target_link_filter"), shop_id)
 
+    def test_allow_empty_unreachable_is_not_probed_twice(self):
+        original_fetch = engine.monitor.fetch
+        calls = []
+
+        def failing_fetch(url, *args, **kwargs):
+            calls.append(url)
+            raise RuntimeError("offline")
+
+        shop = {
+            "id": "empty-test",
+            "name": "Empty Test",
+            "base": "https://empty.example",
+            "discovery": "/search?q=30th",
+            "allow_empty": True,
+            "reader_fallback": False,
+        }
+        try:
+            engine.monitor.fetch = failing_fetch
+            with self.assertRaises(RuntimeError):
+                engine.monitor.discover_product_links(shop, known_product_urls=[])
+            self.assertEqual(calls, ["https://empty.example/search?q=30th"])
+        finally:
+            engine.monitor.fetch = original_fetch
+
     def test_engine_import_does_not_require_ntfy_secret(self):
         env = os.environ.copy()
         env.pop("NTFY_TOPIC", None)

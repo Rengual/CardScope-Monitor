@@ -375,6 +375,8 @@ def discover_product_links(shop, known_product_urls=None):
     links = {}
     last_url = None
     last_error = None
+    discovery_reachable = False
+    discovery_reachable_url = None
 
     # Persistently retain previously discovered product URLs. This lets us
     # keep checking known products even when a shop blocks discovery endpoints.
@@ -405,6 +407,8 @@ def discover_product_links(shop, known_product_urls=None):
             last_error = exc
             continue
 
+        discovery_reachable = True
+        discovery_reachable_url = discovery_url
         soup = BeautifulSoup(response.text, "html.parser")
         for a in soup.find_all("a", href=True):
             href = a["href"]
@@ -481,6 +485,8 @@ def discover_product_links(shop, known_product_urls=None):
             fallback_url = urljoin(shop["base"], fallback)
             try:
                 response = fetch(fallback_url, reader_fallback=shop.get("reader_fallback", False))
+                discovery_reachable = True
+                discovery_reachable_url = fallback_url
                 content_type = response.headers.get("Content-Type", "").lower()
 
                 # Shopify product sitemaps contain <loc> entries rather than
@@ -553,6 +559,8 @@ def discover_product_links(shop, known_product_urls=None):
             product_url = urljoin(shop["base"], product_path).split("?")[0].split("#")[0]
             try:
                 response = fetch(product_url, attempts=2, reader_fallback=shop.get("reader_fallback", False))
+                discovery_reachable = True
+                discovery_reachable_url = product_url
                 soup = BeautifulSoup(response.text, "html.parser")
                 title_tag = soup.find("h1")
                 label = normalized_text(title_tag.get_text(" ", strip=True) if title_tag else "")
@@ -562,10 +570,14 @@ def discover_product_links(shop, known_product_urls=None):
                 last_error = exc
 
     if not links:
-        if shop.get("allow_empty"):
+        if shop.get("allow_empty") and discovery_reachable:
+            if discovery_reachable_url:
+                print(f"Leere Discovery verifiziert erreichbar: {discovery_reachable_url}")
             return {}
         if last_error:
             raise last_error
+        if shop.get("allow_empty"):
+            raise RuntimeError(f"allow_empty verworfen: kein Discovery-Endpunkt erreichbar ({last_url})")
         raise RuntimeError(f"Keine Produktlinks auf {last_url}")
 
     return links
@@ -2015,13 +2027,8 @@ def _install_fallbacks_layer():
 
 
     def discover(shop, known_product_urls=None):
-        links = BASE_DISCOVER(shop, known_product_urls=known_product_urls)
-        if not links and shop.get("allow_empty"):
-            reachable, detail = verify_allow_empty_reachable(shop)
-            if not reachable:
-                raise RuntimeError(f"allow_empty verworfen: kein Discovery-Endpunkt erreichbar ({detail})")
-            print(f"Leere Discovery verifiziert erreichbar: {detail}")
-        return links
+        # Reachability is established during discovery; do not repeat network probes.
+        return BASE_DISCOVER(shop, known_product_urls=known_product_urls)
 
 
     def inspect(shop, url, link_title):
