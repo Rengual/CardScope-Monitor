@@ -5,10 +5,10 @@ import re
 import threading
 from urllib.parse import quote, urljoin, urlparse
 
-import monitor_discovery as run_monitor
+import monitor_discovery as discovery
 
 
-monitor = run_monitor.monitor
+monitor = discovery.monitor
 BASE_DISCOVER = monitor.discover_product_links
 BASE_INSPECT = monitor.inspect_product
 BASE_PROCESS_SHOP = monitor.process_shop
@@ -289,7 +289,7 @@ def add_wp_rest_search(shop, links):
                 links.setdefault(url, title)
                 WP_SEARCH_PRODUCTS[url] = item
                 if "is_in_stock" in item or "prices" in item:
-                    run_monitor.WC_CATALOG[url] = item
+                    discovery.WC_CATALOG[url] = item
                 added += 1
             if added:
                 print(f"WordPress-REST-Fallback: {added} Produkte")
@@ -387,7 +387,7 @@ def inspect_shopify_json(shop, url, link_title):
         item = data.get("product") if isinstance(data, dict) and isinstance(data.get("product"), dict) else data
         if not isinstance(item, dict):
             continue
-        product = run_monitor.shopify_item_to_product(shop, url, item, link_title)
+        product = discovery.shopify_item_to_product(shop, url, item, link_title)
         if product:
             print(f"Produkt-JSON-Fallback: {url}")
             return product
@@ -408,7 +408,7 @@ def inspect(shop, url, link_title):
     if shop["id"] in {"tcgdistro", "pocketgames"}:
         product = inspect_shopify_json(shop, url, link_title)
     else:
-        product = run_monitor.inspect_catchyourcards_fallback(shop, url, link_title)
+        product = discovery.inspect_catchyourcards_fallback(shop, url, link_title)
     if product:
         return product
     if first_error:

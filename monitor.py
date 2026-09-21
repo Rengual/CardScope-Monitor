@@ -7,10 +7,10 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 import product_catalog
-import monitor_runtime as run_monitor_v4
+import monitor_runtime as runtime
 
 
-monitor = run_monitor_v4.monitor
+monitor = runtime.monitor
 
 RETIRED_SHOP_IDS = {
     "spielwarenkroemer", "traderonline", "farmersshop", "vedes", "evocards",
@@ -22,8 +22,8 @@ RETIRED_SHOP_IDS = {
 }
 WATCH_ONLY_SHOP_IDS = set()
 monitor.SHOPS[:] = [shop for shop in monitor.SHOPS if shop.get("id") not in RETIRED_SHOP_IDS]
-if hasattr(run_monitor_v4, "ALL_CONFIGURED_SHOP_IDS"):
-    run_monitor_v4.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
+if hasattr(runtime, "ALL_CONFIGURED_SHOP_IDS"):
+    runtime.ALL_CONFIGURED_SHOP_IDS.difference_update(RETIRED_SHOP_IDS)
 
 for _shop in monitor.SHOPS:
     if _shop.get("id") in {"nosticcards", "pokeelite", "lichcards"}:
@@ -80,10 +80,10 @@ monitor.product_is_relevant = _product_is_relevant_with_catalog_guard
 # /collections/<collection>/products/<handle>. They are the same listing.
 # Preserve an optional locale prefix (/de/, /en/, ...), but remove the
 # collection path so one shop cannot create multiple records for one product.
-_base_canonical_product_url = run_monitor_v4._canonical_product_url
+_base_canonical_product_url = runtime._canonical_product_url
 
 
-def _canonical_product_url_v5(url):
+def _canonical_product_url(url):
     clean = _base_canonical_product_url(url)
     if not clean:
         return clean
@@ -102,7 +102,7 @@ def _canonical_product_url_v5(url):
     return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
 
 
-run_monitor_v4._canonical_product_url = _canonical_product_url_v5
+runtime._canonical_product_url = _canonical_product_url
 
 
 # ---------------------------------------------------------------------------
@@ -226,11 +226,11 @@ monitor.process_shop = _process_shop_with_health
 
 
 # ---------------------------------------------------------------------------
-# PREORDER alerts: V4 already alerts when an existing product transitions to
-# PREORDER. V5 adds the missing case: a completely new product first appears
+# PREORDER alerts: existing transitions are handled by the base monitor; this
+# adds the missing case where a completely new product first appears
 # already orderable as PREORDER.
 # ---------------------------------------------------------------------------
-_base_v4_main = monitor.main
+_base_main = monitor.main
 
 
 def _send_new_preorder_alerts(before, after):
@@ -348,17 +348,17 @@ def _write_health(mode, process_error=None):
 
 def main():
     mode = os.environ.get("MONITOR_MODE", "full").strip().lower()
-    run_monitor_v4._apply_mode(mode)
+    runtime._apply_mode(mode)
 
     # Normalize first so URL cleanup cannot look like a new product. Then
-    # migrate/filter the persisted state into catalog version 5 before change
+    # migrate/filter the persisted state into the current catalog version before change
     # detection, so removing an old false positive cannot trigger alerts.
     _enrich_status_file()
     before = monitor.load_status().get("products", {})
 
     process_error = None
     try:
-        _base_v4_main()
+        _base_main()
         enriched = _enrich_status_file()
         after = enriched.get("products", {})
         _send_new_preorder_alerts(before, after)

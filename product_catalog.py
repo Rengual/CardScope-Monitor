@@ -124,6 +124,21 @@ def _has_30th_marker(title, url="", page_text=""):
 
 
 def classify_official_product(title, url=""):
+    title_context = _match_text(title)
+    for item in OFFICIAL_PRODUCTS:
+        if any(re.search(pattern, title_context, re.I) for pattern in item["patterns"]):
+            return item
+
+    # If the title explicitly names a different sealed 30th product family, do
+    # not allow an unrelated category word in the URL to turn it into ETB/UPC.
+    explicit_other = re.search(
+        r"\b(?:first partner|booster(?: bundle)?|mini tin|tech sticker|battle deck|figure collection|ex box|binder|poster|blister)\b",
+        title_context,
+        re.I,
+    )
+    if explicit_other:
+        return None
+
     context = _match_text(f"{title} {url}")
     for item in OFFICIAL_PRODUCTS:
         if any(re.search(pattern, context, re.I) for pattern in item["patterns"]):

@@ -149,6 +149,10 @@ SEALED_RE = re.compile(
     r"booster\s*pack|battle\s*deck|figure\s*collection|top[-\s]?trainer|trainer[-\s]?box)",
     re.I,
 )
+TARGET_RE = re.compile(
+    r"(?:ultra[-\s]*premium|\bupc\b|elite[-\s]*trainer[-\s]*box|\betb\b|top[-\s]*trainer[-\s]*box|pokemon[-\s]*center.*trainer[-\s]*box)",
+    re.I,
+)
 SINGLE_RE = re.compile(
     r"(?:\bsingle\s*card\b|\beinzelkarte\b|\bcommon\b|\buncommon\b|\breverse\s*holo\b|"
     r"\billustration\s*rare\b|\bspecial\s*illustration\s*rare\b|\bpsa\s*\d|\bbgs\s*\d|\bcgc\s*\d|"
@@ -279,6 +283,13 @@ def install(monitor):
             if _same_host(known_url, shop["base"]):
                 links.setdefault(_clean(known_url), "")
 
+        # Direct seeds are retained from the old wave data but live on the shop
+        # definition now, so there is no separate registry or seed module.
+        for seed in shop.get("direct_seeds", []):
+            candidate = _clean(urljoin(shop["base"], seed))
+            if _same_host(candidate, shop["base"]) and ANNIVERSARY_RE.search(candidate) and TARGET_RE.search(candidate):
+                links.setdefault(candidate, "")
+
         reachable = False
         first_error = None
         seen_sources = set()
@@ -311,6 +322,8 @@ def install(monitor):
                 context = f"{label} {href}"
                 if not ANNIVERSARY_RE.search(context):
                     continue
+                if not TARGET_RE.search(context):
+                    continue
                 candidate = _clean(urljoin(url, href))
                 if not _same_host(candidate, shop["base"]):
                     continue
@@ -329,7 +342,7 @@ def install(monitor):
             # Some search/category templates embed canonical product links.
             for node in soup.find_all("link", href=True):
                 href = node.get("href", "")
-                if not ANNIVERSARY_RE.search(href):
+                if not ANNIVERSARY_RE.search(href) or not TARGET_RE.search(href):
                     continue
                 candidate = _clean(urljoin(url, href))
                 if _same_host(candidate, shop["base"]) and PRODUCTISH_RE.search(candidate):

@@ -3,19 +3,26 @@ import re
 from urllib.parse import urljoin, urlparse
 
 import german_prospects
-import monitor_fallbacks as run_monitor_v2
-from retail_prospects_extra import EXTRA_PROSPECTS
+import monitor_fallbacks as fallbacks
+from retailer_catalog import ALL_PROSPECTS, DIRECT_SEEDS
 
 
-monitor = run_monitor_v2.monitor
-BLOCKED = set(run_monitor_v2.BLOCKED)
+monitor = fallbacks.monitor
+BLOCKED = set(fallbacks.BLOCKED)
 
-existing_prospects = {shop["id"] for shop in german_prospects.PROSPECTS}
-for shop in EXTRA_PROSPECTS:
-    if shop["id"] not in existing_prospects:
-        german_prospects.PROSPECTS.append(shop)
-        german_prospects.PROSPECT_IDS.add(shop["id"])
+# Merge the historical German list with the single consolidated retailer catalog.
+# Later catalog definitions intentionally override older definitions with the same ID.
+prospects_by_id = {shop["id"]: dict(shop) for shop in german_prospects.PROSPECTS}
+for catalog_shop in ALL_PROSPECTS:
+    shop = dict(catalog_shop)
+    seeds = DIRECT_SEEDS.get(shop["id"], [])
+    if seeds:
+        shop["direct_seeds"] = list(seeds)
+    prospects_by_id[shop["id"]] = shop
 
+german_prospects.PROSPECTS[:] = list(prospects_by_id.values())
+german_prospects.PROSPECT_IDS.clear()
+german_prospects.PROSPECT_IDS.update(prospects_by_id)
 PROSPECT_IDS = german_prospects.install(monitor)
 
 # Confirmed GitHub-runner problem shops. They are retried every 30 minutes
