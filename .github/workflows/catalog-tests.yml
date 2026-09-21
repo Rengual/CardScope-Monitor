@@ -9,7 +9,7 @@ on:
       - "product_catalog.py"
       - "test_product_catalog.py"
       - "catalog_audit.py"
-      - "run_monitor_v5.py"
+      - "monitor.py"
       - "merge_status.py"
       - ".github/workflows/catalog-tests.yml"
 
@@ -21,10 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Repository auschecken
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Python installieren
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
