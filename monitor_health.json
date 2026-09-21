@@ -1,257 +1,28 @@
 {
-  "health": "DEGRADED",
-  "mode": "main",
-  "total_shops": 148,
-  "successful_shops": 146,
-  "failed_shops": 2,
+  "health": "OK",
+  "mode": "blocked",
+  "total_shops": 2,
+  "successful_shops": 2,
+  "failed_shops": 0,
   "watch_shops": 0,
-  "tracked_shops": 148,
-  "success_ratio": 0.9865,
+  "tracked_shops": 2,
+  "success_ratio": 1.0,
   "products": 82,
   "catalog_products": 3,
-  "failed": [
-    {
-      "id": "gamesisland",
-      "name": "Games Island",
-      "error": "allow_empty verworfen: kein Discovery-Endpunkt erreichbar (direct fetch failed (HTTPSConnectionPool(host='games-island.eu', port=443): Max retries exceeded with url: /sitemap_index.xml (Caused by ConnectTimeoutError(<HTTPSConnection(host='games-island.eu', port=443) at 0x7f9ac4168d10>, 'Connection to games-island.eu timed out. (connect timeout=4)'))); reader fallbacks failed: https://r.jina.ai/http://games-island.eu/sitemap_index.xml: 403 Client Error: Forbidden for url: https://r.jina.ai/http://games-island.eu/sitemap_index.xml)"
-    },
-    {
-      "id": "saturn",
-      "name": "SATURN",
-      "error": "1/1 gefundene Produktseiten konnten nicht geprüft werden"
-    }
-  ],
+  "failed": [],
   "process_error": "",
   "shop_timings_ms": {
-    "gamesisland": 89106,
-    "danihagebeuk": 60772,
-    "cardcorner": 55714,
-    "kingcards": 54988,
-    "pokemonplug": 54379,
-    "tcgshop": 53606,
-    "lichcards": 52986,
-    "geeksheaven": 51184,
-    "rarecards": 48912,
-    "outpostbrussels": 48774,
-    "bazaarofmagic": 47482,
-    "collgamers": 43261,
-    "cardcosmos": 41468,
-    "tcgviert": 34953,
-    "gatetothegames": 34368,
-    "rubygator": 34205,
-    "bayoupokefamily": 34124,
-    "amazingtoys": 32532,
-    "marogames": 31815,
-    "mentastore": 31187,
-    "cardsrfun": 29252,
-    "elitcg": 28426,
-    "pokecado": 27313,
-    "cardbuddys": 26275,
-    "plugstars": 26104,
-    "tcglove": 25179,
-    "pokesynek": 24501,
-    "poketcgcenter": 24111,
-    "fantasiacards": 20663,
-    "magicfeel": 20053,
-    "pokeherze": 19494,
-    "pokeprinz": 17811,
-    "breakthecase": 17677,
-    "novicgames": 17638,
-    "boosterisland": 17333,
-    "pushdichtcg": 15351,
-    "eternalgame": 14896,
-    "collectorexpert": 14340,
-    "pokeuri": 13945,
-    "cardclash": 13729,
-    "feenturm": 13480,
-    "nosticcards": 13224,
-    "pokeroom": 13117,
-    "playmaniac": 13019,
-    "celestialgameshop": 13001,
-    "kantokiosk": 12995,
-    "varietycards": 12894,
-    "crispycards": 12848,
-    "racoonrises": 12778,
-    "kingbreaktcg": 12720,
-    "cardcollector": 12506,
-    "ultracomix": 12462,
-    "brofessoreich": 12316,
-    "sealedcardzz": 11755,
-    "mucollectibles": 11671,
-    "sapphirecards": 11604,
-    "tradingtoys": 11502,
-    "webbaskartenecke": 11501,
-    "peeronline": 11499,
-    "mocards": 11367,
-    "drachenheld": 11279,
-    "catchemcards": 11071,
-    "pokelumina": 10893,
-    "adventurecardz": 10581,
-    "cardgames24": 10392,
-    "nikacards": 10305,
-    "crocuscards": 10302,
-    "nikitastcg": 10271,
-    "popatcg": 10169,
-    "karacardz": 10034,
-    "battlebear": 9963,
-    "deichcards": 9864,
-    "bulkparadise": 9532,
-    "comicattack": 9528,
-    "spieles": 9380,
-    "jungleworldtcg": 9326,
-    "akashicards": 8629,
-    "teamlunti": 8617,
-    "pokemontcgshop": 8338,
-    "nakamastore": 8185,
-    "hallofgames": 7986,
-    "yonkotcg": 7981,
-    "kleineskarussell": 7749,
-    "cardcatcher": 7687,
-    "glitchless": 7685,
-    "innventory": 7677,
-    "tobistoys": 7655,
-    "cardsuniques": 7580,
-    "toytreasure": 7538,
-    "saturn": 7522,
-    "epicpanda": 7374,
-    "ollibaba": 7287,
-    "friendscollective": 7274,
-    "spellenhuis": 7120,
-    "gildis": 7040,
-    "moonshadow": 6803,
-    "neweratcg": 6755,
-    "spellbookcelle": 6679,
-    "fuhrioustc": 6668,
-    "trinketmage": 6643,
-    "mayenerfantasyland": 6573,
-    "starzcollectibles": 6552,
-    "escamon": 6335,
-    "imperialcards": 6227,
-    "pruckiscards": 6180,
-    "balucards": 6132,
-    "playingcards": 6082,
-    "kofuku": 5951,
-    "animany": 5662,
-    "tcgfundgrube": 5615,
-    "tcgshopmoers": 5602,
-    "twosleeve": 5530,
-    "gemcards": 5217,
-    "rofu": 5211,
-    "steeldack": 5183,
-    "cardtree": 5119,
-    "battleofcards": 4907,
-    "fancycards24": 4780,
-    "pokestop": 4760,
-    "mediamarkt": 4484,
-    "samycards": 4431,
-    "lakecards": 4402,
-    "lairos": 4302,
-    "pokeking": 4293,
-    "goblinsgnomes": 4201,
-    "coolupcards": 4192,
-    "tcgnexus": 4137,
-    "hartfelder": 3765,
-    "akihabaratcg": 3756,
-    "hugendubel": 3655,
-    "tcgsiegburg": 3583,
-    "otto": 3549,
-    "exclusivecardvault": 3538,
-    "galeria": 3429,
-    "rocketcardstore": 3357,
-    "spielekiste": 3181,
-    "ccncards": 3139,
-    "bbspiele": 3082,
-    "xzone": 2906,
-    "ideeundspiel": 2852,
-    "pokebrixx": 2784,
-    "kartenbucht": 2750,
-    "rossmann": 2501,
-    "lotticards": 2445,
-    "krakencards": 2348,
-    "cardstation": 2241,
-    "figurity": 2113,
-    "smythstoys": 1594
+    "cardsrfun": 3908,
+    "pokeice": 1063
   },
   "slowest_shops": [
     {
-      "id": "gamesisland",
-      "duration_ms": 89106
+      "id": "cardsrfun",
+      "duration_ms": 3908
     },
     {
-      "id": "danihagebeuk",
-      "duration_ms": 60772
-    },
-    {
-      "id": "cardcorner",
-      "duration_ms": 55714
-    },
-    {
-      "id": "kingcards",
-      "duration_ms": 54988
-    },
-    {
-      "id": "pokemonplug",
-      "duration_ms": 54379
-    },
-    {
-      "id": "tcgshop",
-      "duration_ms": 53606
-    },
-    {
-      "id": "lichcards",
-      "duration_ms": 52986
-    },
-    {
-      "id": "geeksheaven",
-      "duration_ms": 51184
-    },
-    {
-      "id": "rarecards",
-      "duration_ms": 48912
-    },
-    {
-      "id": "outpostbrussels",
-      "duration_ms": 48774
-    },
-    {
-      "id": "bazaarofmagic",
-      "duration_ms": 47482
-    },
-    {
-      "id": "collgamers",
-      "duration_ms": 43261
-    },
-    {
-      "id": "cardcosmos",
-      "duration_ms": 41468
-    },
-    {
-      "id": "tcgviert",
-      "duration_ms": 34953
-    },
-    {
-      "id": "gatetothegames",
-      "duration_ms": 34368
-    },
-    {
-      "id": "rubygator",
-      "duration_ms": 34205
-    },
-    {
-      "id": "bayoupokefamily",
-      "duration_ms": 34124
-    },
-    {
-      "id": "amazingtoys",
-      "duration_ms": 32532
-    },
-    {
-      "id": "marogames",
-      "duration_ms": 31815
-    },
-    {
-      "id": "mentastore",
-      "duration_ms": 31187
+      "id": "pokeice",
+      "duration_ms": 1063
     }
   ]
 }
