@@ -87,6 +87,42 @@ jobs:
           echo "Status konnte nach 3 Merge-Versuchen nicht gespeichert werden."
           exit 1
 
+      - name: Monitor-Gesundheit persistent speichern
+        if: always()
+        run: |
+          set -e
+          if [[ ! -f monitor_health.json ]]; then
+            echo "monitor_health.json fehlt; nichts zu speichern."
+            exit 0
+          fi
+          cp monitor_health.json /tmp/monitor-health.json
+          git config user.name "Pokémon 30th Monitor"
+          git config user.email "actions@github.com"
+
+          for attempt in 1 2 3; do
+            echo "Health-Push Versuch $attempt/3"
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/monitor-health.json monitor_health.json
+            git add monitor_health.json
+
+            if git diff --cached --quiet; then
+              echo "Kein Health-Update."
+              exit 0
+            fi
+
+            git commit -m "Update monitor health"
+            if git push origin main; then
+              exit 0
+            fi
+
+            echo "Paralleländerung erkannt – Health wird erneut gespeichert."
+            sleep 2
+          done
+
+          echo "Health konnte nach 3 Versuchen nicht gespeichert werden."
+          exit 1
+
       - name: Monitor-Gesundheit auswerten
         if: always()
         env:
