@@ -1267,7 +1267,7 @@
     "official_families_present": 3,
     "official_family_count": 3,
     "official_whitelist": true,
-    "rejected_products": 15,
+    "rejected_products": 0,
     "version": 6
   },
   "products": {
@@ -3879,14 +3879,14 @@
     },
     "cardgameworld": {
       "failures": 0,
-      "last_success": 1789967093,
+      "last_success": 1789968081,
       "name": "Card Game World",
       "ok": true,
       "product_count": 1
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789967871,
+      "last_success": 1789968070,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 4
@@ -3907,7 +3907,7 @@
     },
     "cardtree": {
       "failures": 0,
-      "last_success": 1789967061,
+      "last_success": 1789968077,
       "name": "CardTree",
       "ok": true,
       "product_count": 0
@@ -3920,9 +3920,9 @@
       "product_count": 0
     },
     "catchyourcards": {
-      "failures": 86,
+      "failures": 87,
       "last_error": "alle öffentlichen Fallback-Endpunkte blockiert oder leer; erster Fehler: direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://catchyourcards.nl/type-spel/mini-tin/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://catchyourcards.nl/type-spel/mini-tin/ | https://catchyourcards-nl.translate.goog/type-spel/mini-tin/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 403 Client Error: Forbidden for url: https://catchyourcards-nl.translate.goog/type-spel/mini-tin/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en",
-      "last_failure": 1789966946,
+      "last_failure": 1789968071,
       "name": "CatchYourCards",
       "ok": false,
       "product_count": 0,
@@ -3943,9 +3943,9 @@
       "product_count": 0
     },
     "cherrytcg": {
-      "failures": 43,
-      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 423); reader fallbacks failed: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon: 403 Client Error: Forbidden for url: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon | https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 429 Client Error: Too Many Requests for url: https://www.google.com/sorry/index?continue=https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon%3F_x_tr_sl%3Dauto%26_x_tr_tl%3Den%26_x_tr_hl%3Den&q=EgQUqF2RGKL1wtUGIjCkxI9LMTH5yBDorh8YBPEFuk9JePf6e4mTXsWFHn9LjLKUnU1bMYE3oeWmPJ-Y9ZgyAnJSWgFD)",
-      "last_failure": 1789967012,
+      "failures": 44,
+      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 423); reader fallbacks failed: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon: 403 Client Error: Forbidden for url: https://r.jina.ai/http://cherrytcg.de/collections/vorbestellungen-pokemon | https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en: 423 Client Error: Locked for url: https://cherrytcg-de.translate.goog/collections/vorbestellungen-pokemon?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en)",
+      "last_failure": 1789968072,
       "name": "CherryTCG",
       "ok": false,
       "product_count": 0,
@@ -4092,9 +4092,9 @@
       "product_count": 0
     },
     "galaxus": {
-      "failures": 31,
+      "failures": 32,
       "last_error": "3/3 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789967029,
+      "last_failure": 1789968073,
       "last_success": 1789928393,
       "name": "Galaxus",
       "ok": false,
@@ -4228,9 +4228,9 @@
       "product_count": 0
     },
     "kaufland": {
-      "failures": 31,
+      "failures": 32,
       "last_error": "5/5 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789967008,
+      "last_failure": 1789968071,
       "last_success": 1789928390,
       "name": "Kaufland",
       "ok": false,
@@ -4294,9 +4294,9 @@
       "product_count": 0
     },
     "lootcave": {
-      "failures": 31,
+      "failures": 32,
       "last_error": "2/2 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789967013,
+      "last_failure": 1789968072,
       "last_success": 1789928392,
       "name": "Lootcave",
       "ok": false,
@@ -4368,7 +4368,7 @@
     },
     "mueller": {
       "failures": 0,
-      "last_success": 1789966965,
+      "last_success": 1789968070,
       "name": "MÜLLER",
       "ok": true,
       "product_count": 0
@@ -4381,9 +4381,9 @@
       "product_count": 0
     },
     "nettoonline": {
-      "failures": 31,
+      "failures": 32,
       "last_error": "4/4 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789967008,
+      "last_failure": 1789968073,
       "last_success": 1789928388,
       "name": "Netto Online",
       "ok": false,
@@ -4474,9 +4474,9 @@
       "product_count": 3
     },
     "pocketgames": {
-      "failures": 86,
+      "failures": 87,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789966958,
+      "last_failure": 1789968073,
       "name": "PocketGames",
       "ok": false,
       "product_count": 0,
@@ -4521,7 +4521,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1789966980,
+      "last_success": 1789968086,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
@@ -4732,7 +4732,7 @@
     },
     "starzcollectibles": {
       "failures": 0,
-      "last_success": 1789966997,
+      "last_success": 1789968070,
       "name": "Starz Collectibles",
       "ok": true,
       "product_count": 0
@@ -4745,9 +4745,9 @@
       "product_count": 0
     },
     "tcgdistro": {
-      "failures": 108,
+      "failures": 109,
       "last_error": "Keine relevanten englischen 30th-Produkte erkannt",
-      "last_failure": 1789966948,
+      "last_failure": 1789968079,
       "name": "TCGDistro",
       "ok": false,
       "product_count": 0,
@@ -4762,7 +4762,7 @@
     },
     "tcglove": {
       "failures": 0,
-      "last_success": 1789967001,
+      "last_success": 1789968079,
       "name": "TcG Love",
       "ok": true,
       "product_count": 2
