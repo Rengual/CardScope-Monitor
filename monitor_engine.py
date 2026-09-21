@@ -753,12 +753,25 @@ def shopify_variant_state(url, page_html, soup, shop):
         english_variants = variants
 
     available = [v for v in english_variants if v.get("available") is True]
-    lower_page = page_text.lower()
-    coming_soon = any(x in lower_page for x in COMING_SOON_MARKERS)
-    preorder = "preorder" in lower_page or "pre-order" in lower_page or "vorbestell" in lower_page
-    state = "COMING_SOON" if coming_soon else ("IN_STOCK" if available else ("PREORDER" if preorder else "OUT_OF_STOCK"))
 
-    if available:
+    # Shopify marks preorder variants as technically available because they can
+    # be added to cart. That must not turn a real preorder into IN_STOCK. Use
+    # only the product detail/title context (not shop-wide navigation) for the
+    # preorder decision, then let stock availability apply to normal products.
+    product_context = normalized_text(f"{title} {product_detail_text(soup)}").lower()
+    coming_soon = any(x in product_context for x in COMING_SOON_MARKERS)
+    preorder = any(x in product_context for x in PREORDER_MARKERS)
+
+    if coming_soon:
+        state = "COMING_SOON"
+    elif preorder:
+        state = "PREORDER"
+    elif available:
+        state = "IN_STOCK"
+    else:
+        state = "OUT_OF_STOCK"
+
+    if state == "IN_STOCK" and available:
         variant_text = " ".join(variant_language(v, []) for v in available).lower()
         if any(x in variant_text for x in LOW_STOCK_MARKERS):
             state = "LOW_STOCK"
