@@ -93,8 +93,8 @@ SHOPS = [
     {"id": "gildis", "name": "Gildis", "base": "https://gildis.pl", "discovery": "/en/Pokemon-TCG/30th-Celebration/", "assume_english": False},
     {"id": "tcgdistro", "name": "TCGDistro", "base": "https://thetcgdistro.com", "discovery": "/de/collections/pokemon-etb", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap_products_1.xml?from=all&to=zzzz", "/de/collections/pokemon-etb", "/de/collections/pokemon-pre-order", "/de/collections/all?page=2"], "fallback_product_urls": ["/de/products/pokemon-30th-anniversary-etb-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-pre-order-english", "/de/products/pokemon-3oth-anniversary-upc-sealed-case-x4-upc-pre-order-english", "/de/products/pokemon-30th-anniversary-etb-case-pre-order-x10-etb-english", "/de/products/pokemon-30th-anniversary-booster-bundle-box-x25-bundles-pre-order-english"]},
     {"id": "collgamers", "name": "CollGamers", "base": "https://collgamers.nl", "discovery": "/en", "assume_english": True, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_products_1.xml?from=all&to=zzzz"]},
-    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/", "assume_english": False, "broad_discovery": True, "allow_empty": True},
-    {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True},
+    {"id": "tcgshop", "name": "TCGshop", "base": "https://www.tcgshop.eu", "discovery": "/pok%C3%A9mon-elite-trainer-boxen", "extra_discoveries": ["/pok%C3%A9mon-collection-boxen"], "assume_english": False, "broad_discovery": True, "discovery_keyword_filter": True, "target_link_filter": True, "allow_empty": True},
+    {"id": "pokemonplug", "name": "Pokemon Plug", "base": "https://pokemonplug.com", "discovery": "/collections/30th-anniversary", "assume_english": True, "target_link_filter": True},
     {"id": "pocketgames", "name": "PocketGames", "base": "https://pocketgames.nl", "discovery": "/collections/pre-orders", "assume_english": False, "broad_discovery": False, "allow_empty": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
     {"id": "catchyourcards", "name": "CatchYourCards", "base": "https://catchyourcards.nl", "discovery": "/categorie/pokemon/30th-celebration/", "assume_english": False, "reader_fallback": False, "fallback_discoveries": ["/products.json?limit=250", "/sitemap.xml", "/sitemap_index.xml", "/robots.txt"]},
     {"id": "gamesisland", "name": "Games Island", "base": "https://games-island.eu", "discovery": "/en/m/Pokemon", "assume_english": False, "broad_discovery": True, "allow_empty": True, "discovery_pages": 4, "discovery_timeout": 120, "discovery_keyword_filter": True, "fallback_discoveries": ["/sitemap.xml", "/sitemap_index.xml"]},
@@ -381,7 +381,7 @@ def discovery_links_from_markdown(text):
 
 
 def discover_product_links(shop, known_product_urls=None):
-    discovery_paths = [shop["discovery"]]
+    discovery_paths = [shop["discovery"], *shop.get("extra_discoveries", [])]
     page_count = int(shop.get("discovery_pages", 1))
     if page_count > 1:
         # The configured discovery URL is already page 1. Do not fetch it
@@ -895,6 +895,23 @@ def format_message(product, transition):
     )
 
 
+def target_link_candidate(url, link_title):
+    """Cheap pre-filter for shops whose discovery pages contain many irrelevant products.
+
+    Known target URLs bypass this filter in process_shop. New links are retained
+    only when the anchor text or URL clearly identifies one of the monitored
+    30th ETB/UPC families.
+    """
+    path_text = urlparse(str(url or "")).path.lower().replace("-", " ").replace("_", " ")
+    context = normalized_text(f"{link_title} {path_text}").lower()
+    if not re.search(r"(?:\b30th\b|30th celebration|30th anniversary)", context):
+        return False
+    return bool(re.search(
+        r"(?:elite trainer box|\betb\b|ultra premium collection|\bupc\b|pokemon center.*elite trainer box|pokemon center.*\betb\b)",
+        context,
+    ))
+
+
 def process_shop(shop, shop_old, known_product_urls=None):
     """Check one shop independently so slow shops cannot block the others."""
     shop_products = {}
@@ -904,6 +921,19 @@ def process_shop(shop, shop_old, known_product_urls=None):
 
         print(f"\n=== {shop['name']} ===")
         links = discover_product_links(shop, known_product_urls=known_product_urls)
+        if shop.get("target_link_filter"):
+            known_keys = {
+                str(url).split("?", 1)[0].split("#", 1)[0]
+                for url in (known_product_urls or [])
+            }
+            before_filter = len(links)
+            links = {
+                url: title
+                for url, title in links.items()
+                if url in known_keys or target_link_candidate(url, title)
+            }
+            if len(links) != before_filter:
+                print(f"ZIELFILTER: {before_filter} -> {len(links)} Produktlinks")
         print(f"{len(links)} Produktlinks gefunden")
 
         if len(links) < 1:
