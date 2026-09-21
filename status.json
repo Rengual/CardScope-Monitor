@@ -6,7 +6,7 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
       "franchise": "POKEMON",
       "language": "EN",
-      "listing_count": 74,
+      "listing_count": 76,
       "listings": [
         {
           "available": false,
@@ -306,6 +306,18 @@
           "shop_id": "fantasiacards",
           "state": "COMING_SOON",
           "title": "Pokemon - 30th Celebration - Elite Trainer Box [ENG] (Vorbestellung)",
+          "url": "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=3&_sid=2160a883d&_ss=r"
+        },
+        {
+          "available": false,
+          "official_variant": "STANDARD",
+          "pack_quantity": 1,
+          "packaging": "SINGLE",
+          "price": "",
+          "shop": "FantasiaCards",
+          "shop_id": "fantasiacards",
+          "state": "COMING_SOON",
+          "title": "Pokemon - 30th Celebration - Elite Trainer Box [ENG] (Vorbestellung)",
           "url": "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=3&_sid=892c077ed&_ss=r"
         },
         {
@@ -463,6 +475,18 @@
           "state": "IN_STOCK",
           "title": "Pokémon 30TH Celebration – Elite Trainer Box (ENG)",
           "url": "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=23ac060b9&_ss=r"
+        },
+        {
+          "available": true,
+          "official_variant": "STANDARD",
+          "pack_quantity": 1,
+          "packaging": "SINGLE",
+          "price": "219.95",
+          "shop": "Mentastore",
+          "shop_id": "mentastore",
+          "state": "IN_STOCK",
+          "title": "Pokémon 30TH Celebration – Elite Trainer Box (ENG)",
+          "url": "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=554f42c32&_ss=r"
         },
         {
           "available": true,
@@ -906,8 +930,8 @@
       "set_name": "Pokémon TCG: 30th Celebration",
       "shop_count": 32,
       "state_counts": {
-        "COMING_SOON": 9,
-        "IN_STOCK": 10,
+        "COMING_SOON": 10,
+        "IN_STOCK": 11,
         "OUT_OF_STOCK": 45,
         "PREORDER": 7,
         "UNKNOWN": 3
@@ -1212,6 +1236,18 @@
             "shop_id": "fantasiacards",
             "state": "COMING_SOON",
             "title": "Pokemon - 30th Celebration - Elite Trainer Box [ENG] (Vorbestellung)",
+            "url": "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=3&_sid=2160a883d&_ss=r"
+          },
+          {
+            "available": false,
+            "official_variant": "STANDARD",
+            "pack_quantity": 1,
+            "packaging": "SINGLE",
+            "price": "",
+            "shop": "FantasiaCards",
+            "shop_id": "fantasiacards",
+            "state": "COMING_SOON",
+            "title": "Pokemon - 30th Celebration - Elite Trainer Box [ENG] (Vorbestellung)",
             "url": "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=3&_sid=892c077ed&_ss=r"
           },
           {
@@ -1369,6 +1405,18 @@
             "state": "IN_STOCK",
             "title": "Pokémon 30TH Celebration – Elite Trainer Box (ENG)",
             "url": "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=23ac060b9&_ss=r"
+          },
+          {
+            "available": true,
+            "official_variant": "STANDARD",
+            "pack_quantity": 1,
+            "packaging": "SINGLE",
+            "price": "219.95",
+            "shop": "Mentastore",
+            "shop_id": "mentastore",
+            "state": "IN_STOCK",
+            "title": "Pokémon 30TH Celebration – Elite Trainer Box (ENG)",
+            "url": "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=554f42c32&_ss=r"
           },
           {
             "available": true,
@@ -1940,7 +1988,7 @@
       "canonical_title": "Pokémon TCG: 30th Celebration – Ultra-Premium Collection—Day & Night",
       "franchise": "POKEMON",
       "language": "EN",
-      "listing_count": 83,
+      "listing_count": 85,
       "listings": [
         {
           "available": false,
@@ -2576,6 +2624,18 @@
           "shop_id": "mentastore",
           "state": "PREORDER",
           "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Day ( ENG )",
+          "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=554f42c32&_ss=r"
+        },
+        {
+          "available": false,
+          "official_variant": "DAY",
+          "pack_quantity": 1,
+          "packaging": "SINGLE",
+          "price": "599.95",
+          "shop": "Mentastore",
+          "shop_id": "mentastore",
+          "state": "PREORDER",
+          "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Day ( ENG )",
           "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=e95700830&_ss=r"
         },
         {
@@ -2613,6 +2673,18 @@
           "state": "PREORDER",
           "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Night ( ENG )",
           "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=23ac060b9&_ss=r"
+        },
+        {
+          "available": false,
+          "official_variant": "NIGHT",
+          "pack_quantity": 1,
+          "packaging": "SINGLE",
+          "price": "599.95",
+          "shop": "Mentastore",
+          "shop_id": "mentastore",
+          "state": "PREORDER",
+          "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Night ( ENG )",
+          "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=554f42c32&_ss=r"
         },
         {
           "available": false,
@@ -2951,7 +3023,7 @@
         "COMING_SOON": 4,
         "IN_STOCK": 12,
         "OUT_OF_STOCK": 48,
-        "PREORDER": 15,
+        "PREORDER": 17,
         "UNKNOWN": 4
       },
       "variant_groups": {
@@ -3231,6 +3303,18 @@
             "state": "PREORDER",
             "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Day ( ENG )",
             "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=23ac060b9&_ss=r"
+          },
+          {
+            "available": false,
+            "official_variant": "DAY",
+            "pack_quantity": 1,
+            "packaging": "SINGLE",
+            "price": "599.95",
+            "shop": "Mentastore",
+            "shop_id": "mentastore",
+            "state": "PREORDER",
+            "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Day ( ENG )",
+            "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=554f42c32&_ss=r"
           },
           {
             "available": false,
@@ -3664,6 +3748,18 @@
             "shop_id": "mentastore",
             "state": "PREORDER",
             "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Night ( ENG )",
+            "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=554f42c32&_ss=r"
+          },
+          {
+            "available": false,
+            "official_variant": "NIGHT",
+            "pack_quantity": 1,
+            "packaging": "SINGLE",
+            "price": "599.95",
+            "shop": "Mentastore",
+            "shop_id": "mentastore",
+            "state": "PREORDER",
+            "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Night ( ENG )",
             "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=e95700830&_ss=r"
           },
           {
@@ -3967,7 +4063,7 @@
   },
   "catalog_meta": {
     "canonical_products": 3,
-    "listings": 161,
+    "listings": 165,
     "official_families_present": 3,
     "official_family_count": 3,
     "official_whitelist": true,
@@ -5049,6 +5145,31 @@
       "state": "COMING_SOON",
       "title": "Pokemon - 30th Celebration - Elite Trainer Box [ENG] (Vorbestellung)",
       "url": "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=2&_sid=cb3297606&_ss=r"
+    },
+    "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=3&_sid=2160a883d&_ss=r": {
+      "available": false,
+      "canonical_id": "p30-elite-trainer-box",
+      "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
+      "catalog_version": 6,
+      "franchise": "POKEMON",
+      "identity_core": "standard",
+      "language": "EN",
+      "official_product": true,
+      "official_product_id": "ELITE_TRAINER_BOX",
+      "official_product_name": "Elite Trainer Box",
+      "official_variant": "STANDARD",
+      "pack_quantity": 1,
+      "packaging": "SINGLE",
+      "price": "",
+      "product_type": "ELITE_TRAINER_BOX",
+      "sealed": true,
+      "set_id": "pokemon-tcg-30th-celebration",
+      "set_name": "Pokémon TCG: 30th Celebration",
+      "shop": "FantasiaCards",
+      "shop_id": "fantasiacards",
+      "state": "COMING_SOON",
+      "title": "Pokemon - 30th Celebration - Elite Trainer Box [ENG] (Vorbestellung)",
+      "url": "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=3&_sid=2160a883d&_ss=r"
     },
     "https://fantasiacards.de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=3&_sid=892c077ed&_ss=r": {
       "available": false,
@@ -7275,6 +7396,31 @@
       "title": "Pokémon 30TH Celebration – Elite Trainer Box (ENG)",
       "url": "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=23ac060b9&_ss=r"
     },
+    "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=554f42c32&_ss=r": {
+      "available": true,
+      "canonical_id": "p30-elite-trainer-box",
+      "canonical_title": "Pokémon TCG: 30th Celebration – Elite Trainer Box",
+      "catalog_version": 6,
+      "franchise": "POKEMON",
+      "identity_core": "standard",
+      "language": "EN",
+      "official_product": true,
+      "official_product_id": "ELITE_TRAINER_BOX",
+      "official_product_name": "Elite Trainer Box",
+      "official_variant": "STANDARD",
+      "pack_quantity": 1,
+      "packaging": "SINGLE",
+      "price": "219.95",
+      "product_type": "ELITE_TRAINER_BOX",
+      "sealed": true,
+      "set_id": "pokemon-tcg-30th-celebration",
+      "set_name": "Pokémon TCG: 30th Celebration",
+      "shop": "Mentastore",
+      "shop_id": "mentastore",
+      "state": "IN_STOCK",
+      "title": "Pokémon 30TH Celebration – Elite Trainer Box (ENG)",
+      "url": "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=554f42c32&_ss=r"
+    },
     "https://www.mentastore.com/de/products/pokemon-30th-celebration-elite-trainer-box-eng?_pos=1&_sid=e95700830&_ss=r": {
       "available": true,
       "canonical_id": "p30-elite-trainer-box",
@@ -7375,6 +7521,31 @@
       "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Day ( ENG )",
       "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=23ac060b9&_ss=r"
     },
+    "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=554f42c32&_ss=r": {
+      "available": false,
+      "canonical_id": "p30-ultra-premium-collection",
+      "canonical_title": "Pokémon TCG: 30th Celebration – Ultra-Premium Collection—Day & Night",
+      "catalog_version": 6,
+      "franchise": "POKEMON",
+      "identity_core": "day",
+      "language": "EN",
+      "official_product": true,
+      "official_product_id": "ULTRA_PREMIUM_COLLECTION",
+      "official_product_name": "Ultra-Premium Collection—Day & Night",
+      "official_variant": "DAY",
+      "pack_quantity": 1,
+      "packaging": "SINGLE",
+      "price": "599.95",
+      "product_type": "ULTRA_PREMIUM_COLLECTION",
+      "sealed": true,
+      "set_id": "pokemon-tcg-30th-celebration",
+      "set_name": "Pokémon TCG: 30th Celebration",
+      "shop": "Mentastore",
+      "shop_id": "mentastore",
+      "state": "PREORDER",
+      "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Day ( ENG )",
+      "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=554f42c32&_ss=r"
+    },
     "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day?_pos=9&_sid=e95700830&_ss=r": {
       "available": false,
       "canonical_id": "p30-ultra-premium-collection",
@@ -7474,6 +7645,31 @@
       "state": "PREORDER",
       "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Night ( ENG )",
       "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=23ac060b9&_ss=r"
+    },
+    "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=554f42c32&_ss=r": {
+      "available": false,
+      "canonical_id": "p30-ultra-premium-collection",
+      "canonical_title": "Pokémon TCG: 30th Celebration – Ultra-Premium Collection—Day & Night",
+      "catalog_version": 6,
+      "franchise": "POKEMON",
+      "identity_core": "night",
+      "language": "EN",
+      "official_product": true,
+      "official_product_id": "ULTRA_PREMIUM_COLLECTION",
+      "official_product_name": "Ultra-Premium Collection—Day & Night",
+      "official_variant": "NIGHT",
+      "pack_quantity": 1,
+      "packaging": "SINGLE",
+      "price": "599.95",
+      "product_type": "ULTRA_PREMIUM_COLLECTION",
+      "sealed": true,
+      "set_id": "pokemon-tcg-30th-celebration",
+      "set_name": "Pokémon TCG: 30th Celebration",
+      "shop": "Mentastore",
+      "shop_id": "mentastore",
+      "state": "PREORDER",
+      "title": "Pokémon TCG: 30th Celebration Ultra-Premium Collection Night ( ENG )",
+      "url": "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=554f42c32&_ss=r"
     },
     "https://www.mentastore.com/de/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night?_pos=10&_sid=e95700830&_ss=r": {
       "available": false,
@@ -8004,717 +8200,716 @@
   "shops": {
     "adventurecardz": {
       "failures": 0,
-      "last_success": 1789973902,
+      "last_success": 1789974936,
       "name": "AdventureCardz",
       "ok": true,
       "product_count": 0
     },
     "akashicards": {
       "failures": 0,
-      "last_success": 1789973948,
+      "last_success": 1789974974,
       "name": "Akashi Cards",
       "ok": true,
       "product_count": 0
     },
     "akihabaratcg": {
       "failures": 0,
-      "last_success": 1789973944,
+      "last_success": 1789974972,
       "name": "Akihabara TCG",
       "ok": true,
       "product_count": 0
     },
     "amazingtoys": {
       "failures": 0,
-      "last_success": 1789973984,
+      "last_success": 1789975006,
       "name": "AMAZINGTOYS",
       "ok": true,
       "product_count": 1
     },
     "animany": {
       "failures": 0,
-      "last_success": 1789973984,
+      "last_success": 1789975009,
       "name": "Animany",
       "ok": true,
       "product_count": 0
     },
     "balucards": {
       "failures": 0,
-      "last_success": 1789973901,
+      "last_success": 1789974936,
       "name": "Balucards",
       "ok": true,
       "product_count": 0
     },
     "battlebear": {
       "failures": 0,
-      "last_success": 1789973899,
+      "last_success": 1789974934,
       "name": "Battle Bear",
       "ok": true,
       "product_count": 0
     },
     "battleofcards": {
       "failures": 0,
-      "last_success": 1789973923,
+      "last_success": 1789974955,
       "name": "BattleofCards",
       "ok": true,
       "product_count": 0
     },
     "bayoupokefamily": {
       "failures": 0,
-      "last_success": 1789973977,
+      "last_success": 1789975000,
       "name": "BayouPokeFamily",
       "ok": true,
       "product_count": 17
     },
     "bazaarofmagic": {
       "failures": 0,
-      "last_success": 1789973890,
+      "last_success": 1789974927,
       "name": "Bazaar of Magic",
       "ok": true,
       "product_count": 4
     },
     "bbspiele": {
       "failures": 0,
-      "last_success": 1789973941,
+      "last_success": 1789974971,
       "name": "BB-Spiele",
       "ok": true,
       "product_count": 0
     },
     "boosterisland": {
       "failures": 0,
-      "last_success": 1789973956,
+      "last_success": 1789974981,
       "name": "Booster Island",
       "ok": true,
       "product_count": 0
     },
     "breakthecase": {
       "failures": 0,
-      "last_success": 1789973910,
+      "last_success": 1789974944,
       "name": "BreakTheCase",
       "ok": true,
       "product_count": 3
     },
     "brofessoreich": {
       "failures": 0,
-      "last_success": 1789973925,
+      "last_success": 1789974955,
       "name": "Brofessor Eich",
       "ok": true,
       "product_count": 0
     },
     "bulkparadise": {
       "failures": 0,
-      "last_success": 1789973977,
+      "last_success": 1789975004,
       "name": "BulkParadise TCG",
       "ok": true,
       "product_count": 0
     },
     "cardbuddys": {
       "failures": 0,
-      "last_success": 1789973888,
+      "last_success": 1789974925,
       "name": "CardBuddys",
       "ok": true,
       "product_count": 0
     },
     "cardcatcher": {
       "failures": 0,
-      "last_success": 1789973899,
+      "last_success": 1789974932,
       "name": "CardCatcher",
       "ok": true,
       "product_count": 0
     },
     "cardclash": {
       "failures": 0,
-      "last_success": 1789973973,
+      "last_success": 1789975003,
       "name": "CardClash",
       "ok": true,
       "product_count": 0
     },
     "cardcollector": {
       "failures": 0,
-      "last_success": 1789973977,
+      "last_success": 1789975004,
       "name": "Card Collector",
       "ok": true,
       "product_count": 0
     },
     "cardcorner": {
       "failures": 0,
-      "last_success": 1789973899,
+      "last_success": 1789974928,
       "name": "Card-Corner",
       "ok": true,
       "product_count": 2
     },
     "cardcosmos": {
       "failures": 0,
-      "last_success": 1789973920,
+      "last_success": 1789974953,
       "name": "cardcosmos",
       "ok": true,
       "product_count": 0
     },
     "cardgames24": {
       "failures": 0,
-      "last_success": 1789973980,
+      "last_success": 1789975005,
       "name": "CardGames24",
       "ok": true,
       "product_count": 0
     },
     "cardgameworld": {
-      "failures": 5,
+      "failures": 6,
       "last_error": "17/17 gefundene Produktseiten konnten nicht geprüft werden",
-      "last_failure": 1789973973,
+      "last_failure": 1789975004,
       "name": "Card Game World",
       "ok": false,
       "product_count": 1
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1789973879,
+      "last_success": 1789974917,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 6
     },
     "cardstation": {
       "failures": 0,
-      "last_success": 1789973905,
+      "last_success": 1789974939,
       "name": "Card Station",
       "ok": true,
       "product_count": 0
     },
     "cardsuniques": {
       "failures": 0,
-      "last_success": 1789973983,
+      "last_success": 1789975009,
       "name": "Cards-Uniques",
       "ok": true,
       "product_count": 0
     },
     "cardtree": {
-      "failures": 1,
-      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTPSConnectionPool(host='cardtree.de', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='cardtree.de', port=443) at 0x7fbc486c9880>, 'Connection to cardtree.de timed out. (connect timeout=4)'))); reader fallbacks failed: https://r.jina.ai/http://cardtree.de/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://cardtree.de/)",
-      "last_failure": 1789973995,
+      "failures": 0,
+      "last_success": 1789975011,
       "name": "CardTree",
-      "ok": false,
+      "ok": true,
       "product_count": 0
     },
     "catchemcards": {
       "failures": 0,
-      "last_success": 1789973972,
+      "last_success": 1789974997,
       "name": "CatchemCards",
       "ok": true,
       "product_count": 0
     },
     "ccncards": {
       "failures": 0,
-      "last_success": 1789973943,
+      "last_success": 1789974972,
       "name": "CCN Cards",
       "ok": true,
       "product_count": 0
     },
     "celestialgameshop": {
       "failures": 0,
-      "last_success": 1789973920,
+      "last_success": 1789974953,
       "name": "Celestial GameShop",
       "ok": true,
       "product_count": 0
     },
     "collectorexpert": {
       "failures": 0,
-      "last_success": 1789973969,
+      "last_success": 1789974995,
       "name": "Collector Expert",
       "ok": true,
       "product_count": 0
     },
     "collgamers": {
       "failures": 0,
-      "last_success": 1789973866,
+      "last_success": 1789974909,
       "name": "CollGamers",
       "ok": true,
       "product_count": 4
     },
     "comicattack": {
       "failures": 0,
-      "last_success": 1789973975,
+      "last_success": 1789975003,
       "name": "Comic Attack",
       "ok": true,
       "product_count": 0
     },
     "coolupcards": {
       "failures": 0,
-      "last_success": 1789973987,
+      "last_success": 1789975011,
       "name": "CoolUp Cards",
       "ok": true,
       "product_count": 0
     },
     "crispycards": {
       "failures": 0,
-      "last_success": 1789973902,
+      "last_success": 1789974936,
       "name": "CrispyCards",
       "ok": true,
       "product_count": 0
     },
     "crocuscards": {
       "failures": 0,
-      "last_success": 1789973976,
+      "last_success": 1789975003,
       "name": "Crocus Cards",
       "ok": true,
       "product_count": 0
     },
     "danihagebeuk": {
       "failures": 0,
-      "last_success": 1789973892,
+      "last_success": 1789974930,
       "name": "DaniHagebeukTCG",
       "ok": true,
       "product_count": 2
     },
     "deichcards": {
       "failures": 0,
-      "last_success": 1789973928,
+      "last_success": 1789974957,
       "name": "Deichcards",
       "ok": true,
       "product_count": 0
     },
     "drachenheld": {
       "failures": 0,
-      "last_success": 1789973977,
+      "last_success": 1789975003,
       "name": "Drachenheld",
       "ok": true,
       "product_count": 0
     },
     "elitcg": {
       "failures": 0,
-      "last_success": 1789973978,
+      "last_success": 1789975003,
       "name": "ELITCG",
       "ok": true,
       "product_count": 6
     },
     "epicpanda": {
       "failures": 0,
-      "last_success": 1789973952,
+      "last_success": 1789974984,
       "name": "Epic Panda",
       "ok": true,
       "product_count": 1
     },
     "escamon": {
       "failures": 0,
-      "last_success": 1789973897,
+      "last_success": 1789974934,
       "name": "Escamon",
       "ok": true,
       "product_count": 0
     },
     "eternalgame": {
       "failures": 0,
-      "last_success": 1789973888,
+      "last_success": 1789974919,
       "name": "EternalGame",
       "ok": true,
       "product_count": 0
     },
     "exclusivecardvault": {
       "failures": 0,
-      "last_success": 1789973944,
+      "last_success": 1789974972,
       "name": "Exclusive Cardvault",
       "ok": true,
       "product_count": 0
     },
     "fancycards24": {
       "failures": 0,
-      "last_success": 1789973922,
+      "last_success": 1789974957,
       "name": "FancyCards24",
       "ok": true,
       "product_count": 0
     },
     "fantasiacards": {
       "failures": 0,
-      "last_success": 1789973914,
+      "last_success": 1789974949,
       "name": "FantasiaCards",
       "ok": true,
-      "product_count": 8
+      "product_count": 9
     },
     "feenturm": {
       "failures": 0,
-      "last_success": 1789973922,
+      "last_success": 1789974955,
       "name": "Feenturm",
       "ok": true,
       "product_count": 0
     },
     "figurity": {
       "failures": 0,
-      "last_success": 1789973899,
+      "last_success": 1789974934,
       "name": "Figurity",
       "ok": true,
       "product_count": 0
     },
     "friendscollective": {
       "failures": 0,
-      "last_success": 1789973953,
+      "last_success": 1789974984,
       "name": "Friends Collective",
       "ok": true,
       "product_count": 1
     },
     "fuhrioustc": {
       "failures": 0,
-      "last_success": 1789973982,
+      "last_success": 1789975008,
       "name": "Fuhrious TC",
       "ok": true,
       "product_count": 0
     },
     "galeria": {
       "failures": 0,
-      "last_success": 1789973987,
+      "last_success": 1789975011,
       "name": "GALERIA",
       "ok": true,
       "product_count": 0
     },
     "gamesisland": {
       "failures": 0,
-      "last_success": 1789973866,
+      "last_success": 1789974911,
       "name": "Games Island",
       "ok": true,
       "product_count": 0
     },
     "gatetothegames": {
       "failures": 0,
-      "last_success": 1789973925,
+      "last_success": 1789974954,
       "name": "Gate to the Games",
       "ok": true,
       "product_count": 0
     },
     "geeksheaven": {
       "failures": 0,
-      "last_success": 1789973884,
+      "last_success": 1789974925,
       "name": "GeeksHeaven",
       "ok": true,
       "product_count": 3
     },
     "gemcards": {
       "failures": 0,
-      "last_success": 1789973910,
+      "last_success": 1789974945,
       "name": "Gem Cards",
       "ok": true,
       "product_count": 0
     },
     "gildis": {
       "failures": 0,
-      "last_success": 1789973854,
+      "last_success": 1789974897,
       "name": "Gildis",
       "ok": true,
       "product_count": 1
     },
     "glitchless": {
       "failures": 0,
-      "last_success": 1789973985,
+      "last_success": 1789975011,
       "name": "Glitchless Game Store",
       "ok": true,
       "product_count": 0
     },
     "goblinsgnomes": {
       "failures": 0,
-      "last_success": 1789973985,
+      "last_success": 1789975010,
       "name": "Goblins & Gnomes Gaming",
       "ok": true,
       "product_count": 0
     },
     "hallofgames": {
       "failures": 0,
-      "last_success": 1789973987,
+      "last_success": 1789975010,
       "name": "Hall of Games TCG",
       "ok": true,
       "product_count": 0
     },
     "hartfelder": {
       "failures": 0,
-      "last_success": 1789973931,
+      "last_success": 1789974962,
       "name": "Hartfelder Spielzeug",
       "ok": true,
       "product_count": 0
     },
     "hugendubel": {
       "failures": 0,
-      "last_success": 1789973890,
+      "last_success": 1789974925,
       "name": "Hugendubel",
       "ok": true,
       "product_count": 0
     },
     "ideeundspiel": {
       "failures": 0,
-      "last_success": 1789973928,
+      "last_success": 1789974961,
       "name": "idee+spiel",
       "ok": true,
       "product_count": 0
     },
     "imperialcards": {
       "failures": 0,
-      "last_success": 1789973906,
+      "last_success": 1789974938,
       "name": "ImperialCards",
       "ok": true,
       "product_count": 0
     },
     "innventory": {
       "failures": 0,
-      "last_success": 1789973979,
+      "last_success": 1789975005,
       "name": "Innventory",
       "ok": true,
       "product_count": 0
     },
     "jungleworldtcg": {
       "failures": 0,
-      "last_success": 1789973922,
+      "last_success": 1789974953,
       "name": "Jungle World TCG",
       "ok": true,
       "product_count": 0
     },
     "kantokiosk": {
       "failures": 0,
-      "last_success": 1789973936,
+      "last_success": 1789974966,
       "name": "Kanto Kiosk",
       "ok": true,
       "product_count": 0
     },
     "karacardz": {
       "failures": 0,
-      "last_success": 1789973910,
+      "last_success": 1789974945,
       "name": "KaraCardz",
       "ok": true,
       "product_count": 0
     },
     "kartenbucht": {
       "failures": 0,
-      "last_success": 1789973935,
+      "last_success": 1789974966,
       "name": "Kartenbucht",
       "ok": true,
       "product_count": 0
     },
     "kingbreaktcg": {
       "failures": 0,
-      "last_success": 1789973960,
+      "last_success": 1789974986,
       "name": "KingBreakTCG",
       "ok": true,
       "product_count": 12
     },
     "kingcards": {
       "failures": 0,
-      "last_success": 1789973886,
+      "last_success": 1789974915,
       "name": "King Cards",
       "ok": true,
       "product_count": 6
     },
     "kleineskarussell": {
       "failures": 0,
-      "last_success": 1789973946,
+      "last_success": 1789974976,
       "name": "Kleines Karussell",
       "ok": true,
       "product_count": 0
     },
     "kofuku": {
       "failures": 0,
-      "last_success": 1789973895,
+      "last_success": 1789974930,
       "name": "Kofuku",
       "ok": true,
       "product_count": 0
     },
     "krakencards": {
       "failures": 0,
-      "last_success": 1789973945,
+      "last_success": 1789974975,
       "name": "Kraken Cards",
       "ok": true,
       "product_count": 0
     },
     "lairos": {
       "failures": 0,
-      "last_success": 1789973982,
+      "last_success": 1789975008,
       "name": "Lairo's Shop",
       "ok": true,
       "product_count": 0
     },
     "lakecards": {
       "failures": 0,
-      "last_success": 1789973934,
+      "last_success": 1789974965,
       "name": "LakeCards",
       "ok": true,
       "product_count": 0
     },
     "lichcards": {
       "failures": 0,
-      "last_success": 1789973890,
+      "last_success": 1789974925,
       "name": "Lichcards",
       "ok": true,
       "product_count": 0
     },
     "lotticards": {
       "failures": 0,
-      "last_success": 1789973888,
+      "last_success": 1789974921,
       "name": "LottiCards",
       "ok": true,
       "product_count": 0
     },
     "magicfeel": {
       "failures": 0,
-      "last_success": 1789973909,
+      "last_success": 1789974937,
       "name": "Magic Feel",
       "ok": true,
       "product_count": 0
     },
     "marogames": {
       "failures": 0,
-      "last_success": 1789973981,
+      "last_success": 1789975004,
       "name": "MaRo Games",
       "ok": true,
       "product_count": 6
     },
     "mayenerfantasyland": {
       "failures": 0,
-      "last_success": 1789973947,
+      "last_success": 1789974974,
       "name": "Mayener Fantasyland",
       "ok": true,
       "product_count": 0
     },
     "mediamarkt": {
       "failures": 0,
-      "last_success": 1789973939,
+      "last_success": 1789974968,
       "name": "MediaMarkt",
       "ok": true,
       "product_count": 0
     },
     "mentastore": {
       "failures": 0,
-      "last_success": 1789973977,
+      "last_success": 1789975004,
       "name": "Mentastore",
       "ok": true,
-      "product_count": 15
+      "product_count": 18
     },
     "mocards": {
       "failures": 0,
-      "last_success": 1789973986,
+      "last_success": 1789975011,
       "name": "MoCards",
       "ok": true,
       "product_count": 0
     },
     "moonshadow": {
       "failures": 0,
-      "last_success": 1789973934,
+      "last_success": 1789974963,
       "name": "Moon-Shadow",
       "ok": true,
       "product_count": 0
     },
     "mucollectibles": {
       "failures": 0,
-      "last_success": 1789973928,
+      "last_success": 1789974958,
       "name": "MUCollectibles",
       "ok": true,
       "product_count": 0
     },
     "mueller": {
-      "failures": 6,
+      "failures": 7,
       "last_error": "Müller Reader-Fallback nicht erreichbar (direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://www.mueller.de/b/pokemon/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://www.mueller.de/b/pokemon/)",
-      "last_failure": 1789973890,
+      "last_failure": 1789974923,
       "name": "MÜLLER",
       "ok": false,
       "product_count": 0
     },
     "nakamastore": {
       "failures": 0,
-      "last_success": 1789973966,
+      "last_success": 1789974994,
       "name": "Nakama Store",
       "ok": true,
       "product_count": 0
     },
     "neweratcg": {
       "failures": 0,
-      "last_success": 1789973985,
+      "last_success": 1789975008,
       "name": "New Era TCG",
       "ok": true,
       "product_count": 0
     },
     "nikacards": {
       "failures": 0,
-      "last_success": 1789973984,
+      "last_success": 1789975008,
       "name": "NiKa Cards",
       "ok": true,
       "product_count": 0
     },
     "nikitastcg": {
       "failures": 0,
-      "last_success": 1789973963,
+      "last_success": 1789974992,
       "name": "NikitasTCG",
       "ok": true,
       "product_count": 0
     },
     "nosticcards": {
       "failures": 0,
-      "last_success": 1789973849,
+      "last_success": 1789974885,
       "name": "Nostic Cards",
       "ok": true,
       "product_count": 6
     },
     "novicgames": {
       "failures": 0,
-      "last_success": 1789973934,
+      "last_success": 1789974962,
       "name": "Novic Games",
       "ok": true,
       "product_count": 2
     },
     "ollibaba": {
       "failures": 0,
-      "last_success": 1789973982,
+      "last_success": 1789975007,
       "name": "Olli-Baba",
       "ok": true,
       "product_count": 0
     },
     "otto": {
       "failures": 0,
-      "last_success": 1789973987,
+      "last_success": 1789975011,
       "name": "OTTO",
       "ok": true,
       "product_count": 0
     },
     "outpostbrussels": {
       "failures": 0,
-      "last_success": 1789973886,
+      "last_success": 1789974905,
       "name": "Outpost Brussels",
       "ok": true,
       "product_count": 6
     },
     "peeronline": {
       "failures": 0,
-      "last_success": 1789973943,
+      "last_success": 1789974971,
       "name": "Peer's Online-Shop",
       "ok": true,
       "product_count": 0
     },
     "playingcards": {
       "failures": 0,
-      "last_success": 1789973954,
+      "last_success": 1789974991,
       "name": "playingcards.de",
       "ok": true,
       "product_count": 3
     },
     "playmaniac": {
       "failures": 0,
-      "last_success": 1789973984,
+      "last_success": 1789975007,
       "name": "Play-Maniac",
       "ok": true,
       "product_count": 0
     },
     "plugstars": {
       "failures": 0,
-      "last_success": 1789973978,
+      "last_success": 1789975003,
       "name": "Plugstars",
       "ok": true,
       "product_count": 6
     },
     "pokebrixx": {
       "failures": 0,
-      "last_success": 1789973937,
+      "last_success": 1789974967,
       "name": "Poke Brixx",
       "ok": true,
       "product_count": 0
     },
     "pokecado": {
       "failures": 0,
-      "last_success": 1789973976,
+      "last_success": 1789974994,
       "name": "Pokécado",
       "ok": true,
       "product_count": 6
     },
     "pokeherze": {
       "failures": 0,
-      "last_success": 1789973882,
+      "last_success": 1789974920,
       "name": "PokeHerze",
       "ok": true,
       "product_count": 0
@@ -8728,336 +8923,336 @@
     },
     "pokeking": {
       "failures": 0,
-      "last_success": 1789973938,
+      "last_success": 1789974967,
       "name": "PokeKing",
       "ok": true,
       "product_count": 0
     },
     "pokelumina": {
       "failures": 0,
-      "last_success": 1789973924,
+      "last_success": 1789974957,
       "name": "PokeLumina",
       "ok": true,
       "product_count": 0
     },
     "pokemonplug": {
       "failures": 0,
-      "last_success": 1789973943,
+      "last_success": 1789974970,
       "name": "Pokemon Plug",
       "ok": true,
       "product_count": 3
     },
     "pokemontcgshop": {
       "failures": 0,
-      "last_success": 1789973919,
+      "last_success": 1789974952,
       "name": "pokemon-tcg-shop",
       "ok": true,
       "product_count": 0
     },
     "pokeprinz": {
       "failures": 0,
-      "last_success": 1789973957,
+      "last_success": 1789974986,
       "name": "PokéPrinz",
       "ok": true,
       "product_count": 5
     },
     "pokeroom": {
       "failures": 0,
-      "last_success": 1789973962,
+      "last_success": 1789974991,
       "name": "Pokeroom",
       "ok": true,
       "product_count": 2
     },
     "pokestop": {
       "failures": 0,
-      "last_success": 1789973939,
+      "last_success": 1789974967,
       "name": "PokeStop",
       "ok": true,
       "product_count": 0
     },
     "pokesynek": {
       "failures": 0,
-      "last_success": 1789973960,
+      "last_success": 1789974985,
       "name": "Pokesynek",
       "ok": true,
       "product_count": 0
     },
     "poketcgcenter": {
       "failures": 0,
-      "last_success": 1789973885,
+      "last_success": 1789974911,
       "name": "PokéTCGCenter",
       "ok": true,
       "product_count": 3
     },
     "pokeuri": {
       "failures": 0,
-      "last_success": 1789973962,
+      "last_success": 1789974996,
       "name": "PokéUri",
       "ok": true,
       "product_count": 2
     },
     "popatcg": {
       "failures": 0,
-      "last_success": 1789973987,
+      "last_success": 1789975011,
       "name": "PoPa TCG",
       "ok": true,
       "product_count": 0
     },
     "pruckiscards": {
       "failures": 0,
-      "last_success": 1789973944,
+      "last_success": 1789974972,
       "name": "Prueckis Cards",
       "ok": true,
       "product_count": 0
     },
     "pushdichtcg": {
       "failures": 0,
-      "last_success": 1789973988,
+      "last_success": 1789975013,
       "name": "PUSHDICH-TCG",
       "ok": true,
       "product_count": 0
     },
     "racoonrises": {
       "failures": 0,
-      "last_success": 1789973989,
+      "last_success": 1789975013,
       "name": "Racoon Rises",
       "ok": true,
       "product_count": 0
     },
     "rarecards": {
       "failures": 0,
-      "last_success": 1789973876,
+      "last_success": 1789974920,
       "name": "RareCards",
       "ok": true,
       "product_count": 2
     },
     "rocketcardstore": {
       "failures": 0,
-      "last_success": 1789973927,
+      "last_success": 1789974959,
       "name": "Rocket Card Store",
       "ok": true,
       "product_count": 0
     },
     "rofu": {
       "failures": 0,
-      "last_success": 1789973988,
+      "last_success": 1789975013,
       "name": "ROFU Kinderland",
       "ok": true,
       "product_count": 0
     },
     "rossmann": {
       "failures": 0,
-      "last_success": 1789973889,
+      "last_success": 1789974922,
       "name": "ROSSMANN",
       "ok": true,
       "product_count": 0
     },
     "rubygator": {
       "failures": 0,
-      "last_success": 1789973887,
+      "last_success": 1789974916,
       "name": "RubyGator",
       "ok": true,
       "product_count": 4
     },
     "samycards": {
       "failures": 0,
-      "last_success": 1789973896,
+      "last_success": 1789974931,
       "name": "Samy Cards",
       "ok": true,
       "product_count": 0
     },
     "sapphirecards": {
       "failures": 0,
-      "last_success": 1789973915,
+      "last_success": 1789974947,
       "name": "Sapphire-Cards",
       "ok": true,
       "product_count": 0
     },
     "saturn": {
       "failures": 0,
-      "last_success": 1789973939,
+      "last_success": 1789974970,
       "name": "SATURN",
       "ok": true,
       "product_count": 0
     },
     "sealedcardzz": {
       "failures": 0,
-      "last_success": 1789973954,
+      "last_success": 1789974984,
       "name": "SealedCardzz",
       "ok": true,
       "product_count": 4
     },
     "smythstoys": {
       "failures": 0,
-      "last_success": 1789973886,
+      "last_success": 1789974918,
       "name": "Smyths Toys",
       "ok": true,
       "product_count": 0
     },
     "spellbookcelle": {
       "failures": 0,
-      "last_success": 1789973988,
+      "last_success": 1789975013,
       "name": "Spellbook Celle",
       "ok": true,
       "product_count": 0
     },
     "spellenhuis": {
       "failures": 0,
-      "last_success": 1789973852,
+      "last_success": 1789974897,
       "name": "Spellenhuis",
       "ok": true,
       "product_count": 2
     },
     "spielekiste": {
       "failures": 0,
-      "last_success": 1789973890,
+      "last_success": 1789974923,
       "name": "Spielekiste Potsdam",
       "ok": true,
       "product_count": 0
     },
     "spieles": {
       "failures": 0,
-      "last_success": 1789973942,
+      "last_success": 1789974969,
       "name": "spiel-es.de",
       "ok": true,
       "product_count": 0
     },
     "starzcollectibles": {
       "failures": 0,
-      "last_success": 1789973934,
+      "last_success": 1789974967,
       "name": "Starz Collectibles",
       "ok": true,
       "product_count": 0
     },
     "steeldack": {
       "failures": 0,
-      "last_success": 1789973907,
+      "last_success": 1789974938,
       "name": "steelduck TCG & Games",
       "ok": true,
       "product_count": 0
     },
     "tcgfundgrube": {
       "failures": 0,
-      "last_success": 1789973989,
+      "last_success": 1789975014,
       "name": "TCG Fundgrube",
       "ok": true,
       "product_count": 0
     },
     "tcglove": {
       "failures": 0,
-      "last_success": 1789973940,
+      "last_success": 1789974969,
       "name": "TcG Love",
       "ok": true,
       "product_count": 2
     },
     "tcgnexus": {
       "failures": 0,
-      "last_success": 1789973960,
+      "last_success": 1789974988,
       "name": "TCG Nexus",
       "ok": true,
       "product_count": 0
     },
     "tcgshop": {
       "failures": 0,
-      "last_success": 1789973914,
+      "last_success": 1789974945,
       "name": "TCGshop",
       "ok": true,
       "product_count": 0
     },
     "tcgshopmoers": {
       "failures": 0,
-      "last_success": 1789973942,
+      "last_success": 1789974971,
       "name": "TCG Shop Moers",
       "ok": true,
       "product_count": 0
     },
     "tcgsiegburg": {
       "failures": 0,
-      "last_success": 1789973983,
+      "last_success": 1789975008,
       "name": "TCG-Siegburg",
       "ok": true,
       "product_count": 0
     },
     "tcgviert": {
       "failures": 0,
-      "last_success": 1789973856,
+      "last_success": 1789974908,
       "name": "TCGviert",
       "ok": true,
       "product_count": 0
     },
     "teamlunti": {
       "failures": 0,
-      "last_success": 1789973979,
+      "last_success": 1789975004,
       "name": "Team Lunti",
       "ok": true,
       "product_count": 0
     },
     "tobistoys": {
       "failures": 0,
-      "last_success": 1789973979,
+      "last_success": 1789975005,
       "name": "Tobis Toys",
       "ok": true,
       "product_count": 0
     },
     "toytreasure": {
       "failures": 0,
-      "last_success": 1789973933,
+      "last_success": 1789974962,
       "name": "Toy Treasure",
       "ok": true,
       "product_count": 0
     },
     "tradingtoys": {
       "failures": 0,
-      "last_success": 1789973942,
+      "last_success": 1789974971,
       "name": "TradingToys / Wensing Spielwaren",
       "ok": true,
       "product_count": 0
     },
     "trinketmage": {
       "failures": 0,
-      "last_success": 1789973989,
+      "last_success": 1789975013,
       "name": "Trinket Mage",
       "ok": true,
       "product_count": 0
     },
     "twosleeve": {
       "failures": 0,
-      "last_success": 1789973909,
+      "last_success": 1789974943,
       "name": "2Sleeve",
       "ok": true,
       "product_count": 0
     },
     "ultracomix": {
       "failures": 0,
-      "last_success": 1789973936,
+      "last_success": 1789974968,
       "name": "Ultra Comix",
       "ok": true,
       "product_count": 0
     },
     "varietycards": {
       "failures": 0,
-      "last_success": 1789973925,
+      "last_success": 1789974957,
       "name": "Variety Cards",
       "ok": true,
       "product_count": 4
     },
     "webbaskartenecke": {
       "failures": 0,
-      "last_success": 1789973976,
+      "last_success": 1789975003,
       "name": "Webbas Kartenecke",
       "ok": true,
       "product_count": 0
     },
     "xzone": {
       "failures": 0,
-      "last_success": 1789973948,
+      "last_success": 1789974976,
       "name": "Xzone.de",
       "ok": true,
       "product_count": 0
     },
     "yonkotcg": {
       "failures": 0,
-      "last_success": 1789973944,
+      "last_success": 1789974972,
       "name": "YONKO TCG",
       "ok": true,
       "product_count": 0
