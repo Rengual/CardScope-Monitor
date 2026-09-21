@@ -149,18 +149,23 @@ def looks_like_single_card(title):
 
 def is_target_standalone_product(title, url=""):
     context = compact_text(f"{title} {url}")
-    # Only standalone retail units are wanted. Exclude cases, sets, packs and
-    # retailer-created bundles that merely contain one of the target products.
-    if re.search(r"\b(?:sealed[ -]?case|case\s*x?\d*|set[ -]?of|bundle|pack:)\b", context, re.I):
-        return False
     item = classify_official_product(title, url)
     if not item:
         return False
     product_id = item["id"]
+
+    # Keep every UPC listing, including Day, Night, unspecified versions,
+    # sets and sealed cases. For ETBs, cases are also valid. Only retailer
+    # bundles/packs that mix a target product with other product families are
+    # excluded.
     if product_id == "ULTRA_PREMIUM_COLLECTION":
-        variant = detect_official_variant(product_id, f"{title} {url}")
-        return variant in {"DAY", "NIGHT"}
-    return product_id in {"ELITE_TRAINER_BOX", "POKEMON_CENTER_ELITE_TRAINER_BOX"}
+        return True
+
+    if product_id in {"ELITE_TRAINER_BOX", "POKEMON_CENTER_ELITE_TRAINER_BOX"}:
+        if re.search(r"\b(?:bundle|pack:)\b", context, re.I):
+            return False
+        return True
+    return False
 
 
 def candidate_allowed(title, url="", page_text=""):
@@ -309,7 +314,7 @@ def rejection_reason(product):
     if classify_official_product(title, url) is None:
         return "not a monitored 30th Celebration product family"
     if not is_target_standalone_product(title, url):
-        return "not a standalone target product (UPC Day/Night or ETB)"
+        return "not a target UPC or ETB listing"
     return ""
 
 
