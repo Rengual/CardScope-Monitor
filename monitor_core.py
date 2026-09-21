@@ -307,7 +307,7 @@ def fetch(url, attempts=2, reader_fallback=False):
         try:
             if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
                 raise TimeoutError("globales Laufzeitlimit erreicht")
-            r = get_session().get(url, timeout=(5, 12))
+            r = get_session().get(url, timeout=(4, 8))
             if r.status_code in (403, 423, 429, 500, 502, 503, 504):
                 if r.status_code in (403, 423):
                     blocked_status = r.status_code
@@ -332,12 +332,12 @@ def fetch(url, attempts=2, reader_fallback=False):
 
     if reader_fallback:
         reader_errors = []
-        proxy_limit = int(os.environ.get("READER_PROXY_LIMIT", "2"))
+        proxy_limit = int(os.environ.get("READER_PROXY_LIMIT", "1"))
         for proxy_url in reader_proxy_urls(url)[:max(1, proxy_limit)]:
             try:
                 if RUN_DEADLINE is not None and time.monotonic() >= RUN_DEADLINE:
                     raise TimeoutError("globales Laufzeitlimit erreicht")
-                r = get_session().get(proxy_url, timeout=(5, 10))
+                r = get_session().get(proxy_url, timeout=(4, 7))
                 r.raise_for_status()
                 if not r.text.strip():
                     raise RuntimeError("empty reader response")
@@ -985,7 +985,7 @@ def main():
 
     # Run shops concurrently. This is the main runtime improvement: one
     # blocked shop no longer delays every shop behind it.
-    shop_workers = max(1, min(int(os.environ.get("SHOP_WORKERS", "8")), len(SHOPS)))
+    shop_workers = max(1, min(int(os.environ.get("SHOP_WORKERS", "16")), len(SHOPS)))
     results = []
     known_urls_by_shop = {}
     for url, product in old_products.items():
