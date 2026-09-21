@@ -1,0 +1,64 @@
+name: One-time manual audit export
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/manual-audit-export.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+      - name: Build audit target list
+        run: |
+          python - <<'PY'
+          import json
+          import monitor
+          from pathlib import Path
+
+          status = json.loads(Path('status.json').read_text(encoding='utf-8'))
+          shops = []
+          for shop in monitor.monitor.SHOPS:
+              base = shop.get('base','').rstrip('/')
+              paths = []
+              for key in ('discovery','extra_discoveries','fallback_discoveries'):
+                  val = shop.get(key)
+                  if isinstance(val, str):
+                      paths.append(val)
+                  elif isinstance(val, list):
+                      paths.extend(val)
+              for item in shop.get('prospect_discoveries',[]) or []:
+                  if isinstance(item, dict) and item.get('path'):
+                      paths.append(item['path'])
+                  elif isinstance(item, str):
+                      paths.append(item)
+              urls=[]
+              for p in paths:
+                  if not p: continue
+                  u = p if p.startswith('http') else base + ('/' if not p.startswith('/') else '') + p
+                  if u not in urls: urls.append(u)
+              shops.append({'id':shop.get('id'),'name':shop.get('name'),'base':base,'discovery_urls':urls})
+
+          products=[]
+          for cid,c in (status.get('catalog') or {}).items():
+              for p in c.get('listings',[]) or []:
+                  products.append({k:p.get(k) for k in ('shop_id','shop','title','url','state','available','price','packaging','pack_quantity','official_variant')} | {'canonical_id':cid})
+
+          out={'shops':shops,'products':products}
+          Path('audit_targets.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+          print('shops',len(shops),'products',len(products),'discovery_urls',sum(len(s['discovery_urls']) for s in shops))
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: manual-audit-targets
+          path: audit_targets.json
+          retention-days: 1
