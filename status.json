@@ -89,7 +89,7 @@
           "shop": "CardsRfun",
           "shop_id": "cardsrfun",
           "state": "COMING_SOON",
-          "title": "Pokémon 30th Celebration - Elite Trainer Box",
+          "title": "Pokemon 30th Celebration - Elite Trainer Box",
           "url": "https://cardsrfun.de/products/30th-celebration-elite-trainer-box"
         },
         {
@@ -539,7 +539,7 @@
             "shop": "CardsRfun",
             "shop_id": "cardsrfun",
             "state": "COMING_SOON",
-            "title": "Pokémon 30th Celebration - Elite Trainer Box",
+            "title": "Pokemon 30th Celebration - Elite Trainer Box",
             "url": "https://cardsrfun.de/products/30th-celebration-elite-trainer-box"
           },
           {
@@ -2323,7 +2323,7 @@
       "shop": "CardsRfun",
       "shop_id": "cardsrfun",
       "state": "COMING_SOON",
-      "title": "Pokémon 30th Celebration - Elite Trainer Box",
+      "title": "Pokemon 30th Celebration - Elite Trainer Box",
       "url": "https://cardsrfun.de/products/30th-celebration-elite-trainer-box"
     },
     "https://cardsrfun.de/products/30th-celebration-ultra-premium-collection": {
@@ -4384,7 +4384,7 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1790093273,
+      "last_success": 1790093963,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 2
@@ -4932,7 +4932,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1790091950,
+      "last_success": 1790093960,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
