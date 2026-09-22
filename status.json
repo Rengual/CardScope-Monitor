@@ -4384,7 +4384,7 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1790120330,
+      "last_success": 1790120527,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 2
@@ -4931,11 +4931,10 @@
       "product_count": 0
     },
     "pokeice": {
-      "failures": 1,
-      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTP 403); reader fallbacks failed: https://r.jina.ai/http://pokeice.com/shop-pokemon/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pokeice.com/shop-pokemon/)",
-      "last_failure": 1790118988,
+      "failures": 0,
+      "last_success": 1790120525,
       "name": "PokeIce",
-      "ok": false,
+      "ok": true,
       "product_count": 0
     },
     "pokeking": {
