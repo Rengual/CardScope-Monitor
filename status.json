@@ -4385,7 +4385,7 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1790116749,
+      "last_success": 1790117022,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 2
@@ -4933,7 +4933,7 @@
     },
     "pokeice": {
       "failures": 0,
-      "last_success": 1790115466,
+      "last_success": 1790117020,
       "name": "PokeIce",
       "ok": true,
       "product_count": 0
