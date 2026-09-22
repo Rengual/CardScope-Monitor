@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/apply-audit-fixes.yml'
+      - 'audit_fix_tmp.py'
 
 permissions:
   contents: write
