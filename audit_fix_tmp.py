@@ -53,6 +53,13 @@ replace_once(
 
 replace_once(
     "monitor_engine.py",
+    '    if is_excluded_language(f"{title} {url}"):\n        return None\n\n    return {\n',
+    '    if is_excluded_language(title):\n        return None\n    if is_excluded_language(url) and not is_english_context(title):\n        return None\n\n    return {\n',
+    "final inspect stale slug override",
+)
+
+replace_once(
+    "monitor_engine.py",
     '            if _explicit_non_english(monitor, f"{title_text} {url}"):\n                return False\n\n            clean_url = url.split("?", 1)[0]\n',
     '            if _explicit_non_english(monitor, title_text):\n                return False\n            if _explicit_non_english(monitor, url) and not monitor.is_english_context(title_text):\n                return False\n\n            clean_url = url.split("?", 1)[0]\n',
     "prospect relevance stale slug override",
