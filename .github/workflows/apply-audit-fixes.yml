@@ -1,0 +1,146 @@
+name: One-time audited product corrections
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-audit-fixes.yml'
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  validate-and-apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check requests beautifulsoup4
+
+      - name: Apply narrow audited corrections
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          p = Path('retailer_catalog.py')
+          s = p.read_text(encoding='utf-8')
+          old = " {'id': 'lichcards',\n  'name': 'Lichcards',\n  'base': 'https://lichcards.nl',\n  'discovery': '/en/search?q=30th%20Celebration',\n  'assume_english': False,\n  'target_link_filter': True},"
+          new = " {'id': 'lichcards',\n  'name': 'Lichcards',\n  'base': 'https://lichcards.nl',\n  'discovery': '/en/search?q=30th%20Celebration',\n  'assume_english': False,\n  'target_link_filter': True,\n  'direct_seeds': ['https://lichcards.nl/products/pokemon-tcg-30th-celebration-elite-trainer-box-english',\n                   'https://lichcards.nl/products/pokemon-tcg-30th-celebration-ultra-premium-collection-day-espeon-ex-english',\n                   'https://lichcards.nl/en/products/pokemon-tcg-30th-celebration-ultra-premium-collection-night-umbreon-ex-english']},"
+          assert old in s, 'Lichcards block changed unexpectedly'
+          s = s.replace(old, new, 1)
+
+          old = " {'id': 'feenturm',\n  'name': 'Feenturm',\n  'base': 'https://feenturm.de',\n  'discovery': '/search?q=30th&type=product',\n  'prospect_discoveries': [{'path': '/search?q=30th&type=product'}, {'path': '/collections/pokemon'}]},"
+          new = " {'id': 'feenturm',\n  'name': 'Feenturm',\n  'base': 'https://feenturm.de',\n  'discovery': '/search?q=30th&type=product',\n  'direct_seeds': ['https://feenturm.de/products/pokemon-tcg-30th-celebration-elite-trainer-box-deutsch-jetzt-vorbestellen-kopie'],\n  'prospect_discoveries': [{'path': '/search?q=30th&type=product'}, {'path': '/collections/pokemon'}]},"
+          assert old in s, 'Feenturm block changed unexpectedly'
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding='utf-8')
+
+          p = Path('product_catalog.py')
+          s = p.read_text(encoding='utf-8')
+          old = '    if product_id == "ULTRA_PREMIUM_COLLECTION":\n        return True\n'
+          new = '    if product_id == "ULTRA_PREMIUM_COLLECTION":\n        mixed_family = re.search(r"\\b(?:booster bundle|mini tin|tech sticker|battle deck|figure collection|ex box|binder|poster|blister)\\b", context, re.I)\n        return not bool(mixed_family)\n'
+          assert old in s, 'UPC standalone rule changed unexpectedly'
+          s = s.replace(old, new, 1)
+
+          old = '    if is_case and quantity == 1:\n        quantity = 0\n'
+          new = '    if is_case and quantity == 1:\n        trailing_quantity = re.search(rf"\\b(\\d{{1,3}})\\s*(?:etbs?|upcs?|boxes?|units?|pcs?|stuck|stueck)\\b", text, re.I)\n        quantity = max(1, int(trailing_quantity.group(1))) if trailing_quantity else 0\n'
+          assert old in s, 'case quantity rule changed unexpectedly'
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding='utf-8')
+
+          p = Path('monitor_engine.py')
+          s = p.read_text(encoding='utf-8')
+          old = '    if is_excluded_language(f"{title_text} {url}"):\n        return False\n\n    if shop.get("assume_english") or "/en/" in lower_url or lower_url.startswith("https://en."):\n'
+          new = '    if is_excluded_language(title_text):\n        return False\n    if is_excluded_language(url) and not is_english_context(title_text):\n        return False\n\n    if shop.get("assume_english") or "/en/" in lower_url or lower_url.startswith("https://en."):\n'
+          assert old in s, 'language relevance rule changed unexpectedly'
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding='utf-8')
+
+          p = Path('test_product_catalog.py')
+          s = p.read_text(encoding='utf-8')
+          anchor = '    def test_booster_display_is_not_official_family(self):\n'
+          extra = '''    def test_retailer_upc_booster_bundle_is_rejected(self):\n        title = "Pokemon 30th Celebration Ultra Premium Collection Espeon + Booster Bundle English"\n        url = "https://shop.example/products/30th-upc-espeon-booster-bundle"\n        self.assertFalse(catalog.candidate_allowed(title, url))\n\n    def test_upc_day_night_set_remains_allowed(self):\n        title = "Pokemon 30th Celebration Ultra Premium Collection Day + Night Set English"\n        self.assertTrue(catalog.candidate_allowed(title))\n\n    def test_case_quantity_can_appear_at_end_of_title(self):\n        item = catalog.canonical_identity("Sealed Case Pokemon 30th Celebration Elite Trainer Box ENG 10 Stück")\n        self.assertEqual(item["packaging"], "CASE")\n        self.assertEqual(item["pack_quantity"], 10)\n\n'''
+          assert anchor in s
+          if 'test_retailer_upc_booster_bundle_is_rejected' not in s:
+              s = s.replace(anchor, extra + anchor, 1)
+          p.write_text(s, encoding='utf-8')
+
+          p = Path('test_monitor_structure.py')
+          s = p.read_text(encoding='utf-8')
+          anchor = '    def test_allow_empty_unreachable_is_not_probed_twice(self):\n'
+          extra = '''    def test_manual_audit_direct_targets_are_configured(self):\n        shops = {shop["id"]: shop for shop in runner.monitor.SHOPS}\n        self.assertGreaterEqual(len(shops["lichcards"].get("direct_seeds", [])), 3)\n        feenturm = shops["feenturm"]\n        self.assertTrue(feenturm.get("direct_seeds"))\n        self.assertIn("nettoonline", retailer_catalog.RETIRED_SHOP_IDS)\n\n    def test_explicit_english_title_overrides_stale_german_slug(self):\n        self.assertTrue(engine.monitor.product_is_relevant(\n            "Pokemon TCG - 30th Celebration Elite Trainer Box – Englisch",\n            "Sprache: Englisch",\n            {"id": "example", "name": "Example"},\n            "https://example.test/products/pokemon-30th-elite-trainer-box-deutsch-kopie",\n        ))\n\n'''
+          assert anchor in s
+          if 'test_manual_audit_direct_targets_are_configured' not in s:
+              s = s.replace(anchor, extra + anchor, 1)
+          p.write_text(s, encoding='utf-8')
+          PY
+
+      - name: Compile and regression tests
+        run: |
+          python -m py_compile monitor.py monitor_engine.py retailer_catalog.py product_catalog.py merge_status.py
+          python -m unittest -v test_product_catalog.py test_monitor_structure.py
+          python catalog_audit.py
+
+      - name: Full monitor validation
+        env:
+          MONITOR_MODE: full
+          MONITOR_MAX_SECONDS: '300'
+          NTFY_TOPIC: ''
+          RETAIL_RELAY_URL: https://private-control-center-production.up.railway.app/api/retailer-fetch
+        run: python -u monitor.py
+
+      - name: Require audited result
+        run: |
+          python - <<'PY'
+          import json
+          h = json.load(open('monitor_health.json', encoding='utf-8'))
+          s = json.load(open('status.json', encoding='utf-8'))
+          products = list((s.get('products') or {}).values())
+          print('shops', h.get('successful_shops'), '/', h.get('total_shops'), 'products', len(products))
+          assert h.get('total_shops') == 149, h
+          failed_ids = {item.get('id') for item in h.get('failed', [])}
+          assert failed_ids.issubset({'otto'}), h.get('failed')
+          assert h.get('successful_shops', 0) >= 148, h.get('failed')
+          assert len(products) >= 85, len(products)
+          assert len(s.get('catalog') or {}) == 3, s.get('catalog_meta')
+
+          by_shop = {}
+          for item in products:
+              by_shop.setdefault(item.get('shop_id'), []).append(item)
+
+          assert len(by_shop.get('lichcards', [])) >= 3, by_shop.get('lichcards')
+          assert len(by_shop.get('feenturm', [])) >= 1, by_shop.get('feenturm')
+          assert 'nettoonline' not in by_shop, by_shop.get('nettoonline')
+
+          for item in by_shop.get('bayoupokefamily', []):
+              title = (item.get('title') or '').lower()
+              assert not ('ultra' in title and 'booster bundle' in title), item
+
+          bayou_cases = [
+              item for item in by_shop.get('bayoupokefamily', [])
+              if item.get('packaging') == 'CASE'
+              and 'elite trainer box' in (item.get('title') or '').lower()
+          ]
+          assert any(item.get('pack_quantity') == 10 for item in bayou_cases), bayou_cases
+          print('AUDIT VALIDATED: Lichcards, Feenturm, Bayou bundles, case quantity')
+          PY
+
+      - name: Commit validated corrections
+        run: |
+          git config user.name 'Monitor Maintenance'
+          git config user.email 'actions@github.com'
+          git add retailer_catalog.py product_catalog.py monitor_engine.py test_product_catalog.py test_monitor_structure.py
+          git commit -m 'Apply audited retailer product corrections'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
