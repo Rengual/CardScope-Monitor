@@ -77,10 +77,12 @@ jobs:
           git config user.email 'actions@github.com'
           git add retailer_catalog.py product_catalog.py monitor_engine.py test_product_catalog.py test_monitor_structure.py
           git commit -m 'Apply audited retailer product corrections'
+          git restore status.json monitor_health.json || true
+          git clean -f private_control_center/data.json private_dashboard/data.json 2>/dev/null || true
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase origin/main
-            if git push origin main; then exit 0; fi
+            if git rebase origin/main && git push origin main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
             sleep 2
           done
           exit 1
