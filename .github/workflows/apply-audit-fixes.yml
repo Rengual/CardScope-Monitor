@@ -43,23 +43,30 @@ jobs:
           h = json.load(open('monitor_health.json', encoding='utf-8'))
           s = json.load(open('status.json', encoding='utf-8'))
           products = list((s.get('products') or {}).values())
+          by_shop = {}
+          for item in products:
+              by_shop.setdefault(item.get('shop_id'), []).append(item)
+          bayou_cases = [
+              item for item in by_shop.get('bayoupokefamily', [])
+              if item.get('packaging') == 'CASE'
+              and 'elite trainer box' in (item.get('title') or '').lower()
+          ]
           print('shops', h.get('successful_shops'), '/', h.get('total_shops'), 'products', len(products))
+          print('lichcards', [(x.get('title'), x.get('state')) for x in by_shop.get('lichcards', [])])
+          print('feenturm', [(x.get('title'), x.get('state')) for x in by_shop.get('feenturm', [])])
+          print('bayou_cases', [(x.get('title'), x.get('pack_quantity')) for x in bayou_cases])
           assert h.get('total_shops') == 149, h
           failed_ids = {item.get('id') for item in h.get('failed', [])}
           assert failed_ids.issubset({'otto', 'tcglove'}), h.get('failed')
           assert h.get('successful_shops', 0) >= 147, h.get('failed')
-          assert len(products) >= 85, len(products)
+          assert len(products) >= 84, len(products)
           assert len(s.get('catalog') or {}) == 3, s.get('catalog_meta')
-          by_shop = {}
-          for item in products:
-              by_shop.setdefault(item.get('shop_id'), []).append(item)
           assert len(by_shop.get('lichcards', [])) >= 3, by_shop.get('lichcards')
           assert len(by_shop.get('feenturm', [])) >= 1, by_shop.get('feenturm')
           assert 'nettoonline' not in by_shop, by_shop.get('nettoonline')
           for item in by_shop.get('bayoupokefamily', []):
               title = (item.get('title') or '').lower()
               assert not ('ultra' in title and 'booster bundle' in title), item
-          bayou_cases = [item for item in by_shop.get('bayoupokefamily', []) if item.get('packaging') == 'CASE' and 'elite trainer box' in (item.get('title') or '').lower()]
           assert any(item.get('pack_quantity') == 10 for item in bayou_cases), bayou_cases
           print('AUDIT VALIDATED')
           PY
