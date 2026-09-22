@@ -4335,7 +4335,7 @@
     },
     "cardsrfun": {
       "failures": 0,
-      "last_success": 1790068387,
+      "last_success": 1790068705,
       "name": "CardsRfun",
       "ok": true,
       "product_count": 2
@@ -4882,10 +4882,11 @@
       "product_count": 0
     },
     "pokeice": {
-      "failures": 0,
-      "last_success": 1790066848,
+      "failures": 1,
+      "last_error": "kein Prospect-Discovery-Endpunkt erreichbar (direct fetch failed (HTTPSConnectionPool(host='pokeice.com', port=443): Max retries exceeded with url: /shop-pokemon/ (Caused by NewConnectionError(\"HTTPSConnection(host='pokeice.com', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))); reader fallbacks failed: https://r.jina.ai/http://pokeice.com/shop-pokemon/: 403 Client Error: Forbidden for url: https://r.jina.ai/http://pokeice.com/shop-pokemon/)",
+      "last_failure": 1790068717,
       "name": "PokeIce",
-      "ok": true,
+      "ok": false,
       "product_count": 0
     },
     "pokeking": {
