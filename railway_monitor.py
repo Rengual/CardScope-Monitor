@@ -3,9 +3,6 @@ import json
 import os
 import subprocess
 import sys
-import threading
-import uuid
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import requests
@@ -32,44 +29,6 @@ if not NTFY_TOPIC:
     AUTO_NTFY_TOPIC = True
 
 AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
-
-
-def acquire_run_lock(token):
-    response = requests.post(
-        f"{CONTROL_CENTER_URL}/api/monitor-lock/acquire",
-        headers=AUTH_HEADERS,
-        json={"token": token, "mode": MODE, "ttl": 900},
-        timeout=(5, 15),
-    )
-    if response.status_code == 409:
-        try:
-            payload = response.json()
-        except Exception:
-            payload = {}
-        print(
-            f"Railway-Monitor übersprungen: anderer Lauf aktiv "
-            f"(mode={payload.get('mode', 'unknown')})",
-            flush=True,
-        )
-        return False
-    response.raise_for_status()
-    payload = response.json()
-    if not payload.get("ok"):
-        raise RuntimeError(f"monitor lock acquire failed: {payload}")
-    return True
-
-
-def release_run_lock(token):
-    try:
-        response = requests.post(
-            f"{CONTROL_CENTER_URL}/api/monitor-lock/release",
-            headers=AUTH_HEADERS,
-            json={"token": token},
-            timeout=(5, 15),
-        )
-        response.raise_for_status()
-    except Exception as exc:
-        print(f"Monitor-Lock konnte nicht freigegeben werden: {exc}", flush=True)
 
 
 def load_remote_state():
@@ -121,57 +80,21 @@ def publish_state():
     )
 
 
-class TokenHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        body = json.dumps({"value": SYNC_SECRET}).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def log_message(self, _format, *_args):
-        return
-
-
-def start_local_token_bridge():
-    server = ThreadingHTTPServer(("127.0.0.1", 0), TokenHandler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    port = server.server_address[1]
-    os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] = f"http://127.0.0.1:{port}/token"
-    os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = "railway-monitor"
-    return server
-
-
 def main():
     print(f"Railway-Monitor startet: mode={MODE}", flush=True)
     if AUTO_NTFY_TOPIC:
         print(f"Railway-ntfy automatisch: {NTFY_TOPIC}", flush=True)
 
-    lock_token = uuid.uuid4().hex
-    if not acquire_run_lock(lock_token):
-        return
+    load_remote_state()
+    env = os.environ.copy()
+    env["MONITOR_MODE"] = MODE
+    env["NTFY_TOPIC"] = NTFY_TOPIC
+    result = subprocess.run([sys.executable, "-u", "monitor.py"], env=env)
 
-    try:
-        load_remote_state()
-        server = start_local_token_bridge()
-        env = os.environ.copy()
-        env["MONITOR_MODE"] = MODE
-        env["NTFY_TOPIC"] = NTFY_TOPIC
-        env["RETAIL_RELAY_URL"] = f"{CONTROL_CENTER_URL}/api/retailer-fetch"
-        try:
-            result = subprocess.run([sys.executable, "-u", "railway_runner.py"], env=env)
-        finally:
-            server.shutdown()
-            server.server_close()
-
-        if Path("status.json").exists():
-            publish_state()
-        if result.returncode:
-            raise SystemExit(result.returncode)
-    finally:
-        release_run_lock(lock_token)
+    if Path("status.json").exists():
+        publish_state()
+    if result.returncode:
+        raise SystemExit(result.returncode)
 
 
 if __name__ == "__main__":
