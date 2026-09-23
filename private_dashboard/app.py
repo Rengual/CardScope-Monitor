@@ -4,6 +4,8 @@ import ipaddress
 import json
 import os
 import socket
+import threading
+import time
 from datetime import timedelta
 from functools import wraps
 from pathlib import Path
@@ -20,6 +22,8 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 STATUS_FILE = DATA_DIR / "status.json"
 HEALTH_FILE = DATA_DIR / "monitor_health.json"
 UI_FILE = DATA_DIR / "index.html"
+MONITOR_LOCK_FILE = DATA_DIR / "monitor_run_lock.json"
+MONITOR_LOCK_GUARD = threading.Lock()
 
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 OIDC_AUDIENCE = "pokemon-30th-control-center"
@@ -278,6 +282,82 @@ def retailer_fetch():
         return jsonify({"ok": False, "error": "too many upstream redirects"}), 502
     except requests.RequestException as exc:
         return jsonify({"ok": False, "error": f"upstream request failed: {exc}"}), 502
+
+
+def _read_monitor_lock():
+    try:
+        data = json.loads(MONITOR_LOCK_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+@app.post("/api/monitor-lock/acquire")
+def acquire_monitor_lock():
+    try:
+        _machine_claims()
+    except PermissionError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 401
+    except Exception as exc:
+        return jsonify({"ok": False, "error": f"invalid machine token: {exc}"}), 403
+
+    payload = request.get_json(silent=True) or {}
+    token = str(payload.get("token") or "").strip()
+    mode = str(payload.get("mode") or "unknown").strip()[:32]
+    if not token or len(token) > 128:
+        return jsonify({"ok": False, "error": "invalid lock token"}), 400
+    try:
+        ttl = max(60, min(int(payload.get("ttl") or 900), 900))
+    except Exception:
+        ttl = 900
+
+    now = int(time.time())
+    with MONITOR_LOCK_GUARD:
+        current = _read_monitor_lock()
+        current_token = str(current.get("token") or "")
+        current_expires = int(current.get("expires_at") or 0)
+        if current_token and current_expires > now and current_token != token:
+            return jsonify({
+                "ok": False,
+                "busy": True,
+                "mode": current.get("mode", "unknown"),
+                "expires_at": current_expires,
+            }), 409
+
+        lock = {
+            "token": token,
+            "mode": mode,
+            "acquired_at": now,
+            "expires_at": now + ttl,
+        }
+        MONITOR_LOCK_FILE.write_text(json.dumps(lock, ensure_ascii=False), encoding="utf-8")
+        return jsonify({"ok": True, **lock})
+
+
+@app.post("/api/monitor-lock/release")
+def release_monitor_lock():
+    try:
+        _machine_claims()
+    except PermissionError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 401
+    except Exception as exc:
+        return jsonify({"ok": False, "error": f"invalid machine token: {exc}"}), 403
+
+    payload = request.get_json(silent=True) or {}
+    token = str(payload.get("token") or "").strip()
+    if not token:
+        return jsonify({"ok": False, "error": "missing lock token"}), 400
+
+    with MONITOR_LOCK_GUARD:
+        current = _read_monitor_lock()
+        if str(current.get("token") or "") != token:
+            return jsonify({"ok": True, "released": False})
+        try:
+            MONITOR_LOCK_FILE.unlink(missing_ok=True)
+        except TypeError:
+            if MONITOR_LOCK_FILE.exists():
+                MONITOR_LOCK_FILE.unlink()
+        return jsonify({"ok": True, "released": True})
 
 
 @app.get("/api/monitor-state")
