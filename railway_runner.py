@@ -100,6 +100,13 @@ for _shop in engine.monitor.SHOPS:
         _configured = _PRODUCT_WORKERS
     _shop["max_workers"] = max(1, min(_configured, _PRODUCT_WORKERS))
 
+# PokeIce was separated only because it was problematic on GitHub-hosted
+# runners. Railway has repeatedly checked it successfully, so the Railway main
+# job can include it directly. This lets one protected job cover every active
+# shop and removes the need for a competing retry schedule.
+if os.environ.get("MONITOR_MODE", "main").strip().lower() == "main":
+    engine.DEGRADED_PROSPECT_IDS.clear()
+
 engine.fetch = throttled_fetch
 if hasattr(engine, "monitor"):
     engine.monitor.fetch = throttled_fetch
