@@ -30,12 +30,16 @@ TIMEOUT = (5, 15)
 
 # Verified current discovery routes for shops whose catalog URL is stale.
 # Keep this short: one direct URL per shop, no fallback chain.
+BASE_OVERRIDES = {
+    "cherrytcg": "https://cherrytcg.com",
+}
+
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
     "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
     "kingbreaktcg": "/collections/pokemon-displays-eng",
     "playingcards": "/pokemon-sammelkartenspiel-top-trainer-box-30-jahre-englisch.html",
-    "cherrytcg": "/collections/all",
+    "cherrytcg": "/collections/pokemon",
     "nettoonline": "/pokemon-tcg-30th-anniversary-celebration-elite-trainer-box-englisch/p-3203254000",
     "kaufland": "/product/573179383/",
 }
@@ -46,6 +50,8 @@ def _all_shops():
     for source in (CORE_SHOPS, ALL_PROSPECTS):
         for raw in source:
             shop = dict(raw)
+            if shop["id"] in BASE_OVERRIDES:
+                shop["base"] = BASE_OVERRIDES[shop["id"]]
             if shop["id"] in DISCOVERY_OVERRIDES:
                 shop["discovery"] = DISCOVERY_OVERRIDES[shop["id"]]
             # Baseline means exactly one configured discovery URL per shop.
