@@ -34,9 +34,10 @@ DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
     "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
     "kingbreaktcg": "/collections/pokemon-displays-eng",
-    "playingcards": "/pokemon.html",
+    "playingcards": "/pokemon-sammelkartenspiel-top-trainer-box-30-jahre-englisch.html",
     "cherrytcg": "/collections/all",
-    "nettoonline": "/",
+    "nettoonline": "/pokemon-tcg-30th-anniversary-celebration-elite-trainer-box-englisch/p-3203254000",
+    "kaufland": "/product/573179383/",
 }
 
 
@@ -93,7 +94,25 @@ def _looks_30th(text):
 
 def _looks_target(text):
     text = str(text or "").lower()
-    return bool(re.search(r"ultra[- ]?premium|\bupc\b|elite trainer box|\betb\b|pokemon center.*(?:etb|elite trainer)", text))
+    return bool(re.search(r"ultra[- ]?premium|\bupc\b|elite trainer box|\betb\b|top[- ]trainer[- ]box|pokemon center.*(?:etb|elite trainer)", text))
+
+
+def _page_title(soup):
+    h1 = soup.find("h1")
+    if h1:
+        text = " ".join(h1.stripped_strings).strip()
+        if text:
+            return text
+    title = soup.find("title")
+    return " ".join(title.stripped_strings).strip() if title else ""
+
+
+def _anchor_context(a, absolute):
+    parts = [" ".join(a.stripped_strings), a.get("title", ""), a.get("aria-label", "")]
+    for img in a.find_all("img"):
+        parts.append(img.get("alt", ""))
+    parts.append(absolute)
+    return " ".join(str(part or "") for part in parts).strip()
 
 
 def discover(shop):
@@ -103,17 +122,25 @@ def discover(shop):
     found = {}
     base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
 
+    # A configured primary source may itself be the product detail page.
+    # This keeps the architecture at exactly one direct request path while
+    # allowing retailers whose category/search pages block automated clients.
+    current_title = _page_title(soup)
+    current_context = f"{current_title} {response.url}"
+    if _looks_30th(current_context) and _looks_target(current_context):
+        found[_clean_url(response.url)] = current_title
+
     for a in soup.find_all("a", href=True):
         href = a.get("href", "")
-        title = " ".join(a.stripped_strings)
         absolute = urljoin(response.url, href)
         host = urlparse(absolute).netloc.lower().removeprefix("www.")
         if host != base_host:
             continue
-        context = f"{title} {absolute}"
+        context = _anchor_context(a, absolute)
         if not _looks_30th(context) or not _looks_target(context):
             continue
         clean = _clean_url(absolute)
+        title = " ".join(a.stripped_strings).strip() or a.get("aria-label", "") or a.get("title", "")
         found.setdefault(clean, title)
 
     return found, response.status_code, elapsed_ms, response.url
