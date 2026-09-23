@@ -1,101 +1,28 @@
-import hashlib
-import json
-import os
-import subprocess
-import sys
+import json, os, subprocess, sys
 from pathlib import Path
-
 import requests
 
-CONTROL_CENTER_URL = os.environ.get(
-    "CONTROL_CENTER_URL",
-    "https://private-control-center-production.up.railway.app",
-).rstrip("/")
-SYNC_SECRET = os.environ.get("MONITOR_SYNC_SECRET", "").strip()
-MODE = os.environ.get("MONITOR_MODE", "main").strip() or "main"
+CONTROL_CENTER_URL=os.environ.get("CONTROL_CENTER_URL","https://private-control-center-production.up.railway.app").rstrip("/")
+SYNC_SECRET=os.environ.get("MONITOR_SYNC_SECRET","").strip()
+if not SYNC_SECRET: raise SystemExit("MONITOR_SYNC_SECRET is required")
+AUTH={"Authorization":f"Bearer {SYNC_SECRET}"}
 
-if not SYNC_SECRET:
-    raise SystemExit("MONITOR_SYNC_SECRET is required")
+def load_state():
+    r=requests.get(CONTROL_CENTER_URL+"/api/monitor-state",headers=AUTH,timeout=(5,20)); r.raise_for_status()
+    p=r.json()
+    Path("status.json").write_text(json.dumps(p.get("status",{}),ensure_ascii=False,indent=2),encoding="utf-8")
 
-# GitHub Actions used to provide NTFY_TOPIC as a GitHub secret. Railway cannot
-# read GitHub secret values, so derive a stable private topic from the existing
-# machine secret when no explicit Railway NTFY_TOPIC is configured.
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
-AUTO_NTFY_TOPIC = False
-if not NTFY_TOPIC:
-    NTFY_TOPIC = "pokemon30-" + hashlib.sha256(
-        ("pokemon-30th-ntfy:" + SYNC_SECRET).encode("utf-8")
-    ).hexdigest()[:24]
-    AUTO_NTFY_TOPIC = True
-
-AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
-
-
-def load_remote_state():
-    response = requests.get(
-        f"{CONTROL_CENTER_URL}/api/monitor-state",
-        headers=AUTH_HEADERS,
-        timeout=(5, 20),
-    )
-    response.raise_for_status()
-    payload = response.json()
-    if not payload.get("ok") or not isinstance(payload.get("status"), dict):
-        raise RuntimeError(f"invalid monitor-state payload: {payload}")
-    Path("status.json").write_text(
-        json.dumps(payload["status"], ensure_ascii=False, indent=2, sort_keys=True),
-        encoding="utf-8",
-    )
-    if isinstance(payload.get("health"), dict):
-        Path("monitor_health.json").write_text(
-            json.dumps(payload["health"], ensure_ascii=False, indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
-
-
-def publish_state():
-    status = json.loads(Path("status.json").read_text(encoding="utf-8"))
-    health_path = Path("monitor_health.json")
-    health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.exists() else None
-
-    # The blocked worker only checks a tiny retry subset. Its 2/2 health must
-    # not overwrite the health of the complete main scan. Passing no explicit
-    # health makes the Control Center derive overall health from the full state.
-    if MODE == "blocked":
-        health = None
-
-    response = requests.post(
-        f"{CONTROL_CENTER_URL}/api/update",
-        headers=AUTH_HEADERS,
-        json={"status": status, "health": health},
-        timeout=(5, 30),
-    )
-    response.raise_for_status()
-    payload = response.json()
-    if not payload.get("ok"):
-        raise RuntimeError(f"control-center update failed: {payload}")
-    print(
-        f"Control Center aktualisiert: {payload.get('shops')} Shops, "
-        f"{payload.get('products')} Produkte",
-        flush=True,
-    )
-
+def publish():
+    status=json.loads(Path("status.json").read_text(encoding="utf-8"))
+    health=json.loads(Path("monitor_health.json").read_text(encoding="utf-8"))
+    r=requests.post(CONTROL_CENTER_URL+"/api/update",headers=AUTH,json={"status":status,"health":health},timeout=(5,30)); r.raise_for_status()
+    p=r.json(); print(f"Control Center aktualisiert: {p.get('shops')} Shops, {p.get('products')} Produkte",flush=True)
 
 def main():
-    print(f"Railway-Monitor startet: mode={MODE}", flush=True)
-    if AUTO_NTFY_TOPIC:
-        print(f"Railway-ntfy automatisch: {NTFY_TOPIC}", flush=True)
+    print("Railway Slim Monitor startet",flush=True)
+    load_state()
+    result=subprocess.run([sys.executable,"-u","slim_monitor.py"],env=os.environ.copy())
+    if Path("status.json").exists() and Path("monitor_health.json").exists(): publish()
+    raise SystemExit(result.returncode)
 
-    load_remote_state()
-    env = os.environ.copy()
-    env["MONITOR_MODE"] = MODE
-    env["NTFY_TOPIC"] = NTFY_TOPIC
-    result = subprocess.run([sys.executable, "-u", "monitor.py"], env=env)
-
-    if Path("status.json").exists():
-        publish_state()
-    if result.returncode:
-        raise SystemExit(result.returncode)
-
-
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": main()
