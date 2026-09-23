@@ -4,28 +4,7 @@ This is data only. Runtime/discovery logic lives in the monitor modules.
 """
 
 # Single source of truth for retired IDs and non-prospect core shops.
-RETIRED_SHOP_IDS = frozenset({'cardgameworld',
-           'catchyourcards',
-           'cherrytcg',
-           'duoshop',
-           'evocards',
-           'fantasywelt',
-           'farmersshop',
-           'galaxus',
-           'hawaiicards',
-           'kaufland',
-           'keepseven',
-           'lootcave',
-           'mueller',
-           'nettoonline',
-           'pocketgames',
-           'pokeelite',
-           'pokegeodude',
-           'pokestorm',
-           'spielwarenkroemer',
-           'tcgdistro',
-           'traderonline',
-           'vedes'})
+RETIRED_SHOP_IDS = frozenset()
 
 CORE_SHOPS = [{'id': 'cardsrfun',
   'name': 'CardsRfun',
