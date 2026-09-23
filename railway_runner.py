@@ -23,6 +23,7 @@ _BASE_CANONICAL = monitor._canonical_product_url
 _FETCH_LOCK = threading.Lock()
 _NEXT_FETCH_AT = 0.0
 _INTERVAL = max(0.0, float(os.environ.get("REQUEST_INTERVAL_SECONDS", "0.30")))
+_PRODUCT_WORKERS = max(1, int(os.environ.get("PRODUCT_WORKERS", "2")))
 _CONTROL_CENTER_URL = os.environ.get(
     "CONTROL_CENTER_URL",
     "https://private-control-center-production.up.railway.app",
@@ -89,6 +90,16 @@ def canonical_product_url(url):
     return _BASE_CANONICAL(sanitize_url(url))
 
 
+# Shopify/product detail checks can otherwise burst six requests per shop at
+# once. Cap the Railway-only detail fan-out while preserving any stricter
+# per-shop setting already present in the retailer catalog.
+for _shop in engine.monitor.SHOPS:
+    try:
+        _configured = int(_shop.get("max_workers", _PRODUCT_WORKERS))
+    except Exception:
+        _configured = _PRODUCT_WORKERS
+    _shop["max_workers"] = max(1, min(_configured, _PRODUCT_WORKERS))
+
 engine.fetch = throttled_fetch
 if hasattr(engine, "monitor"):
     engine.monitor.fetch = throttled_fetch
@@ -97,7 +108,7 @@ monitor._canonical_product_url = canonical_product_url
 
 print(
     f"Railway Request-Throttle: {_INTERVAL:.2f}s zwischen Fetch-Starts; "
-    "Zweitweg=Control-Center",
+    f"Produkt-Worker<={_PRODUCT_WORKERS}; Zweitweg=Control-Center",
     flush=True,
 )
 monitor.main()
