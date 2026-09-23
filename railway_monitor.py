@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -17,6 +18,18 @@ MODE = os.environ.get("MONITOR_MODE", "main").strip() or "main"
 
 if not SYNC_SECRET:
     raise SystemExit("MONITOR_SYNC_SECRET is required")
+
+# GitHub Actions used to provide NTFY_TOPIC as a GitHub secret. Railway cannot
+# read GitHub secret values, so derive a stable private topic from the existing
+# machine secret when no explicit Railway NTFY_TOPIC is configured. This keeps
+# notifications working without storing another secret in the repository.
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+AUTO_NTFY_TOPIC = False
+if not NTFY_TOPIC:
+    NTFY_TOPIC = "pokemon30-" + hashlib.sha256(
+        ("pokemon-30th-ntfy:" + SYNC_SECRET).encode("utf-8")
+    ).hexdigest()[:24]
+    AUTO_NTFY_TOPIC = True
 
 AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
@@ -88,10 +101,13 @@ def start_local_token_bridge():
 
 def main():
     print(f"Railway-Monitor startet: mode={MODE}", flush=True)
+    if AUTO_NTFY_TOPIC:
+        print(f"Railway-ntfy automatisch: {NTFY_TOPIC}", flush=True)
     load_remote_state()
     server = start_local_token_bridge()
     env = os.environ.copy()
     env["MONITOR_MODE"] = MODE
+    env["NTFY_TOPIC"] = NTFY_TOPIC
     env["RETAIL_RELAY_URL"] = f"{CONTROL_CENTER_URL}/api/retailer-fetch"
     try:
         result = subprocess.run([sys.executable, "-u", "monitor.py"], env=env)
