@@ -1,11 +1,14 @@
 """Railway wrapper for the clean baseline monitor.
 
-Keeps only state synchronization and the run lock. Network fallbacks, relay
-fetches, worker pools, throttling helpers and blocked-worker modes are gone.
+Keeps only state synchronization and a short-lived renewable run lock. If a
+Railway container is interrupted, the lock now expires within a few minutes
+instead of blocking later cron/manual runs for a long time.
 """
 import hashlib
 import json
 import os
+import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -22,15 +25,35 @@ if not NTFY_TOPIC:
 os.environ["NTFY_TOPIC"] = NTFY_TOPIC
 AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
+LOCK_TTL = 240
+LOCK_HEARTBEAT_SECONDS = 60
+
+
+def _set_run_lock(token):
+    return requests.post(
+        f"{CONTROL_CENTER_URL}/api/monitor-lock/acquire",
+        headers=AUTH_HEADERS,
+        json={"token": token, "mode": "baseline", "ttl": LOCK_TTL},
+        timeout=(5, 15),
+    )
+
 
 def acquire_run_lock(token):
-    r = requests.post(f"{CONTROL_CENTER_URL}/api/monitor-lock/acquire", headers=AUTH_HEADERS,
-                      json={"token": token, "mode": "baseline", "ttl": 3600}, timeout=(5, 15))
+    r = _set_run_lock(token)
     if r.status_code == 409:
         print("Baseline übersprungen: anderer Lauf aktiv", flush=True)
         return False
     r.raise_for_status()
     return True
+
+
+def keep_run_lock_alive(token, stop_event):
+    while not stop_event.wait(LOCK_HEARTBEAT_SECONDS):
+        try:
+            r = _set_run_lock(token)
+            r.raise_for_status()
+        except Exception as exc:
+            print(f"Monitor-Lock Heartbeat fehlgeschlagen: {exc}", flush=True)
 
 
 def release_run_lock(token):
@@ -63,12 +86,24 @@ def main():
     token = uuid.uuid4().hex
     if not acquire_run_lock(token):
         return
+
+    stop_event = threading.Event()
+    heartbeat = threading.Thread(
+        target=keep_run_lock_alive,
+        args=(token, stop_event),
+        name="monitor-lock-heartbeat",
+        daemon=True,
+    )
+    heartbeat.start()
+
     try:
         load_remote_state()
         import monitor
         monitor.main()
         publish_state()
     finally:
+        stop_event.set()
+        heartbeat.join(timeout=2)
         release_run_lock(token)
 
 
