@@ -1,8 +1,8 @@
 """Clean baseline monitor.
 
-One run, one direct request path, all configured shops, sequential execution.
-No fallback proxies, relay fetches, retry workers, blocked-shop workers, or
-parallel request pools. This is intentionally boring so failures are measurable.
+One run, all configured shops, sequential execution. No proxy fallbacks,
+relay fetches, retry workers, blocked-shop workers, or parallel request pools.
+A very small set of shops may use one curated official fallback URL.
 """
 
 import json
@@ -27,9 +27,11 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 TIMEOUT = (5, 15)
+REQUEST_GAP_SECONDS = float(os.environ.get("MONITOR_REQUEST_GAP_SECONDS", "0.9"))
+RATE_LIMIT_COOLDOWN_SECONDS = float(os.environ.get("MONITOR_429_COOLDOWN_SECONDS", "20"))
+_last_request_at = 0.0
 
-# Verified current discovery routes for shops whose catalog URL is stale.
-# Keep this short: one direct URL per shop, no fallback chain.
+# Verified current primary routes for shops whose catalog URL is stale.
 BASE_OVERRIDES = {
     "cherrytcg": "https://cherrytcg.com",
 }
@@ -44,6 +46,16 @@ DISCOVERY_OVERRIDES = {
     "kaufland": "/product/573179383/",
 }
 
+# Exactly one curated, official fallback for a few known hard failures.
+# 429 never uses a fallback: that would only increase request pressure.
+FALLBACK_OVERRIDES = {
+    "cherrytcg": "/",
+    "playingcards": "/pokemon.html",
+    "fantasywelt": "/Sitemap",
+    "lootcave": "/sitemap.xml",
+    "galeria": "/sitemap.xml",
+}
+
 
 def _all_shops():
     shops = {}
@@ -54,7 +66,8 @@ def _all_shops():
                 shop["base"] = BASE_OVERRIDES[shop["id"]]
             if shop["id"] in DISCOVERY_OVERRIDES:
                 shop["discovery"] = DISCOVERY_OVERRIDES[shop["id"]]
-            # Baseline means exactly one configured discovery URL per shop.
+            # Ignore all legacy fallback/worker configuration. Only the small
+            # curated map above is allowed in this baseline.
             shop.pop("fallback_discoveries", None)
             shop.pop("fallback_product_urls", None)
             shop.pop("reader_fallback", None)
@@ -80,9 +93,22 @@ def save_status(status):
 
 
 def fetch(url):
+    global _last_request_at
+    now = time.monotonic()
+    wait = REQUEST_GAP_SECONDS - (now - _last_request_at)
+    if wait > 0:
+        time.sleep(wait)
+
     started = time.monotonic()
-    response = requests.get(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=True)
-    elapsed_ms = int((time.monotonic() - started) * 1000)
+    try:
+        response = requests.get(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=True)
+    finally:
+        _last_request_at = time.monotonic()
+
+    elapsed_ms = int((_last_request_at - started) * 1000)
+    if response.status_code == 429:
+        print(f"[RATE LIMIT] 429 von {url} -> {RATE_LIMIT_COOLDOWN_SECONDS:.0f}s Pause, kein Retry", flush=True)
+        time.sleep(RATE_LIMIT_COOLDOWN_SECONDS)
     response.raise_for_status()
     if not response.text.strip():
         raise RuntimeError("empty response")
@@ -121,16 +147,12 @@ def _anchor_context(a, absolute):
     return " ".join(str(part or "") for part in parts).strip()
 
 
-def discover(shop):
-    url = urljoin(shop["base"], shop["discovery"])
+def _discover_url(shop, url):
     response, elapsed_ms = fetch(url)
     soup = BeautifulSoup(response.text, "html.parser")
     found = {}
     base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
 
-    # A configured primary source may itself be the product detail page.
-    # This keeps the architecture at exactly one direct request path while
-    # allowing retailers whose category/search pages block automated clients.
     current_title = _page_title(soup)
     current_context = f"{current_title} {response.url}"
     if _looks_30th(current_context) and _looks_target(current_context):
@@ -150,6 +172,30 @@ def discover(shop):
         found.setdefault(clean, title)
 
     return found, response.status_code, elapsed_ms, response.url
+
+
+def discover(shop):
+    primary_url = urljoin(shop["base"], shop["discovery"])
+    try:
+        found, status, elapsed_ms, final_url = _discover_url(shop, primary_url)
+        return found, status, elapsed_ms, final_url, False
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else None
+        # Never add more pressure when a site tells us to slow down.
+        if status == 429:
+            raise
+        fallback = FALLBACK_OVERRIDES.get(shop["id"])
+        if not fallback or status not in {403, 423, 424, 404}:
+            raise
+    except (requests.exceptions.SSLError, requests.exceptions.ConnectionError):
+        fallback = FALLBACK_OVERRIDES.get(shop["id"])
+        if not fallback:
+            raise
+
+    fallback_url = urljoin(shop["base"], fallback)
+    print(f"[{shop['name']}] offizieller Fallback -> {fallback_url}", flush=True)
+    found, status, elapsed_ms, final_url = _discover_url(shop, fallback_url)
+    return found, status, elapsed_ms, final_url, True
 
 
 def _availability(text):
@@ -181,8 +227,7 @@ def inspect_product(shop, url, link_title):
         "state": _availability(page_text),
         "last_checked": int(time.time()),
     }
-    enriched = product_catalog.enrich_product(product)
-    return enriched, elapsed_ms
+    return product_catalog.enrich_product(product), elapsed_ms
 
 
 def send_ntfy(title, message, click_url=None):
@@ -198,9 +243,7 @@ def process_shop(shop, old_shop, known_urls):
     started = time.monotonic()
     detail_ms = 0
     try:
-        links, http_status, discovery_ms, final_url = discover(shop)
-        # Previously known target URLs remain observable, but they do not act as
-        # alternate discovery endpoints.
+        links, http_status, discovery_ms, final_url, used_fallback = discover(shop)
         for url in known_urls:
             if urlparse(url).netloc.lower().removeprefix("www.") == urlparse(shop["base"]).netloc.lower().removeprefix("www."):
                 links.setdefault(_clean_url(url), "")
@@ -221,10 +264,12 @@ def process_shop(shop, old_shop, known_urls):
             "name": shop["name"], "ok": True, "failures": 0,
             "last_success": int(time.time()), "product_count": len(products),
             "http_status": http_status, "discovery_url": final_url,
+            "used_fallback": used_fallback,
             "discovery_ms": discovery_ms, "detail_ms": detail_ms,
             "duration_ms": elapsed_ms, "product_errors": product_errors,
         }
-        print(f"[{shop['name']}] OK HTTP {http_status} | links={len(links)} products={len(products)} | {elapsed_ms/1000:.2f}s", flush=True)
+        suffix = " | FALLBACK" if used_fallback else ""
+        print(f"[{shop['name']}] OK HTTP {http_status} | links={len(links)} products={len(products)} | {elapsed_ms/1000:.2f}s{suffix}", flush=True)
         return products, status
     except Exception as exc:
         elapsed_ms = int((time.monotonic() - started) * 1000)
@@ -246,7 +291,11 @@ def main():
     new_products = {}
     new_shops = {}
 
-    print(f"BASELINE START: {len(SHOPS)} Shops | sequenziell | keine Fallbacks | keine Worker | keine Retries", flush=True)
+    print(
+        f"BASELINE START: {len(SHOPS)} Shops | sequenziell | {REQUEST_GAP_SECONDS:.1f}s Pacing | "
+        "gezielte offizielle Fallbacks | keine Worker | keine Retries",
+        flush=True,
+    )
     run_started = time.monotonic()
 
     for index, shop in enumerate(SHOPS, 1):
@@ -255,7 +304,6 @@ def main():
         products, shop_status = process_shop(shop, old_shops.get(shop["id"], {}), known)
         new_shops[shop["id"]] = shop_status
         if shop_status.get("ok"):
-            # Replace this shop's old records only after a successful direct run.
             new_products.update(products)
         else:
             for url, product in old_products.items():
@@ -272,11 +320,13 @@ def main():
     health = {
         "health": "OK" if failed == 0 else "DEGRADED",
         "mode": "baseline",
+        "request_gap_seconds": REQUEST_GAP_SECONDS,
         "total_shops": len(SHOPS),
         "successful_shops": ok,
         "failed_shops": failed,
         "products": len(enriched.get("products", {})),
         "duration_ms": int((time.monotonic() - run_started) * 1000),
+        "fallback_shops": [sid for sid, s in new_shops.items() if s.get("used_fallback")],
         "failed": [
             {"id": sid, "name": s.get("name"), "error": s.get("last_error", "")}
             for sid, s in new_shops.items() if not s.get("ok")
