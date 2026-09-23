@@ -21,8 +21,7 @@ if not SYNC_SECRET:
 
 # GitHub Actions used to provide NTFY_TOPIC as a GitHub secret. Railway cannot
 # read GitHub secret values, so derive a stable private topic from the existing
-# machine secret when no explicit Railway NTFY_TOPIC is configured. This keeps
-# notifications working without storing another secret in the repository.
+# machine secret when no explicit Railway NTFY_TOPIC is configured.
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 AUTO_NTFY_TOPIC = False
 if not NTFY_TOPIC:
@@ -59,6 +58,13 @@ def publish_state():
     status = json.loads(Path("status.json").read_text(encoding="utf-8"))
     health_path = Path("monitor_health.json")
     health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.exists() else None
+
+    # The blocked worker only checks a tiny retry subset. Its 2/2 health must
+    # not overwrite the health of the complete main scan. Passing no explicit
+    # health makes the Control Center derive overall health from the full state.
+    if MODE == "blocked":
+        health = None
+
     response = requests.post(
         f"{CONTROL_CENTER_URL}/api/update",
         headers=AUTH_HEADERS,
@@ -110,7 +116,7 @@ def main():
     env["NTFY_TOPIC"] = NTFY_TOPIC
     env["RETAIL_RELAY_URL"] = f"{CONTROL_CENTER_URL}/api/retailer-fetch"
     try:
-        result = subprocess.run([sys.executable, "-u", "monitor.py"], env=env)
+        result = subprocess.run([sys.executable, "-u", "railway_runner.py"], env=env)
     finally:
         server.shutdown()
         server.server_close()
