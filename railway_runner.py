@@ -20,6 +20,7 @@ import monitor_engine as engine
 
 _BASE_FETCH = engine.fetch
 _BASE_CANONICAL = monitor._canonical_product_url
+_BASE_APPLY_MODE = engine._apply_mode
 _FETCH_LOCK = threading.Lock()
 _NEXT_FETCH_AT = 0.0
 _INTERVAL = max(0.0, float(os.environ.get("REQUEST_INTERVAL_SECONDS", "0.30")))
@@ -90,6 +91,16 @@ def canonical_product_url(url):
     return _BASE_CANONICAL(sanitize_url(url))
 
 
+def railway_apply_mode(mode):
+    # PokeIce was separated only because GitHub-hosted runners had trouble with
+    # it. On Railway it has repeatedly checked cleanly. Use the existing full
+    # selector for Railway's main job so one protected job covers all 149
+    # active shops. Keep explicit blocked/full invocations unchanged.
+    if str(mode or "").strip().lower() == "main":
+        return _BASE_APPLY_MODE("full")
+    return _BASE_APPLY_MODE(mode)
+
+
 # Shopify/product detail checks can otherwise burst six requests per shop at
 # once. Cap the Railway-only detail fan-out while preserving any stricter
 # per-shop setting already present in the retailer catalog.
@@ -100,17 +111,11 @@ for _shop in engine.monitor.SHOPS:
         _configured = _PRODUCT_WORKERS
     _shop["max_workers"] = max(1, min(_configured, _PRODUCT_WORKERS))
 
-# PokeIce was separated only because it was problematic on GitHub-hosted
-# runners. Railway has repeatedly checked it successfully, so the Railway main
-# job can include it directly. This lets one protected job cover every active
-# shop and removes the need for a competing retry schedule.
-if os.environ.get("MONITOR_MODE", "main").strip().lower() == "main":
-    engine.DEGRADED_PROSPECT_IDS.clear()
-
 engine.fetch = throttled_fetch
 if hasattr(engine, "monitor"):
     engine.monitor.fetch = throttled_fetch
 engine._canonical_product_url = canonical_product_url
+engine._apply_mode = railway_apply_mode
 monitor._canonical_product_url = canonical_product_url
 
 print(
