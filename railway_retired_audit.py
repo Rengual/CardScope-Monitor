@@ -1,12 +1,18 @@
 import ast
 import json
-import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
-from retailer_catalog import RETIRED_SHOP_IDS
+
+HISTORICAL_RETIRED = {
+    "cardgameworld", "catchyourcards", "cherrytcg", "duoshop", "evocards",
+    "fantasywelt", "farmersshop", "galaxus", "hawaiicards", "kaufland",
+    "keepseven", "lootcave", "mueller", "nettoonline", "pocketgames",
+    "pokeelite", "pokegeodude", "pokestorm", "spielwarenkroemer", "tcgdistro",
+    "traderonline", "vedes",
+}
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
@@ -73,11 +79,11 @@ def main():
     all_prospects = first_literal_assignment("ALL_PROSPECTS") or []
     direct_seeds = first_literal_assignment("DIRECT_SEEDS") or {}
     by_id = {s.get("id"): s for s in all_prospects if isinstance(s, dict) and s.get("id")}
-    missing = sorted(set(RETIRED_SHOP_IDS) - set(by_id))
-    print("RETIRED_COUNT", len(RETIRED_SHOP_IDS), "DEFINITIONS", len(set(RETIRED_SHOP_IDS) & set(by_id)), "MISSING", missing, flush=True)
+    missing = sorted(HISTORICAL_RETIRED - set(by_id))
+    print("RETIRED_COUNT", len(HISTORICAL_RETIRED), "DEFINITIONS", len(HISTORICAL_RETIRED & set(by_id)), "MISSING", missing, flush=True)
     results = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futs = {pool.submit(audit, by_id[sid], direct_seeds.get(sid, [])): sid for sid in sorted(RETIRED_SHOP_IDS) if sid in by_id}
+        futs = {pool.submit(audit, by_id[sid], direct_seeds.get(sid, [])): sid for sid in sorted(HISTORICAL_RETIRED) if sid in by_id}
         for fut in as_completed(futs):
             result = fut.result()
             results.append(result)
