@@ -1,7 +1,9 @@
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
+import socket
 from datetime import timedelta
 from functools import wraps
 from pathlib import Path
@@ -24,12 +26,6 @@ OIDC_AUDIENCE = "pokemon-30th-control-center"
 ALLOWED_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "Rengual/Cardsrfun-monitor")
 JWKS = PyJWKClient("https://token.actions.githubusercontent.com/.well-known/jwks")
 
-RETAIL_RELAY_HOSTS = {
-    "tcg-love.de", "www.tcg-love.de",
-    "netto-online.de", "www.netto-online.de",
-    "saturn.de", "www.saturn.de",
-    "mediamarkt.de", "www.mediamarkt.de",
-}
 RETAIL_RELAY_MAX_BYTES = 2_000_000
 RETAIL_RELAY_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
@@ -218,9 +214,27 @@ def logout():
     return Response("Abgemeldet", 200)
 
 
+def _public_relay_host(hostname):
+    host = str(hostname or "").strip().rstrip(".").lower()
+    if not host or host == "localhost" or host.endswith(".local"):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        addresses = {item[4][0] for item in infos if item and item[4]}
+        if not addresses:
+            return False
+        return all(ipaddress.ip_address(address).is_global for address in addresses)
+    except Exception:
+        return False
+
+
 def _valid_relay_url(url):
     parsed = urlparse(str(url or ""))
-    return parsed.scheme == "https" and parsed.hostname in RETAIL_RELAY_HOSTS
+    if parsed.scheme != "https" or parsed.username or parsed.password:
+        return False
+    if parsed.port not in (None, 443):
+        return False
+    return _public_relay_host(parsed.hostname)
 
 
 @app.post("/api/retailer-fetch")
