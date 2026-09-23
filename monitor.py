@@ -28,12 +28,22 @@ HEADERS = {
 }
 TIMEOUT = (5, 15)
 
+# Verified current discovery routes for shops whose catalog URL is stale.
+# Keep this short: one direct URL per shop, no fallback chain.
+DISCOVERY_OVERRIDES = {
+    "imperialcards": "/collections/all",
+    "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
+    "kingbreaktcg": "/collections/pokemon-displays-eng",
+}
+
 
 def _all_shops():
     shops = {}
     for source in (CORE_SHOPS, ALL_PROSPECTS):
         for raw in source:
             shop = dict(raw)
+            if shop["id"] in DISCOVERY_OVERRIDES:
+                shop["discovery"] = DISCOVERY_OVERRIDES[shop["id"]]
             # Baseline means exactly one configured discovery URL per shop.
             shop.pop("fallback_discoveries", None)
             shop.pop("fallback_product_urls", None)
