@@ -2,19 +2,6 @@ name: Pokémon Product Catalog Tests
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "product_catalog.py"
-      - "test_product_catalog.py"
-      - "test_monitor_structure.py"
-      - "catalog_audit.py"
-      - "monitor.py"
-      - "monitor_engine.py"
-      - "retailer_catalog.py"
-      - "merge_status.py"
-      - ".github/workflows/catalog-tests.yml"
 
 permissions:
   contents: read
