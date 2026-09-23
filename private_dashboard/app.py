@@ -24,7 +24,12 @@ OIDC_AUDIENCE = "pokemon-30th-control-center"
 ALLOWED_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "Rengual/Cardsrfun-monitor")
 JWKS = PyJWKClient("https://token.actions.githubusercontent.com/.well-known/jwks")
 
-RETAIL_RELAY_HOSTS = {"tcg-love.de", "www.tcg-love.de", "netto-online.de", "www.netto-online.de"}
+RETAIL_RELAY_HOSTS = {
+    "tcg-love.de", "www.tcg-love.de",
+    "netto-online.de", "www.netto-online.de",
+    "saturn.de", "www.saturn.de",
+    "mediamarkt.de", "www.mediamarkt.de",
+}
 RETAIL_RELAY_MAX_BYTES = 2_000_000
 RETAIL_RELAY_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
@@ -38,6 +43,7 @@ RETAIL_RELAY_HEADERS = {
 AUTH_SECRET = os.environ.get("CC_PASSWORD", "")
 if not AUTH_SECRET:
     raise RuntimeError("CC_PASSWORD must be configured")
+MONITOR_SYNC_SECRET = os.environ.get("MONITOR_SYNC_SECRET", "").strip()
 
 MAGIC_TOKEN = hashlib.sha256(("pokemon-30th-magic:" + AUTH_SECRET).encode("utf-8")).hexdigest()
 SESSION_SECRET = hashlib.sha256(("pokemon-30th-session:" + AUTH_SECRET).encode("utf-8")).hexdigest()
@@ -51,7 +57,6 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Strict",
 )
 
-# Safe to expose only in Railway logs; the raw password is never printed.
 print(f"CONTROL_CENTER_MAGIC_PATH=/magic/{MAGIC_TOKEN}", flush=True)
 
 
@@ -167,6 +172,22 @@ def _verify_github_oidc(token):
     return claims
 
 
+def _bearer_token():
+    header = request.headers.get("Authorization", "")
+    if not header.startswith("Bearer "):
+        return ""
+    return header.split(" ", 1)[1].strip()
+
+
+def _machine_claims():
+    token = _bearer_token()
+    if not token:
+        raise PermissionError("missing bearer token")
+    if MONITOR_SYNC_SECRET and hmac.compare_digest(token, MONITOR_SYNC_SECRET):
+        return {"repository": "railway-monitor", "run_id": "railway"}
+    return _verify_github_oidc(token)
+
+
 @app.after_request
 def security_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -197,13 +218,6 @@ def logout():
     return Response("Abgemeldet", 200)
 
 
-def _oidc_claims_from_request():
-    header = request.headers.get("Authorization", "")
-    if not header.startswith("Bearer "):
-        raise PermissionError("missing bearer token")
-    return _verify_github_oidc(header.split(" ", 1)[1].strip())
-
-
 def _valid_relay_url(url):
     parsed = urlparse(str(url or ""))
     return parsed.scheme == "https" and parsed.hostname in RETAIL_RELAY_HOSTS
@@ -212,11 +226,11 @@ def _valid_relay_url(url):
 @app.post("/api/retailer-fetch")
 def retailer_fetch():
     try:
-        claims = _oidc_claims_from_request()
+        claims = _machine_claims()
     except PermissionError as exc:
         return jsonify({"ok": False, "error": str(exc)}), 401
     except Exception as exc:
-        return jsonify({"ok": False, "error": f"invalid GitHub OIDC token: {exc}"}), 403
+        return jsonify({"ok": False, "error": f"invalid machine token: {exc}"}), 403
 
     payload = request.get_json(silent=True) or {}
     target = str(payload.get("url") or "").strip()
@@ -252,15 +266,25 @@ def retailer_fetch():
         return jsonify({"ok": False, "error": f"upstream request failed: {exc}"}), 502
 
 
+@app.get("/api/monitor-state")
+def monitor_state():
+    try:
+        _machine_claims()
+    except PermissionError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 401
+    except Exception as exc:
+        return jsonify({"ok": False, "error": f"invalid machine token: {exc}"}), 403
+    return jsonify({"ok": True, "status": _status(), "health": _health()})
+
+
 @app.post("/api/update")
 def update_snapshot():
-    header = request.headers.get("Authorization", "")
-    if not header.startswith("Bearer "):
-        return jsonify({"ok": False, "error": "missing bearer token"}), 401
     try:
-        claims = _verify_github_oidc(header.split(" ", 1)[1].strip())
+        claims = _machine_claims()
+    except PermissionError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 401
     except Exception as exc:
-        return jsonify({"ok": False, "error": f"invalid GitHub OIDC token: {exc}"}), 403
+        return jsonify({"ok": False, "error": f"invalid machine token: {exc}"}), 403
 
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or not isinstance(payload.get("status"), dict):
