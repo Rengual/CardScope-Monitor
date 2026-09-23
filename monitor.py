@@ -1,357 +1,244 @@
+"""Clean baseline monitor.
+
+One run, one direct request path, all configured shops, sequential execution.
+No fallback proxies, relay fetches, retry workers, blocked-shop workers, or
+parallel request pools. This is intentionally boring so failures are measurable.
+"""
+
 import json
 import os
 import re
-import threading
 import time
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urljoin, urlparse
+
+import requests
+from bs4 import BeautifulSoup
 
 import product_catalog
-import monitor_engine as engine
-from retailer_catalog import RETIRED_SHOP_IDS
+from retailer_catalog import CORE_SHOPS, ALL_PROSPECTS
 
-
-monitor = engine.monitor
-
-WATCH_ONLY_SHOP_IDS = set()
-_retired_active = {shop.get("id") for shop in monitor.SHOPS} & RETIRED_SHOP_IDS
-if _retired_active:
-    raise RuntimeError(f"retired shops leaked into active catalog: {sorted(_retired_active)}")
-
-for _shop in monitor.SHOPS:
-    if _shop.get("id") in {"nosticcards", "lichcards"}:
-        _shop["allow_empty"] = True
-        _shop["assume_english"] = True
-    if _shop.get("id") == "gamesisland":
-        _shop["reader_fallback"] = True
-    if _shop.get("id") == "tcglove":
-        _shop.update({
-            "discovery": "/pokemon/pokemon-vorbestellung/",
-            "listing_only": True,
-            "allow_empty": True,
-            "reader_fallback": True,
-        })
+STATUS_FILE = Path("status.json")
 HEALTH_FILE = Path("monitor_health.json")
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml",
+    "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
+}
+TIMEOUT = (5, 15)
 
 
-# ---------------------------------------------------------------------------
-# Product identity / relevance guard.
-# Keep the existing monitor relevance checks, but explicitly reject titles or
-# URLs that identify a different TCG/franchise. This closes generic 30th
-# Anniversary false positives such as Spider-Man anniversary booster packs.
-# ---------------------------------------------------------------------------
-_base_product_is_relevant = monitor.product_is_relevant
+def _all_shops():
+    shops = {}
+    for source in (CORE_SHOPS, ALL_PROSPECTS):
+        for raw in source:
+            shop = dict(raw)
+            # Baseline means exactly one configured discovery URL per shop.
+            shop.pop("fallback_discoveries", None)
+            shop.pop("fallback_product_urls", None)
+            shop.pop("reader_fallback", None)
+            shop.pop("max_workers", None)
+            shop.pop("prospect_discoveries", None)
+            shops[shop["id"]] = shop
+    return list(shops.values())
 
 
-def _product_is_relevant_with_catalog_guard(title, page_text, shop, url=""):
-    if not _base_product_is_relevant(title, page_text, shop, url):
-        return False
-    return product_catalog.candidate_allowed(title, url=url, page_text=page_text)
+SHOPS = _all_shops()
 
 
-monitor.product_is_relevant = _product_is_relevant_with_catalog_guard
-
-
-# Shopify products are frequently linked both as /products/<handle> and as
-# /collections/<collection>/products/<handle>. They are the same listing.
-# Locale and collection prefixes do not change Shopify product identity.
-# Collapse them so one shop cannot create duplicate records for one product.
-_base_canonical_product_url = engine._canonical_product_url
-
-
-def _canonical_product_url(url):
-    clean = _base_canonical_product_url(url)
-    if not clean:
-        return clean
-    parts = urlsplit(clean)
-    path = parts.path
-    lower = path.lower()
-    marker = "/products/"
-    if marker in lower:
-        marker_index = lower.index(marker)
-        prefix = path[:marker_index]
-        handle_path = path[marker_index:]
-        # /de/collections/foo/products/x and /de/products/x -> /products/x
-        path = handle_path
-    return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
-
-
-engine._canonical_product_url = _canonical_product_url
-
-
-# ---------------------------------------------------------------------------
-# Detail-page health: allow_empty=True is valid when a shop genuinely has no
-# matching 30th products. It must not hide the different case where matching
-# product URLs were found but every product-page request failed.
-# ---------------------------------------------------------------------------
-_detail_lock = threading.Lock()
-_detail_stats = {}
-_shop_timings = {}
-_base_inspect_product = monitor.inspect_product
-
-
-def _stat(shop_id):
-    with _detail_lock:
-        return _detail_stats.setdefault(shop_id, {"attempts": 0, "failures": 0})
-
-
-def _inspect_product_with_health(shop, url, link_title):
-    shop_id = shop.get("id", "")
-    with _detail_lock:
-        stats = _detail_stats.setdefault(shop_id, {"attempts": 0, "failures": 0})
-        stats["attempts"] += 1
+def load_status():
     try:
-        return _base_inspect_product(shop, url, link_title)
+        data = json.loads(STATUS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {"products": {}, "shops": {}}
     except Exception:
-        with _detail_lock:
-            stats = _detail_stats.setdefault(shop_id, {"attempts": 0, "failures": 0})
-            stats["failures"] += 1
-        raise
+        return {"products": {}, "shops": {}}
 
 
-monitor.inspect_product = _inspect_product_with_health
+def save_status(status):
+    STATUS_FILE.write_text(json.dumps(status, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
 
-_base_process_shop = monitor.process_shop
+
+def fetch(url):
+    started = time.monotonic()
+    response = requests.get(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=True)
+    elapsed_ms = int((time.monotonic() - started) * 1000)
+    response.raise_for_status()
+    if not response.text.strip():
+        raise RuntimeError("empty response")
+    return response, elapsed_ms
 
 
-def _process_shop_with_health(shop, shop_old, known_product_urls=None):
-    shop_id = shop.get("id", "")
-    started_at = time.monotonic()
-    with _detail_lock:
-        _detail_stats[shop_id] = {"attempts": 0, "failures": 0}
+def _clean_url(url):
+    return str(url or "").split("#", 1)[0].split("?", 1)[0]
 
-    result = _base_process_shop(shop, shop_old, known_product_urls=known_product_urls)
 
-    # Every successful path (detail page, listing-only and catalog fallback)
-    # passes through process_shop. Enrich here once so downstream alerts and
-    # persisted status use the same canonical identity fields.
-    enriched_products = {}
-    rejected = []
-    for url, product in (result.get("products") or {}).items():
-        enriched = product_catalog.enrich_product(product)
-        if enriched is None:
-            rejected.append(product)
+def _looks_30th(text):
+    text = str(text or "").lower()
+    return bool(re.search(r"\b30th\b|30th[- ](?:celebration|anniversary)|30\.?\s*(?:jahre|years)", text))
+
+
+def _looks_target(text):
+    text = str(text or "").lower()
+    return bool(re.search(r"ultra[- ]?premium|\bupc\b|elite trainer box|\betb\b|pokemon center.*(?:etb|elite trainer)", text))
+
+
+def discover(shop):
+    url = urljoin(shop["base"], shop["discovery"])
+    response, elapsed_ms = fetch(url)
+    soup = BeautifulSoup(response.text, "html.parser")
+    found = {}
+    base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
+
+    for a in soup.find_all("a", href=True):
+        href = a.get("href", "")
+        title = " ".join(a.stripped_strings)
+        absolute = urljoin(response.url, href)
+        host = urlparse(absolute).netloc.lower().removeprefix("www.")
+        if host != base_host:
             continue
-        canonical_url = _canonical_product_url(enriched.get("url") or url)
-        if not canonical_url:
+        context = f"{title} {absolute}"
+        if not _looks_30th(context) or not _looks_target(context):
             continue
-        enriched["url"] = canonical_url
-        enriched_products[canonical_url] = enriched
-    if rejected:
-        for product in rejected:
-            print(
-                f"[{shop.get('name', shop_id)}] KATALOG-FILTER: "
-                f"{product.get('title', product.get('url', 'unbekannt'))}"
-            )
-    result["products"] = enriched_products
-    if isinstance(result.get("status"), dict) and result.get("successful"):
-        result["status"]["product_count"] = len(enriched_products)
+        clean = _clean_url(absolute)
+        found.setdefault(clean, title)
 
-    with _detail_lock:
-        stats = dict(_detail_stats.get(shop_id, {}))
-
-    attempts = int(stats.get("attempts", 0))
-    failures = int(stats.get("failures", 0))
-
-    # If every attempted product page failed and no catalog/listing fallback
-    # produced a usable product, the shop was reachable only at discovery
-    # level. Treat that run as failed instead of allow_empty=True success.
-    if (
-        result.get("successful")
-        and attempts > 0
-        and failures == attempts
-        and not result.get("products")
-        and not shop.get("listing_only")
-    ):
-        error = f"{failures}/{attempts} gefundene Produktseiten konnten nicht geprüft werden"
-        previous_failures = int((shop_old or {}).get("failures", 0)) + 1
-        status = dict(result.get("status") or {})
-        status.update(
-            {
-                "name": shop.get("name", shop_id),
-                "ok": False,
-                "failures": previous_failures,
-                "last_error": error,
-                "last_failure": int(time.time()),
-                "product_count": int((shop_old or {}).get("product_count", 0)),
-            }
-        )
-        if shop_old and "last_success" in shop_old:
-            status["last_success"] = shop_old["last_success"]
-        else:
-            status.pop("last_success", None)
-
-        result["successful"] = False
-        result["recovered"] = False
-        result["products"] = {}
-        result["status"] = status
-        print(f"[{shop.get('name', shop_id)}] SHOP-FEHLER ({previous_failures}): {error}")
-
-    if isinstance(result.get("status"), dict):
-        if shop_id in WATCH_ONLY_SHOP_IDS and not result.get("successful"):
-            result["status"]["watch_only"] = True
-        else:
-            result["status"].pop("watch_only", None)
-
-    elapsed_ms = int((time.monotonic() - started_at) * 1000)
-    with _detail_lock:
-        _shop_timings[shop_id] = elapsed_ms
-    print(f"[{shop.get('name', shop_id)}] LAUFZEIT: {elapsed_ms / 1000:.2f}s")
-    return result
+    return found, response.status_code, elapsed_ms, response.url
 
 
-monitor.process_shop = _process_shop_with_health
+def _availability(text):
+    t = str(text or "").lower()
+    if any(x in t for x in ("sold out", "out of stock", "ausverkauft", "nicht verfügbar", "niet op voorraad")):
+        return "OUT_OF_STOCK"
+    if any(x in t for x in ("pre-order", "preorder", "pre order", "vorbestell", "preventa")):
+        return "PREORDER"
+    if any(x in t for x in ("add to cart", "in den warenkorb", "auf lager", "in stock", "available")):
+        return "IN_STOCK"
+    return "UNKNOWN"
 
 
-# ---------------------------------------------------------------------------
-# PREORDER alerts: existing transitions are handled by the base monitor; this
-# adds the missing case where a completely new product first appears
-# already orderable as PREORDER.
-# ---------------------------------------------------------------------------
-_base_main = monitor.main
-
-
-def _send_new_preorder_alerts(before, after):
-    if not before:
-        return
-    for url, product in after.items():
-        if url in before or product.get("state") != "PREORDER":
-            continue
-        try:
-            monitor.send_ntfy(
-                "🟣 Neues 30th Celebration Produkt – Vorbestellung",
-                monitor.format_message(product, "NEUES PRODUKT – VORBESTELLUNG JETZT MÖGLICH"),
-                product.get("url") or url,
-            )
-            print("NTFY: Neues PREORDER-Produkt", product.get("url") or url)
-        except Exception as exc:
-            print("NTFY-Fehler (neues Preorder):", exc)
-
-
-def _enrich_status_file():
-    status = monitor.load_status()
-
-    # Hard cleanup: retired shops must leave no stale status or product records.
-    shops = status.get("shops", {})
-    if isinstance(shops, dict):
-        status["shops"] = {
-            shop_id: entry for shop_id, entry in shops.items()
-            if shop_id not in RETIRED_SHOP_IDS
-        }
-
-    products = status.get("products", {})
-    if isinstance(products, dict):
-        normalized_products = {}
-        for url, product in products.items():
-            if not isinstance(product, dict) or product.get("shop_id") in RETIRED_SHOP_IDS:
-                continue
-            canonical_url = _canonical_product_url(product.get("url") or url)
-            if not canonical_url:
-                continue
-            normalized = dict(product)
-            normalized["url"] = canonical_url
-            normalized_products[canonical_url] = normalized
-        status["products"] = normalized_products
-
-    enriched, rejected = product_catalog.enrich_status(status)
-    monitor.save_status(enriched)
-    meta = enriched.get("catalog_meta", {})
-    print(
-        "PRODUKT-KATALOG: "
-        f"{meta.get('listings', 0)} Listings -> "
-        f"{meta.get('canonical_products', 0)} kanonische Produkte"
-    )
-    for item in rejected:
-        print(
-            "KATALOG-FILTER ALT: "
-            f"{item.get('shop_id', '?')} | {item.get('title', '')} | {item.get('url', '')}"
-        )
-    return enriched
-
-
-def _write_health(mode, process_error=None):
-    status = monitor.load_status()
-    shop_status = status.get("shops", {})
-    selected = list(monitor.SHOPS)
-
-    successful = []
-    failed = []
-    watch = []
-    for shop in selected:
-        entry = shop_status.get(shop["id"], {})
-        item = {
-            "id": shop["id"],
-            "name": shop["name"],
-            "error": entry.get("last_error", "") if isinstance(entry, dict) else "",
-        }
-        if isinstance(entry, dict) and entry.get("ok") is True:
-            successful.append(item)
-        elif isinstance(entry, dict) and entry.get("watch_only") is True:
-            watch.append(item)
-        else:
-            if not item["error"]:
-                item["error"] = "kein erfolgreicher Status für diesen Lauf"
-            failed.append(item)
-
-    total = len(successful) + len(failed)
-    ok_count = len(successful)
-    ratio = (ok_count / total) if total else 1.0
-
-    if process_error or ok_count == 0 or ratio < 0.5:
-        health = "FAILED"
-    elif failed:
-        health = "DEGRADED"
-    else:
-        health = "OK"
-
-    payload = {
-        "health": health,
-        "mode": mode,
-        "total_shops": total,
-        "successful_shops": ok_count,
-        "failed_shops": len(failed),
-        "watch_shops": len(watch),
-        "tracked_shops": len(selected),
-        "success_ratio": round(ratio, 4),
-        "products": len(status.get("products", {})),
-        "catalog_products": len(status.get("catalog", {})),
-        "failed": failed,
-        "process_error": str(process_error or ""),
-        "shop_timings_ms": dict(sorted(_shop_timings.items(), key=lambda item: item[1], reverse=True)),
-        "slowest_shops": [
-            {"id": shop_id, "duration_ms": duration}
-            for shop_id, duration in sorted(_shop_timings.items(), key=lambda item: item[1], reverse=True)[:20]
-        ],
+def inspect_product(shop, url, link_title):
+    response, elapsed_ms = fetch(url)
+    soup = BeautifulSoup(response.text, "html.parser")
+    h1 = soup.find("h1")
+    title = " ".join(h1.stripped_strings) if h1 else link_title
+    page_text = " ".join(soup.stripped_strings)
+    if not _looks_30th(f"{title} {url}") or not _looks_target(f"{title} {url}"):
+        return None, elapsed_ms
+    if not product_catalog.candidate_allowed(title, url=url, page_text=page_text):
+        return None, elapsed_ms
+    product = {
+        "shop_id": shop["id"],
+        "shop": shop["name"],
+        "title": title or link_title or url,
+        "url": _clean_url(url),
+        "state": _availability(page_text),
+        "last_checked": int(time.time()),
     }
-    HEALTH_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(
-        f"MONITOR-HEALTH: {health} | Modus={mode} | "
-        f"Aktiv={ok_count}/{total} | Watch={len(watch)} | Listings={payload['products']} | "
-        f"Katalog={payload['catalog_products']}"
-    )
+    enriched = product_catalog.enrich_product(product)
+    return enriched, elapsed_ms
+
+
+def send_ntfy(title, message, click_url=None):
+    if not NTFY_TOPIC:
+        return
+    headers = {"Title": title, "Priority": "urgent"}
+    if click_url:
+        headers["Click"] = click_url
+    requests.post(f"https://ntfy.sh/{NTFY_TOPIC}", data=message.encode("utf-8"), headers=headers, timeout=10).raise_for_status()
+
+
+def process_shop(shop, old_shop, known_urls):
+    started = time.monotonic()
+    detail_ms = 0
+    try:
+        links, http_status, discovery_ms, final_url = discover(shop)
+        # Previously known target URLs remain observable, but they do not act as
+        # alternate discovery endpoints.
+        for url in known_urls:
+            if urlparse(url).netloc.lower().removeprefix("www.") == urlparse(shop["base"]).netloc.lower().removeprefix("www."):
+                links.setdefault(_clean_url(url), "")
+
+        products = {}
+        product_errors = []
+        for url, link_title in links.items():
+            try:
+                product, elapsed = inspect_product(shop, url, link_title)
+                detail_ms += elapsed
+                if product:
+                    products[product["url"]] = product
+            except Exception as exc:
+                product_errors.append(f"{url}: {exc}")
+
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        status = {
+            "name": shop["name"], "ok": True, "failures": 0,
+            "last_success": int(time.time()), "product_count": len(products),
+            "http_status": http_status, "discovery_url": final_url,
+            "discovery_ms": discovery_ms, "detail_ms": detail_ms,
+            "duration_ms": elapsed_ms, "product_errors": product_errors,
+        }
+        print(f"[{shop['name']}] OK HTTP {http_status} | links={len(links)} products={len(products)} | {elapsed_ms/1000:.2f}s", flush=True)
+        return products, status
+    except Exception as exc:
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        failures = int((old_shop or {}).get("failures", 0)) + 1
+        status = {
+            "name": shop["name"], "ok": False, "failures": failures,
+            "last_error": str(exc), "last_failure": int(time.time()),
+            "product_count": int((old_shop or {}).get("product_count", 0)),
+            "duration_ms": elapsed_ms,
+        }
+        print(f"[{shop['name']}] FEHLER | {exc} | {elapsed_ms/1000:.2f}s", flush=True)
+        return {}, status
 
 
 def main():
-    mode = os.environ.get("MONITOR_MODE", "full").strip().lower()
-    engine._apply_mode(mode)
+    status = load_status()
+    old_products = status.get("products", {}) if isinstance(status.get("products"), dict) else {}
+    old_shops = status.get("shops", {}) if isinstance(status.get("shops"), dict) else {}
+    new_products = {}
+    new_shops = {}
 
-    # Normalize first so URL cleanup cannot look like a new product. Then
-    # migrate/filter the persisted state into the current catalog version before change
-    # detection, so removing an old false positive cannot trigger alerts.
-    _enrich_status_file()
-    before = monitor.load_status().get("products", {})
+    print(f"BASELINE START: {len(SHOPS)} Shops | sequenziell | keine Fallbacks | keine Worker | keine Retries", flush=True)
+    run_started = time.monotonic()
 
-    process_error = None
-    try:
-        _base_main()
-        enriched = _enrich_status_file()
-        after = enriched.get("products", {})
-        _send_new_preorder_alerts(before, after)
-    except Exception as exc:
-        process_error = exc
-        raise
-    finally:
-        _write_health(mode, process_error=process_error)
+    for index, shop in enumerate(SHOPS, 1):
+        known = [url for url, p in old_products.items() if isinstance(p, dict) and p.get("shop_id") == shop["id"]]
+        print(f"\n[{index}/{len(SHOPS)}] {shop['name']}", flush=True)
+        products, shop_status = process_shop(shop, old_shops.get(shop["id"], {}), known)
+        new_shops[shop["id"]] = shop_status
+        if shop_status.get("ok"):
+            # Replace this shop's old records only after a successful direct run.
+            new_products.update(products)
+        else:
+            for url, product in old_products.items():
+                if isinstance(product, dict) and product.get("shop_id") == shop["id"]:
+                    new_products[url] = product
+
+    status["shops"] = new_shops
+    status["products"] = new_products
+    enriched, _ = product_catalog.enrich_status(status)
+    save_status(enriched)
+
+    ok = sum(1 for s in new_shops.values() if s.get("ok"))
+    failed = len(SHOPS) - ok
+    health = {
+        "health": "OK" if failed == 0 else "DEGRADED",
+        "mode": "baseline",
+        "total_shops": len(SHOPS),
+        "successful_shops": ok,
+        "failed_shops": failed,
+        "products": len(enriched.get("products", {})),
+        "duration_ms": int((time.monotonic() - run_started) * 1000),
+        "failed": [
+            {"id": sid, "name": s.get("name"), "error": s.get("last_error", "")}
+            for sid, s in new_shops.items() if not s.get("ok")
+        ],
+        "shop_timings_ms": {sid: s.get("duration_ms", 0) for sid, s in new_shops.items()},
+    }
+    HEALTH_FILE.write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"BASELINE ENDE: {ok}/{len(SHOPS)} OK | {failed} Fehler | {health['duration_ms']/1000:.1f}s", flush=True)
 
 
 if __name__ == "__main__":
