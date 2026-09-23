@@ -34,6 +34,9 @@ DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
     "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
     "kingbreaktcg": "/collections/pokemon-displays-eng",
+    "playingcards": "/pokemon.html",
+    "cherrytcg": "/collections/all",
+    "nettoonline": "/",
 }
 
 
