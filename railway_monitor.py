@@ -117,6 +117,7 @@ def audit_listing_quality():
             continue
         state = str(product.get("state") or "UNKNOWN")
         price = str(product.get("price") or "").strip()
+        price_pending = bool(product.get("price_pending"))
         currency = str(product.get("currency") or "").strip()
         available = bool(product.get("available"))
         packaging = str(product.get("packaging") or "SINGLE")
@@ -125,9 +126,9 @@ def audit_listing_quality():
         flags = []
         if state == "UNKNOWN":
             flags.append("state=UNKNOWN")
-        if not price:
+        if not price and not price_pending:
             flags.append("price=missing")
-        elif not currency:
+        elif price and not currency:
             flags.append("currency=missing")
         if available != (state in {"IN_STOCK", "PREORDER"}):
             flags.append("available-mismatch")
