@@ -37,6 +37,7 @@ DISCOVERY_OVERRIDES = {
     "playingcards": "/pokemon.html?serie=1300",
     "nettoonline": "/pokemon-tcg-30th-anniversary-celebration-elite-trainer-box-englisch/p-3203254000",
     "kaufland": "/product/573179383/",
+    "poketcgcenter": "/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/",
 }
 
 # Shops deliberately removed from the active monitor because the storefront is
