@@ -9,7 +9,6 @@ import json
 import os
 import socket
 import threading
-import time
 import uuid
 from pathlib import Path
 
@@ -33,7 +32,6 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
-NTFY_TEST_ID = "2026-09-24-control-center-relay-v1"
 
 
 def _set_run_lock(token):
@@ -161,8 +159,7 @@ def install_reliable_ntfy(monitor_module):
         try:
             return _send_via_control_center(title, message, click_url=click_url)
         except Exception:
-            if "TEST" not in str(title).upper():
-                pending.append({"title": title, "message": message, "click_url": click_url or ""})
+            pending.append({"title": title, "message": message, "click_url": click_url or ""})
             raise
 
     monitor_module.send_ntfy = reliable_send
@@ -184,26 +181,6 @@ def persist_ntfy_pending(pending):
         print(f"NTFY: {len(unique)} Benachrichtigung(en) für nächsten Lauf vorgemerkt", flush=True)
 
 
-def run_ntfy_test_once(monitor_module):
-    status = _read_status_file()
-    if status.get("_ntfy_test_id") == NTFY_TEST_ID:
-        return
-
-    try:
-        result = monitor_module.send_ntfy(
-            "Pokemon 30th Monitor - TEST",
-            "Test: Benachrichtigungsweg Monitor -> Control Center -> ntfy funktioniert.",
-        )
-    except Exception as exc:
-        print(f"NTFY TEST noch nicht zugestellt | {exc}", flush=True)
-        return
-
-    status = _read_status_file()
-    status["_ntfy_test_id"] = NTFY_TEST_ID
-    _write_status_file(status)
-    print(f"NTFY TEST: Relay erfolgreich | event_id={result.get('event_id') or '-'}", flush=True)
-
-
 def main():
     token = uuid.uuid4().hex
     if not acquire_run_lock(token):
@@ -223,7 +200,6 @@ def main():
         load_remote_state()
         import monitor
         pending = install_reliable_ntfy(monitor)
-        run_ntfy_test_once(monitor)
         monitor.main()
         persist_ntfy_pending(pending)
         publish_state()
