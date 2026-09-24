@@ -42,7 +42,7 @@ DISCOVERY_OVERRIDES = {
 # Shops deliberately removed from the active monitor because the storefront is
 # not usable/reachable for normal customers or Railway. Keep this explicit so
 # old catalog data cannot silently re-activate the shop.
-INACTIVE_SHOP_IDS = {"cherrytcg"}
+INACTIVE_SHOP_IDS = {"cherrytcg", "evocards"}
 
 
 def _all_shops():
