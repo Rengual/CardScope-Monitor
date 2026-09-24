@@ -16,6 +16,10 @@ from pathlib import Path
 import requests
 import urllib3.util.connection as urllib3_connection
 
+# Railway outbound IPv6 is disabled for this service. Force requests onto IPv4
+# so hosts with an IPv6 DNS record cannot intermittently fail with ENETUNREACH.
+urllib3_connection.allowed_gai_family = lambda: socket.AF_INET
+
 CONTROL_CENTER_URL = os.environ.get("CONTROL_CENTER_URL", "https://private-control-center-production.up.railway.app").rstrip("/")
 SYNC_SECRET = os.environ.get("MONITOR_SYNC_SECRET", "").strip()
 if not SYNC_SECRET:
@@ -29,7 +33,6 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
-NTFY_SELFTEST_ID = "2026-09-24-ntfy-path-v1"
 
 
 def _set_run_lock(token):
@@ -72,7 +75,10 @@ def load_remote_state():
     r.raise_for_status()
     payload = r.json()
     if isinstance(payload.get("status"), dict):
-        Path("status.json").write_text(json.dumps(payload["status"], ensure_ascii=False, indent=2), encoding="utf-8")
+        # Remove the one-shot notification test marker from the persisted state.
+        state = dict(payload["status"])
+        state.pop("_ntfy_selftest_id", None)
+        Path("status.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def publish_state():
@@ -83,45 +89,6 @@ def publish_state():
     r.raise_for_status()
     payload = r.json()
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
-
-
-def force_ntfy_ipv4(monitor_module):
-    """Railway has IPv6 egress disabled; keep only ntfy traffic on IPv4."""
-    original_send_ntfy = monitor_module.send_ntfy
-
-    def send_ntfy_ipv4(*args, **kwargs):
-        original_family = urllib3_connection.allowed_gai_family
-        try:
-            urllib3_connection.allowed_gai_family = lambda: socket.AF_INET
-            return original_send_ntfy(*args, **kwargs)
-        finally:
-            urllib3_connection.allowed_gai_family = original_family
-
-    monitor_module.send_ntfy = send_ntfy_ipv4
-
-
-def run_ntfy_selftest_once(monitor_module):
-    """Exercise the real ntfy send path once and persist a marker in monitor state."""
-    try:
-        status = json.loads(Path("status.json").read_text(encoding="utf-8"))
-    except Exception:
-        status = {}
-
-    if status.get("_ntfy_selftest_id") == NTFY_SELFTEST_ID:
-        return
-
-    try:
-        monitor_module.send_ntfy(
-            "Pokemon 30th Monitor - TEST",
-            "Testbenachrichtigung: Wenn du diese Nachricht siehst, funktioniert der ntfy-Weg von Railway.",
-        )
-    except Exception as exc:
-        print(f"NTFY SELFTEST FEHLER | {exc}", flush=True)
-        return
-
-    status["_ntfy_selftest_id"] = NTFY_SELFTEST_ID
-    Path("status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("NTFY SELFTEST: Benachrichtigung gesendet", flush=True)
 
 
 def main():
@@ -141,8 +108,6 @@ def main():
     try:
         load_remote_state()
         import monitor
-        force_ntfy_ipv4(monitor)
-        run_ntfy_selftest_once(monitor)
         monitor.main()
         publish_state()
     finally:
