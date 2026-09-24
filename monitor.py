@@ -9,6 +9,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -28,8 +29,6 @@ HEADERS = {
 }
 TIMEOUT = (5, 15)
 
-# Verified current discovery routes for shops whose catalog URL is stale.
-# Keep this short: one direct URL per shop, no fallback chain.
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
     "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
@@ -40,10 +39,6 @@ DISCOVERY_OVERRIDES = {
     "poketcgcenter": "/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/",
 }
 
-# Shops deliberately removed from the active monitor because the storefront is
-# not usable/reachable for normal customers or Railway, does not sell relevant
-# Pokémon TCG products, or is not an approved purchase source for this monitor.
-# Keep this explicit so old catalog data cannot silently re-activate the shop.
 INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt", "lootcave", "spielwarenkroemer"}
 
 
@@ -56,7 +51,6 @@ def _all_shops():
                 continue
             if shop["id"] in DISCOVERY_OVERRIDES:
                 shop["discovery"] = DISCOVERY_OVERRIDES[shop["id"]]
-            # Baseline means exactly one configured discovery URL per shop.
             shop.pop("fallback_discoveries", None)
             shop.pop("fallback_product_urls", None)
             shop.pop("reader_fallback", None)
@@ -130,7 +124,6 @@ def discover(shop):
     found = {}
     base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
 
-    # A configured primary source may itself be the product detail page.
     current_title = _page_title(soup)
     current_context = f"{current_title} {response.url}"
     if _looks_30th(current_context) and _looks_target(current_context):
@@ -152,34 +145,6 @@ def discover(shop):
     return found, response.status_code, elapsed_ms, response.url
 
 
-def _availability(text):
-    t = str(text or "").lower()
-    if any(x in t for x in ("sold out", "out of stock", "ausverkauft", "nicht verfügbar", "niet op voorraad")):
-        return "OUT_OF_STOCK"
-    if any(x in t for x in ("pre-order", "preorder", "pre order", "vorbestell", "preventa")):
-        return "PREORDER"
-    if any(x in t for x in ("add to cart", "in den warenkorb", "auf lager", "in stock", "available")):
-        return "IN_STOCK"
-    return "UNKNOWN"
-
-
-def _normalize_price(value):
-    text = str(value or "").strip().replace("\u00a0", " ")
-    if not text:
-        return ""
-    match = re.search(r"(?<!\d)(\d{1,5}(?:[.,]\d{1,2})?)(?!\d)", text)
-    if not match:
-        return ""
-    raw = match.group(1).replace(",", ".")
-    try:
-        number = float(raw)
-    except ValueError:
-        return ""
-    if number <= 0 or number > 10000:
-        return ""
-    return f"{number:.2f}"
-
-
 def _json_ld_objects(soup):
     objects = []
     for script in soup.find_all("script", attrs={"type": re.compile(r"application/ld\+json", re.I)}):
@@ -193,47 +158,251 @@ def _json_ld_objects(soup):
     return objects
 
 
-def _price_from_json_ld(value):
+def _walk_json(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk_json(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_json(child)
+
+
+def _schema_availability(soup):
+    mapping = {
+        "instock": "IN_STOCK",
+        "limitedavailability": "IN_STOCK",
+        "onlineonly": "IN_STOCK",
+        "preorder": "PREORDER",
+        "presale": "PREORDER",
+        "backorder": "PREORDER",
+        "outofstock": "OUT_OF_STOCK",
+        "soldout": "OUT_OF_STOCK",
+        "discontinued": "OUT_OF_STOCK",
+    }
+    fallback = ""
+    for root in _json_ld_objects(soup):
+        for obj in _walk_json(root):
+            availability = obj.get("availability")
+            if not availability:
+                continue
+            key = re.sub(r"[^a-z]", "", str(availability).rsplit("/", 1)[-1].lower())
+            state = mapping.get(key, "")
+            if not state:
+                continue
+            raw_type = obj.get("@type")
+            types = raw_type if isinstance(raw_type, list) else [raw_type]
+            if any(str(t or "").lower() == "product" or "offer" in str(t or "").lower() for t in types):
+                return state
+            fallback = fallback or state
+    return fallback
+
+
+def _primary_product_context(soup, title):
+    parts = [str(title or "")]
+    h1 = soup.find("h1")
+    selected = None
+    if h1:
+        for parent in list(h1.parents)[:6]:
+            if getattr(parent, "name", None) in {"body", "html"}:
+                break
+            attrs = " ".join([
+                " ".join(parent.get("class", [])) if hasattr(parent, "get") else "",
+                str(parent.get("id", "")) if hasattr(parent, "get") else "",
+            ]).lower()
+            if any(marker in attrs for marker in (
+                "product", "summary", "detail", "purchase", "buy", "main-product", "product-info"
+            )):
+                selected = parent
+                break
+
+    if selected is not None:
+        text = " ".join(selected.stripped_strings)
+        if text:
+            parts.append(text[:12000])
+        controls = selected.find_all(["button", "input"], limit=20)
+    elif h1:
+        controls = h1.find_all_next(["button", "input"], limit=6)
+    else:
+        controls = soup.find_all(["button", "input"], limit=6)
+
+    for node in controls:
+        text = node.get("value", "") if node.name == "input" else " ".join(node.stripped_strings)
+        attrs = " ".join([
+            str(text or ""),
+            node.get("aria-label", ""),
+            node.get("title", ""),
+            " ".join(node.get("class", [])),
+            node.get("id", ""),
+            "disabled" if node.has_attr("disabled") else "",
+        ])
+        if attrs.strip():
+            parts.append(attrs)
+    return " ".join(parts)
+
+
+def _availability(soup, title, page_text):
+    schema_state = _schema_availability(soup)
+    if schema_state:
+        return schema_state
+
+    primary = _primary_product_context(soup, title).lower()
+    title_text = str(title or "").lower()
+
+    preorder = ("pre-order", "preorder", "pre order", "vorbestell", "preventa", "précommande")
+    coming = (
+        "pre-order soon", "preorder soon", "pre order soon", "available soon",
+        "coming soon", "bald erhältlich", "bald erhaltlich", "demnächst", "demnaechst",
+    )
+    out = (
+        "sold out", "out of stock", "ausverkauft", "nicht verfügbar",
+        "nicht verfugbar", "niet op voorraad", "épuisé", "epuise",
+    )
+    buy = (
+        "add to cart", "add to basket", "in den warenkorb", "jetzt kaufen",
+        "auf lager", "in stock", "direct leverbaar", "toevoegen aan winkelwagen",
+    )
+
+    if any(marker in primary for marker in coming):
+        return "COMING_SOON"
+
+    title_preorder = any(marker in title_text for marker in preorder)
+    primary_preorder = any(marker in primary for marker in preorder)
+    primary_out = any(marker in primary for marker in out)
+    primary_buy = any(marker in primary for marker in buy)
+
+    if primary_out and not primary_buy:
+        return "OUT_OF_STOCK"
+    if title_preorder or primary_preorder:
+        return "PREORDER"
+    if primary_buy:
+        return "IN_STOCK"
+    if primary_out:
+        return "OUT_OF_STOCK"
+
+    t = str(page_text or "").lower()
+    has_pre = any(marker in t for marker in preorder)
+    has_out = any(marker in t for marker in out)
+    has_buy = any(marker in t for marker in buy)
+    has_coming = any(marker in t for marker in coming)
+    if has_coming and not (has_buy or has_out):
+        return "COMING_SOON"
+    if has_pre and not has_out:
+        return "PREORDER"
+    if has_buy and not has_out:
+        return "IN_STOCK"
+    if has_out and not (has_pre or has_buy):
+        return "OUT_OF_STOCK"
+    return "UNKNOWN"
+
+
+def _normalize_price(value):
+    text = str(value or "").strip().replace("\u00a0", " ").replace("’", "'")
+    if not text:
+        return ""
+    match = re.search(r"(?<!\d)(\d{1,6}(?:[ .,'’]\d{3})*(?:[.,]\d{1,2})?|\d{1,6}[.,]\d{1,2})(?!\d)", text)
+    if not match:
+        return ""
+    raw = match.group(1).replace(" ", "").replace("'", "").replace("’", "")
+    if "," in raw and "." in raw:
+        if raw.rfind(",") > raw.rfind("."):
+            raw = raw.replace(".", "").replace(",", ".")
+        else:
+            raw = raw.replace(",", "")
+    elif "," in raw:
+        left, right = raw.rsplit(",", 1)
+        raw = left.replace(",", "") + ("." + right if len(right) <= 2 else right)
+    elif "." in raw:
+        parts = raw.split(".")
+        if len(parts) > 2:
+            raw = "".join(parts[:-1]) + ("." + parts[-1] if len(parts[-1]) <= 2 else parts[-1])
+        elif len(parts) == 2 and len(parts[1]) == 3:
+            raw = "".join(parts)
+    try:
+        number = float(raw)
+    except ValueError:
+        return ""
+    if number <= 0 or number > 100000:
+        return ""
+    return f"{number:.2f}"
+
+
+def _normalize_currency(value):
+    text = str(value or "").strip().upper()
+    aliases = {
+        "€": "EUR", "EUR": "EUR", "CHF": "CHF", "FR.": "CHF", "SFR": "CHF",
+        "PLN": "PLN", "ZŁ": "PLN", "ZL": "PLN", "GBP": "GBP", "£": "GBP",
+        "USD": "USD", "US$": "USD", "CAD": "CAD", "C$": "CAD",
+    }
+    return aliases.get(text, text if re.fullmatch(r"[A-Z]{3}", text) else "")
+
+
+def _offer_data_from_json_ld(value):
     if isinstance(value, list):
         for item in value:
-            price = _price_from_json_ld(item)
-            if price:
-                return price
-        return ""
+            data = _offer_data_from_json_ld(item)
+            if data[0]:
+                return data
+        return "", ""
     if not isinstance(value, dict):
-        return ""
+        return "", ""
 
     offers = value.get("offers")
     if isinstance(offers, (dict, list)):
-        price = _price_from_json_ld(offers)
-        if price:
-            return price
+        data = _offer_data_from_json_ld(offers)
+        if data[0]:
+            return data
 
     for key in ("price", "lowPrice"):
         if value.get(key) is not None:
             price = _normalize_price(value.get(key))
             if price:
-                return price
+                return price, _normalize_currency(value.get("priceCurrency"))
 
     for key in ("@graph", "mainEntity", "itemListElement"):
         if key in value:
-            price = _price_from_json_ld(value[key])
-            if price:
-                return price
-    return ""
+            data = _offer_data_from_json_ld(value[key])
+            if data[0]:
+                return data
+    return "", ""
 
 
-def _is_unpriced_coming_soon(page_text):
-    text = str(page_text or "").lower()
+def _is_unpriced_coming_soon(text):
+    text = str(text or "").lower()
     return any(marker in text for marker in (
         "pre-order soon", "preorder soon", "pre order soon",
         "available soon", "coming soon", "bald erhältlich", "bald erhaltlich",
+        "demnächst", "demnaechst",
     ))
 
 
-def _extract_price(soup, html, page_text):
-    # First accept only product-level structured price sources. These are much
-    # safer than generic visible prices elsewhere on the page.
+def _currency_from_soup(soup, text=""):
+    for attrs in (
+        {"property": "product:price:currency"},
+        {"property": "og:price:currency"},
+        {"itemprop": "priceCurrency"},
+    ):
+        node = soup.find(attrs=attrs)
+        if node:
+            currency = _normalize_currency(node.get("content") or node.get("value") or node.get_text(" ", strip=True))
+            if currency:
+                return currency
+
+    haystack = str(text or "")
+    explicit = re.search(r"\b(EUR|CHF|PLN|GBP|USD|CAD)\b", haystack, re.I)
+    if explicit:
+        return _normalize_currency(explicit.group(1))
+    if "€" in haystack:
+        return "EUR"
+    if "zł" in haystack.lower():
+        return "PLN"
+    if "£" in haystack:
+        return "GBP"
+    return ""
+
+
+def _extract_price(soup, html, page_text, primary_text):
+    currency = _currency_from_soup(soup, primary_text)
     for attrs in (
         {"property": "product:price:amount"},
         {"property": "og:price:amount"},
@@ -244,34 +413,51 @@ def _extract_price(soup, html, page_text):
             value = node.get("content") or node.get("value") or node.get_text(" ", strip=True)
             price = _normalize_price(value)
             if price:
-                return price
+                return price, currency
 
     for obj in _json_ld_objects(soup):
-        price = _price_from_json_ld(obj)
+        price, structured_currency = _offer_data_from_json_ld(obj)
         if price:
-            return price
+            return price, structured_currency or currency
 
-    # A coming-soon placeholder often has price 0/no price while the same page
-    # still contains recommendations with real prices. Never borrow one of
-    # those unrelated prices for the monitored product.
-    if _is_unpriced_coming_soon(page_text):
-        return ""
+    if _is_unpriced_coming_soon(primary_text):
+        return "", currency
 
     for key in ("priceAmount", "price"):
-        match = re.search(rf'"{key}"\s*:\s*"?(\d{{1,5}}[.,]\d{{1,2}})', html, re.I)
+        match = re.search(rf'"{key}"\s*:\s*"?(\d{{1,6}}(?:[.,]\d{{1,2}})?)', html, re.I)
         if match:
             price = _normalize_price(match.group(1))
             if price:
-                return price
+                return price, currency
+
+    price_pattern = re.compile(
+        r"(?:(€|EUR|CHF|PLN|zł|£|GBP)\s*([0-9][0-9 .,'’]*[0-9])|"
+        r"([0-9][0-9 .,'’]*[0-9])\s*(€|EUR|CHF|PLN|zł|£|GBP))",
+        re.I,
+    )
+    match = price_pattern.search(primary_text)
+    if match:
+        symbol = match.group(1) or match.group(4)
+        price = _normalize_price(match.group(2) or match.group(3))
+        if price:
+            return price, _normalize_currency(symbol) or currency
 
     for node in soup.find_all(attrs={"class": re.compile(r"price|preis|amount", re.I)}, limit=30):
         text = node.get_text(" ", strip=True)
-        match = re.search(r"(?:€|EUR)\s*([0-9]{1,5}[.,][0-9]{1,2})|([0-9]{1,5}[.,][0-9]{1,2})\s*(?:€|EUR)", text, re.I)
+        match = price_pattern.search(text)
         if match:
-            return _normalize_price(match.group(1) or match.group(2))
+            symbol = match.group(1) or match.group(4)
+            price = _normalize_price(match.group(2) or match.group(3))
+            if price:
+                return price, _normalize_currency(symbol) or currency
 
-    match = re.search(r"(?:€|EUR)\s*([0-9]{1,5}[.,][0-9]{1,2})|([0-9]{1,5}[.,][0-9]{1,2})\s*(?:€|EUR)", page_text, re.I)
-    return _normalize_price((match.group(1) or match.group(2)) if match else "")
+    match = price_pattern.search(page_text)
+    if match:
+        symbol = match.group(1) or match.group(4)
+        price = _normalize_price(match.group(2) or match.group(3))
+        if price:
+            return price, _normalize_currency(symbol) or currency
+    return "", currency
 
 
 def inspect_product(shop, url, link_title):
@@ -284,13 +470,16 @@ def inspect_product(shop, url, link_title):
         return None, elapsed_ms
     if not product_catalog.candidate_allowed(title, url=url, page_text=page_text):
         return None, elapsed_ms
+    primary_text = _primary_product_context(soup, title)
+    price, currency = _extract_price(soup, response.text, page_text, primary_text)
     product = {
         "shop_id": shop["id"],
         "shop": shop["name"],
         "title": title or link_title or url,
         "url": _clean_url(url),
-        "state": _availability(page_text),
-        "price": _extract_price(soup, response.text, page_text),
+        "state": _availability(soup, title, page_text),
+        "price": price,
+        "currency": currency,
         "last_checked": int(time.time()),
     }
     enriched = product_catalog.enrich_product(product)
@@ -307,13 +496,13 @@ def send_ntfy(title, message, click_url=None):
 
 
 def _comparable_price(value):
-    text = str(value or "").strip().replace(",", ".")
-    if not text:
-        return ""
-    try:
-        return f"{float(text):.2f}"
-    except ValueError:
-        return text
+    normalized = _normalize_price(value)
+    return normalized or str(value or "").strip()
+
+
+def _price_label(product, price):
+    currency = _normalize_currency(product.get("currency")) or ""
+    return f"{price} {currency}".strip()
 
 
 def notify_changes(old_products, current_products):
@@ -321,7 +510,6 @@ def notify_changes(old_products, current_products):
     if not NTFY_TOPIC or not isinstance(current_products, dict):
         return
 
-    # A completely empty previous state is a bootstrap, not 100+ new alerts.
     allow_new_listing_alerts = bool(old_products)
     sent = 0
 
@@ -343,9 +531,9 @@ def notify_changes(old_products, current_products):
 
             if new_price and new_price != old_price:
                 if old_price:
-                    changes.append(f"Preis: {old_price} EUR -> {new_price} EUR")
+                    changes.append(f"Preis: {_price_label(old, old_price)} -> {_price_label(product, new_price)}")
                 else:
-                    changes.append(f"Preis entdeckt: {new_price} EUR")
+                    changes.append(f"Preis entdeckt: {_price_label(product, new_price)}")
 
             if new_state in {"IN_STOCK", "PREORDER"} and new_state != old_state:
                 label = "Jetzt verfügbar" if new_state == "IN_STOCK" else "Jetzt vorbestellbar"
@@ -359,7 +547,7 @@ def notify_changes(old_products, current_products):
         details = " | ".join(changes)
         message = f"{shop}\n{product_title}\n{details}"
         if new_price and not any(change.startswith("Preis") for change in changes):
-            message += f"\nPreis: {new_price} EUR"
+            message += f"\nPreis: {_price_label(product, new_price)}"
 
         try:
             send_ntfy("Pokemon 30th Monitor", message, click_url=product.get("url") or url)
@@ -444,14 +632,34 @@ def main():
 
     ok = sum(1 for s in new_shops.values() if s.get("ok"))
     failed = len(SHOPS) - ok
+    products = enriched.get("products", {})
+    state_counts = Counter(
+        str(product.get("state") or "UNKNOWN")
+        for product in products.values()
+        if isinstance(product, dict)
+    )
+    priced = sum(1 for product in products.values() if isinstance(product, dict) and product.get("price"))
+    currency_counts = Counter(
+        str(product.get("currency") or "UNKNOWN")
+        for product in products.values()
+        if isinstance(product, dict) and product.get("price")
+    )
+    quality = {
+        "listings": len(products),
+        "states": dict(sorted(state_counts.items())),
+        "priced": priced,
+        "without_price": len(products) - priced,
+        "currencies": dict(sorted(currency_counts.items())),
+    }
     health = {
         "health": "OK" if failed == 0 else "DEGRADED",
         "mode": "baseline",
         "total_shops": len(SHOPS),
         "successful_shops": ok,
         "failed_shops": failed,
-        "products": len(enriched.get("products", {})),
+        "products": len(products),
         "duration_ms": int((time.monotonic() - run_started) * 1000),
+        "quality": quality,
         "failed": [
             {"id": sid, "name": s.get("name"), "error": s.get("last_error", "")}
             for sid, s in new_shops.items() if not s.get("ok")
@@ -459,6 +667,11 @@ def main():
         "shop_timings_ms": {sid: s.get("duration_ms", 0) for sid, s in new_shops.items()},
     }
     HEALTH_FILE.write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"QUALITÄT: states={dict(state_counts)} | Preise={priced}/{len(products)} | "
+        f"Währungen={dict(currency_counts)}",
+        flush=True,
+    )
     print(f"BASELINE ENDE: {ok}/{len(SHOPS)} OK | {failed} Fehler | {health['duration_ms']/1000:.1f}s", flush=True)
 
 
