@@ -28,7 +28,7 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 TIMEOUT = (5, 15)
-DETECTION_VERSION = 3
+DETECTION_VERSION = 4
 
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
@@ -223,7 +223,29 @@ def _primary_product_context(soup, title):
             parts.append(text[:12000])
         controls = selected.find_all(["button", "input"], limit=20)
     elif h1:
-        controls = h1.find_all_next(["button", "input"], limit=6)
+        # Some storefronts use generic divs around the product. In that case,
+        # take a bounded text window immediately after the product heading and
+        # stop before recommendation sections so their stock buttons cannot
+        # contaminate the current product's availability.
+        local_parts = []
+        local_chars = 0
+        for text_node in h1.find_all_next(string=True):
+            text = " ".join(str(text_node or "").split())
+            if not text:
+                continue
+            lowered = text.lower()
+            if local_chars > 200 and any(marker in lowered for marker in (
+                "ähnliche artikel", "ahnliche artikel", "similar products",
+                "related products", "you may also like", "empfohlene artikel",
+            )):
+                break
+            local_parts.append(text)
+            local_chars += len(text) + 1
+            if local_chars >= 7000:
+                break
+        if local_parts:
+            parts.append(" ".join(local_parts))
+        controls = h1.find_all_next(["button", "input"], limit=12)
     else:
         controls = soup.find_all(["button", "input"], limit=6)
 
