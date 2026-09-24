@@ -7,12 +7,14 @@ instead of blocking later cron/manual runs for a long time.
 import hashlib
 import json
 import os
+import socket
 import threading
 import time
 import uuid
 from pathlib import Path
 
 import requests
+import urllib3.util.connection as urllib3_connection
 
 CONTROL_CENTER_URL = os.environ.get("CONTROL_CENTER_URL", "https://private-control-center-production.up.railway.app").rstrip("/")
 SYNC_SECRET = os.environ.get("MONITOR_SYNC_SECRET", "").strip()
@@ -83,6 +85,21 @@ def publish_state():
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
 
 
+def force_ntfy_ipv4(monitor_module):
+    """Railway has IPv6 egress disabled; keep only ntfy traffic on IPv4."""
+    original_send_ntfy = monitor_module.send_ntfy
+
+    def send_ntfy_ipv4(*args, **kwargs):
+        original_family = urllib3_connection.allowed_gai_family
+        try:
+            urllib3_connection.allowed_gai_family = lambda: socket.AF_INET
+            return original_send_ntfy(*args, **kwargs)
+        finally:
+            urllib3_connection.allowed_gai_family = original_family
+
+    monitor_module.send_ntfy = send_ntfy_ipv4
+
+
 def run_ntfy_selftest_once(monitor_module):
     """Exercise the real ntfy send path once and persist a marker in monitor state."""
     try:
@@ -124,6 +141,7 @@ def main():
     try:
         load_remote_state()
         import monitor
+        force_ntfy_ipv4(monitor)
         run_ntfy_selftest_once(monitor)
         monitor.main()
         publish_state()
