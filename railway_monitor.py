@@ -33,6 +33,7 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
+NTFY_TEST_ID = "2026-09-24-restocktcgmaster90-v1"
 
 
 def _set_run_lock(token):
@@ -88,6 +89,23 @@ def publish_state():
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
 
 
+def run_ntfy_test_once(monitor_module):
+    try:
+        status = json.loads(Path("status.json").read_text(encoding="utf-8"))
+    except Exception:
+        status = {}
+    if status.get("_ntfy_test_id") == NTFY_TEST_ID:
+        return
+
+    monitor_module.send_ntfy(
+        "Pokemon 30th Monitor - TEST",
+        "Test: ntfy ist jetzt auf dein abonniertes Topic restocktcgmaster90 umgestellt.",
+    )
+    status["_ntfy_test_id"] = NTFY_TEST_ID
+    Path("status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("NTFY TEST: an restocktcgmaster90 gesendet", flush=True)
+
+
 def main():
     token = uuid.uuid4().hex
     if not acquire_run_lock(token):
@@ -105,6 +123,7 @@ def main():
     try:
         load_remote_state()
         import monitor
+        run_ntfy_test_once(monitor)
         monitor.main()
         publish_state()
     finally:
