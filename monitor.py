@@ -40,10 +40,10 @@ DISCOVERY_OVERRIDES = {
 }
 
 # Shops deliberately removed from the active monitor because the storefront is
-# not usable/reachable for normal customers or Railway, or does not sell
-# relevant Pokémon TCG products. Keep this explicit so old catalog data cannot
-# silently re-activate the shop.
-INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt"}
+# not usable/reachable for normal customers or Railway, does not sell relevant
+# Pokémon TCG products, or is not an approved purchase source for this monitor.
+# Keep this explicit so old catalog data cannot silently re-activate the shop.
+INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt", "lootcave"}
 
 
 def _all_shops():
