@@ -123,8 +123,6 @@ def discover(shop):
     base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
 
     # A configured primary source may itself be the product detail page.
-    # This keeps the architecture at exactly one direct request path while
-    # allowing retailers whose category/search pages block automated clients.
     current_title = _page_title(soup)
     current_context = f"{current_title} {response.url}"
     if _looks_30th(current_context) and _looks_target(current_context):
@@ -157,6 +155,107 @@ def _availability(text):
     return "UNKNOWN"
 
 
+def _normalize_price(value):
+    text = str(value or "").strip().replace("\u00a0", " ")
+    if not text:
+        return ""
+    match = re.search(r"(?<!\d)(\d{1,5}(?:[.,]\d{1,2})?)(?!\d)", text)
+    if not match:
+        return ""
+    raw = match.group(1).replace(",", ".")
+    try:
+        number = float(raw)
+    except ValueError:
+        return ""
+    if number <= 0 or number > 10000:
+        return ""
+    return f"{number:.2f}"
+
+
+def _json_ld_objects(soup):
+    objects = []
+    for script in soup.find_all("script", attrs={"type": re.compile(r"application/ld\+json", re.I)}):
+        raw = script.string or script.get_text(" ", strip=True)
+        if not raw:
+            continue
+        try:
+            objects.append(json.loads(raw))
+        except Exception:
+            continue
+    return objects
+
+
+def _price_from_json_ld(value):
+    if isinstance(value, list):
+        for item in value:
+            price = _price_from_json_ld(item)
+            if price:
+                return price
+        return ""
+    if not isinstance(value, dict):
+        return ""
+
+    offers = value.get("offers")
+    if isinstance(offers, (dict, list)):
+        price = _price_from_json_ld(offers)
+        if price:
+            return price
+
+    for key in ("price", "lowPrice"):
+        if value.get(key) is not None:
+            price = _normalize_price(value.get(key))
+            if price:
+                return price
+
+    for key in ("@graph", "mainEntity", "itemListElement"):
+        if key in value:
+            price = _price_from_json_ld(value[key])
+            if price:
+                return price
+    return ""
+
+
+def _extract_price(soup, html, page_text):
+    # Structured product-price metadata is the most reliable source and was
+    # used by the pre-baseline monitor as well.
+    for attrs in (
+        {"property": "product:price:amount"},
+        {"property": "og:price:amount"},
+        {"itemprop": "price"},
+    ):
+        node = soup.find(attrs=attrs)
+        if node:
+            value = node.get("content") or node.get("value") or node.get_text(" ", strip=True)
+            price = _normalize_price(value)
+            if price:
+                return price
+
+    for obj in _json_ld_objects(soup):
+        price = _price_from_json_ld(obj)
+        if price:
+            return price
+
+    # Common storefront JSON. Restrict this fallback to decimal values so a
+    # Shopify minor-unit value such as 12999 is not misread as €12,999.
+    for key in ("priceAmount", "price"):
+        match = re.search(rf'"{key}"\s*:\s*"?(\d{{1,5}}[.,]\d{{1,2}})', html, re.I)
+        if match:
+            price = _normalize_price(match.group(1))
+            if price:
+                return price
+
+    # Last resort: a visible EUR amount. Prefer price-looking elements before
+    # considering the complete product text.
+    for node in soup.find_all(attrs={"class": re.compile(r"price|preis|amount", re.I)}, limit=30):
+        text = node.get_text(" ", strip=True)
+        match = re.search(r"(?:€|EUR)\s*([0-9]{1,5}[.,][0-9]{1,2})|([0-9]{1,5}[.,][0-9]{1,2})\s*(?:€|EUR)", text, re.I)
+        if match:
+            return _normalize_price(match.group(1) or match.group(2))
+
+    match = re.search(r"(?:€|EUR)\s*([0-9]{1,5}[.,][0-9]{1,2})|([0-9]{1,5}[.,][0-9]{1,2})\s*(?:€|EUR)", page_text, re.I)
+    return _normalize_price((match.group(1) or match.group(2)) if match else "")
+
+
 def inspect_product(shop, url, link_title):
     response, elapsed_ms = fetch(url)
     soup = BeautifulSoup(response.text, "html.parser")
@@ -173,6 +272,7 @@ def inspect_product(shop, url, link_title):
         "title": title or link_title or url,
         "url": _clean_url(url),
         "state": _availability(page_text),
+        "price": _extract_price(soup, response.text, page_text),
         "last_checked": int(time.time()),
     }
     enriched = product_catalog.enrich_product(product)
