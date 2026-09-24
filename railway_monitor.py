@@ -27,6 +27,19 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
 
+# These shops have been verified from the Railway runtime itself. Their public
+# shop pages (and, where available, official sitemaps) reject Railway egress.
+# Keep them in the single normal run, but distinguish that external block from
+# a monitor defect. If their response changes, the normal failure path applies.
+KNOWN_EXTERNAL_BLOCKS = {
+    "duoshop": "403",
+    "nettoonline": "403",
+    "kaufland": "403",
+    "playingcards": "424",
+    "galaxus": "403",
+    "galeria": "403",
+}
+
 
 def _set_run_lock(token):
     return requests.post(
@@ -99,6 +112,61 @@ def publish_state():
     r.raise_for_status()
     payload = r.json()
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
+
+
+def classify_known_external_blocks():
+    """Separate verified retailer/network blocks from genuine monitor failures."""
+    status = _read_status_file()
+    shops = status.get("shops", {}) if isinstance(status.get("shops"), dict) else {}
+    try:
+        health = json.loads(Path("monitor_health.json").read_text(encoding="utf-8"))
+    except Exception:
+        return
+
+    blocked = []
+    for shop_id, expected_status in KNOWN_EXTERNAL_BLOCKS.items():
+        shop = shops.get(shop_id)
+        if not isinstance(shop, dict) or shop.get("ok"):
+            continue
+        error = str(shop.get("last_error") or "")
+        if expected_status not in error:
+            continue
+        shop["external_blocked"] = True
+        shop["block_reason"] = "BLOCKED_BY_RETAILER"
+        shop["block_http_status"] = int(expected_status)
+        blocked.append({
+            "id": shop_id,
+            "name": shop.get("name") or shop_id,
+            "reason": "BLOCKED_BY_RETAILER",
+            "http_status": int(expected_status),
+            "error": error,
+        })
+
+    failed = []
+    for shop_id, shop in shops.items():
+        if not isinstance(shop, dict) or shop.get("ok") or shop.get("external_blocked"):
+            continue
+        failed.append({
+            "id": shop_id,
+            "name": shop.get("name") or shop_id,
+            "error": str(shop.get("last_error") or ""),
+        })
+
+    health["blocked_shops"] = len(blocked)
+    health["blocked"] = blocked
+    health["failed_shops"] = len(failed)
+    health["failed"] = failed
+    # Coverage is still incomplete while a retailer blocks us, so keep the
+    # overall state degraded; the important distinction is external block vs.
+    # an actual monitor failure.
+    health["health"] = "DEGRADED" if blocked or failed else "OK"
+
+    _write_status_file(status)
+    Path("monitor_health.json").write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"SHOPSTATUS: {len(blocked)} extern blockiert | {len(failed)} echte Monitorfehler",
+        flush=True,
+    )
 
 
 def audit_listing_quality():
@@ -230,6 +298,7 @@ def main():
         import monitor
         pending = install_reliable_ntfy(monitor)
         monitor.main()
+        classify_known_external_blocks()
         audit_listing_quality()
         persist_ntfy_pending(pending)
         publish_state()
