@@ -1,6 +1,6 @@
 # Pokémon 30th Celebration Monitor
 
-GitHub-Actions-Monitor für englische Pokémon TCG **30th Celebration** Listings in deutschen und europäischen Shops.
+Privater Railway-Monitor für englische Pokémon-TCG-**30th Celebration**-Listings in deutschen und europäischen Shops.
 
 Überwacht werden ausschließlich:
 
@@ -8,39 +8,70 @@ GitHub-Actions-Monitor für englische Pokémon TCG **30th Celebration** Listings
 - Elite Trainer Box (ETB), inklusive Cases,
 - Pokémon Center Elite Trainer Box, inklusive Cases.
 
-Andere 30th-Produktfamilien und gemischte Händler-Bundles werden herausgefiltert.
+Andere 30th-Produktfamilien, nicht-englische Listings und gemischte Händler-Bundles werden herausgefiltert.
 
-## Laufmodi
+## Aktuelle Architektur
 
-- **main** – regulärer schneller Scan
-- **blocked** – Retry-Lauf für geblockte/langsame Quellen
-- **full** – kompletter Verifikationstest bei manuellem Trigger/Push
+Der Monitor läuft absichtlich einfach:
+
+- **ein Lauf** für alle aktiven Shops,
+- **sequenziell**,
+- **direkter HTTP-Zugriff** auf die Händler,
+- **keine Proxy-Ketten**,
+- **keine Fallback-Worker**,
+- **keine separaten Blocked-/Retry-Läufe**,
+- **keine parallelen Shop-Worker**.
+
+Railway startet `railway_monitor.py` alle fünf Minuten. Dieser Wrapper übernimmt nur:
+
+1. Status vom privaten Control Center laden,
+2. Run-Lock setzen,
+3. `monitor.py` einmal vollständig ausführen,
+4. Datenqualität und bekannte externe Händlerblockaden klassifizieren,
+5. echte ntfy-Benachrichtigungen zuverlässig über das Control Center zustellen,
+6. den neuen Status wieder ins Control Center schreiben.
 
 ## Statuswerte
 
 - `IN_STOCK` – sofort bestellbar
-- `LOW_STOCK` – bestellbar, geringer Bestand
 - `PREORDER` – echte Vorbestellung geöffnet
 - `COMING_SOON` – angekündigt, noch nicht bestellbar
 - `OUT_OF_STOCK` – ausverkauft/nicht verfügbar
 - `UNKNOWN` – kein belastbares Bestandssignal
 
-`PREORDER` bleibt bewusst getrennt von `available=true`, löst aber bei einem Zustandswechsel oder bei einem neu entdeckten, direkt vorbestellbaren Produkt eine ntfy-Benachrichtigung aus.
+`available=true` gilt nur für `IN_STOCK` und `PREORDER`.
 
-## Struktur
+## Preise und Währungen
 
-- `monitor.py` – einziger öffentlicher Einstiegspunkt, Produktfilter, Health und Alerts
-- `monitor_engine.py` – HTTP, Discovery, Fallbacks, Händler-Sonderlogik und Laufmodi
-- `retailer_catalog.py` – einzige Händler-Datenquelle für Core-Shops, Prospects, Direct Seeds und Retired-IDs
+Preise werden zusammen mit ihrer tatsächlichen Währung gespeichert und angezeigt. Der Daten-Audit prüft aktuell auf:
+
+- fehlende Preise,
+- fehlende oder unerwartete Währungen,
+- unbekannte Verfügbarkeitszustände,
+- inkonsistente `available`-Flags,
+- unbekannte Case-Mengen.
+
+Unterstützte Währungen sind derzeit `EUR`, `CHF`, `PLN`, `GBP`, `USD` und `CAD`.
+
+## Extern blockierte Händler
+
+Einige Händler blockieren Railway-/Datacenter-Traffic trotz normalem Direktzugriff. Diese Shops bleiben im normalen Gesamtlauf und werden als `BLOCKED_BY_RETAILER` gekennzeichnet. Sie zählen getrennt von echten Monitorfehlern.
+
+Wenn ein zuvor extern blockierter Händler wieder direkt aus Railway erreichbar ist, wird einmalig eine ntfy-Meldung gesendet und der Shop automatisch wieder normal überwacht.
+
+## Relevante Dateien
+
+- `monitor.py` – Discovery, Produktprüfung, Preis/Status und Änderungsalarme
+- `railway_monitor.py` – Railway-Wrapper, Run-Lock, State-Sync, Daten-Audit und zuverlässige ntfy-Zustellung
+- `retailer_catalog.py` – Händler-Datenquelle
 - `product_catalog.py` – kanonische UPC-/ETB-Klassifikation
-- `merge_status.py` – konfliktfreies Zusammenführen paralleler Statusupdates
-- `dashboard/index.html` – Pokémon 30th Control Center
-
-Die frühere `monitor_core`/`monitor_discovery`/`monitor_fallbacks`/`monitor_retail`/`monitor_runtime`-Kette sowie `german_prospects.py` wurden in `monitor_engine.py` konsolidiert. Es gibt außerdem keine versionierten `run_monitor_v*`-Ketten und keine `retail_prospects_wave*`-Dateien mehr.
+- `private_dashboard/` – privates Control Center und ntfy-Relay
+- `catalog_audit.py` – manueller Audit des versionierten Datenbestands
+- `test_product_catalog.py` / `test_monitor_structure.py` – Struktur- und Katalogtests
 
 ## Shop hinzufügen
 
-Neue Händler werden ausschließlich als Datenblock in `retailer_catalog.py` ergänzt. Runtime- oder Discovery-Code muss dafür nur geändert werden, wenn der Shop tatsächlich eine neue technische Strategie benötigt.
+Neue Händler werden primär als Datenblock in `retailer_catalog.py` ergänzt. Runtime-Code wird nur geändert, wenn ein Shop technisch tatsächlich eine neue, weiterhin direkte Strategie benötigt.
 
 Ein Händler sollte möglichst:
 
@@ -48,12 +79,4 @@ Ein Händler sollte möglichst:
 2. eine klare Englisch-Kennzeichnung oder EN-Kategorie besitzen,
 3. einen öffentlich erreichbaren Online-Katalog haben.
 
-Erreichbare Shops ohne aktuelles UPC-/ETB-Listing gelten nicht als defekt. Tatsächlich geblockte oder instabile Quellen können über `DEGRADED_PROSPECT_IDS` getrennt behandelt werden.
-
-## Pokémon 30th Control Center
-
-Nach jedem GitHub-Actions-Lauf wird das Artefakt **`pokemon-30th-control-center`** erzeugt. Es enthält einen lokalen Dashboard-Snapshot sowie den aktuellen `status.json`- und `monitor_health.json`-Stand.
-
-## URL-Hygiene
-
-Der Monitor normalisiert Produkt-URLs und Shopify-Collection-Pfade, entfernt Such-/Trackingparameter und führt identische Listings zusammen. Dadurch entstehen keine mehrfachen Statuszeilen für dasselbe Produkt.
+Ein erreichbarer Shop ohne aktuelles 30th-UPC-/ETB-Listing ist kein Fehler.
