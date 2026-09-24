@@ -1,3 +1,2 @@
 requests>=2.34,<3
 beautifulsoup4>=4.15,<5
-# temporary structured-source probe trigger
