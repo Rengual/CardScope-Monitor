@@ -1,7 +1,5 @@
 import os
-import threading
 import time
-from pathlib import Path
 
 import requests
 from flask import jsonify, request
@@ -10,8 +8,6 @@ from app import app, _machine_claims
 
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 NTFY_ATTEMPTS = 3
-DATA_DIR = Path(os.environ.get("CONTROL_CENTER_DATA_DIR", "/tmp/pokemon-30th-control-center"))
-TEST_MARKER = DATA_DIR / "ntfy_relay_test_v1.done"
 
 
 def _send_ntfy(title, message, click_url=""):
@@ -68,25 +64,3 @@ def notify():
         return jsonify(_send_ntfy(title, message, click_url))
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 502
-
-
-def _startup_delivery_test():
-    if TEST_MARKER.exists():
-        return
-    try:
-        result = _send_ntfy(
-            "Pokemon 30th Monitor - TEST",
-            "Test: Control Center erreicht dein ntfy Topic restocktcgmaster90.",
-        )
-        TEST_MARKER.parent.mkdir(parents=True, exist_ok=True)
-        TEST_MARKER.write_text(str(result.get("event_id") or "ok"), encoding="utf-8")
-        print(f"NTFY STARTUP TEST: success event_id={result.get('event_id') or '-'}", flush=True)
-    except Exception as exc:
-        print(f"NTFY STARTUP TEST: failed | {exc}", flush=True)
-
-
-# Diagnostic is non-blocking and runs only until one delivery succeeds. The
-# marker lives on the persistent control-center volume. Once Railway outbound
-# IPv6 is enabled, requests may use IPv6 naturally instead of being forced to
-# the currently timing-out IPv4 path.
-threading.Thread(target=_startup_delivery_test, name="ntfy-startup-test", daemon=True).start()
