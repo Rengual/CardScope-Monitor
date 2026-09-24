@@ -1,17 +1,12 @@
 import os
-import socket
 import threading
 import time
 from pathlib import Path
 
 import requests
-import urllib3.util.connection as urllib3_connection
 from flask import jsonify, request
 
 from app import app, _machine_claims
-
-# This service has outbound IPv6 disabled. Keep the relay on IPv4.
-urllib3_connection.allowed_gai_family = lambda: socket.AF_INET
 
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 NTFY_ATTEMPTS = 3
@@ -91,5 +86,7 @@ def _startup_delivery_test():
 
 
 # Diagnostic is non-blocking and runs only until one delivery succeeds. The
-# marker lives on the persistent control-center volume.
+# marker lives on the persistent control-center volume. Once Railway outbound
+# IPv6 is enabled, requests may use IPv6 naturally instead of being forced to
+# the currently timing-out IPv4 path.
 threading.Thread(target=_startup_delivery_test, name="ntfy-startup-test", daemon=True).start()
