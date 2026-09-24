@@ -33,6 +33,7 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
+NTFY_DIAG_ID = "2026-09-24-delivery-v2"
 
 
 def _set_run_lock(token):
@@ -88,6 +89,56 @@ def publish_state():
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
 
 
+def run_ntfy_delivery_diagnostic_once():
+    """Post one real test event and verify that ntfy itself stores it."""
+    try:
+        status = json.loads(Path("status.json").read_text(encoding="utf-8"))
+    except Exception:
+        status = {}
+    if status.get("_ntfy_diag_id") == NTFY_DIAG_ID:
+        return
+
+    message = f"NTFY DELIVERY TEST {int(time.time())}"
+    post = requests.post(
+        f"https://ntfy.sh/{NTFY_TOPIC}",
+        data=message.encode("utf-8"),
+        headers={"Title": "Pokemon 30th Monitor - DELIVERY TEST", "Priority": "urgent"},
+        timeout=(5, 15),
+    )
+    post.raise_for_status()
+    try:
+        accepted = post.json()
+    except Exception:
+        accepted = {}
+    event_id = str(accepted.get("id") or "")
+
+    poll = requests.get(
+        f"https://ntfy.sh/{NTFY_TOPIC}/json",
+        params={"poll": "1", "since": "10m"},
+        timeout=(5, 15),
+    )
+    poll.raise_for_status()
+    found = False
+    for line in poll.text.splitlines():
+        try:
+            event = json.loads(line)
+        except Exception:
+            continue
+        if (event_id and str(event.get("id") or "") == event_id) or event.get("message") == message:
+            found = True
+            break
+
+    topic_fingerprint = hashlib.sha256(NTFY_TOPIC.encode()).hexdigest()[:12]
+    print(
+        f"NTFY DIAG: post={post.status_code} event_id={event_id or '-'} "
+        f"poll={poll.status_code} stored={found} topic_fp={topic_fingerprint}",
+        flush=True,
+    )
+    if found:
+        status["_ntfy_diag_id"] = NTFY_DIAG_ID
+        Path("status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def main():
     token = uuid.uuid4().hex
     if not acquire_run_lock(token):
@@ -104,6 +155,7 @@ def main():
 
     try:
         load_remote_state()
+        run_ntfy_delivery_diagnostic_once()
         import monitor
         monitor.main()
         publish_state()
