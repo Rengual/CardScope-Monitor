@@ -8,9 +8,7 @@ from datetime import timedelta
 from functools import wraps
 from pathlib import Path
 
-import jwt
 from flask import Flask, Response, jsonify, redirect, request, send_file, session
-from jwt import PyJWKClient
 
 APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("CONTROL_CENTER_DATA_DIR", "/tmp/pokemon-30th-control-center"))
@@ -21,15 +19,12 @@ UI_FILE = DATA_DIR / "index.html"
 MONITOR_LOCK_FILE = DATA_DIR / "monitor_run_lock.json"
 MONITOR_LOCK_GUARD = threading.Lock()
 
-OIDC_ISSUER = "https://token.actions.githubusercontent.com"
-OIDC_AUDIENCE = "pokemon-30th-control-center"
-ALLOWED_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "Rengual/Cardsrfun-monitor")
-JWKS = PyJWKClient("https://token.actions.githubusercontent.com/.well-known/jwks")
-
 AUTH_SECRET = os.environ.get("CC_PASSWORD", "")
 if not AUTH_SECRET:
     raise RuntimeError("CC_PASSWORD must be configured")
 MONITOR_SYNC_SECRET = os.environ.get("MONITOR_SYNC_SECRET", "").strip()
+if not MONITOR_SYNC_SECRET:
+    raise RuntimeError("MONITOR_SYNC_SECRET must be configured")
 
 MAGIC_TOKEN = hashlib.sha256(("pokemon-30th-magic:" + AUTH_SECRET).encode("utf-8")).hexdigest()
 SESSION_SECRET = hashlib.sha256(("pokemon-30th-session:" + AUTH_SECRET).encode("utf-8")).hexdigest()
@@ -148,23 +143,6 @@ def login_required(fn):
     return wrapped
 
 
-def _verify_github_oidc(token):
-    signing_key = JWKS.get_signing_key_from_jwt(token).key
-    claims = jwt.decode(
-        token,
-        signing_key,
-        algorithms=["RS256"],
-        audience=OIDC_AUDIENCE,
-        issuer=OIDC_ISSUER,
-        options={"require": ["exp", "iat", "iss", "aud", "repository", "ref"]},
-    )
-    if claims.get("repository") != ALLOWED_REPOSITORY:
-        raise ValueError("repository not allowed")
-    if claims.get("ref") != "refs/heads/main":
-        raise ValueError("ref not allowed")
-    return claims
-
-
 def _bearer_token():
     header = request.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
@@ -176,9 +154,9 @@ def _machine_claims():
     token = _bearer_token()
     if not token:
         raise PermissionError("missing bearer token")
-    if MONITOR_SYNC_SECRET and hmac.compare_digest(token, MONITOR_SYNC_SECRET):
-        return {"repository": "railway-monitor", "run_id": "railway"}
-    return _verify_github_oidc(token)
+    if not hmac.compare_digest(token, MONITOR_SYNC_SECRET):
+        raise ValueError("invalid machine token")
+    return {"repository": "railway-monitor", "run_id": "railway"}
 
 
 @app.after_request
@@ -318,7 +296,7 @@ def update_snapshot():
 
     index_html = payload.get("index_html")
     if index_html is not None:
-        if not isinstance(index_html, str) or "<html" not in index_html.lower() or "</html" not in index_html.lower():
+        if not isinstance(index_html, str) or "<html" not in index_html.lower() or "</html>" not in index_html.lower():
             return jsonify({"ok": False, "error": "invalid index_html payload"}), 400
         UI_FILE.write_text(index_html, encoding="utf-8")
 
