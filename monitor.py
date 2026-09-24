@@ -222,7 +222,17 @@ def _price_from_json_ld(value):
     return ""
 
 
+def _is_unpriced_coming_soon(page_text):
+    text = str(page_text or "").lower()
+    return any(marker in text for marker in (
+        "pre-order soon", "preorder soon", "pre order soon",
+        "available soon", "coming soon", "bald erhältlich", "bald erhaltlich",
+    ))
+
+
 def _extract_price(soup, html, page_text):
+    # First accept only product-level structured price sources. These are much
+    # safer than generic visible prices elsewhere on the page.
     for attrs in (
         {"property": "product:price:amount"},
         {"property": "og:price:amount"},
@@ -239,6 +249,12 @@ def _extract_price(soup, html, page_text):
         price = _price_from_json_ld(obj)
         if price:
             return price
+
+    # A coming-soon placeholder often has price 0/no price while the same page
+    # still contains recommendations with real prices. Never borrow one of
+    # those unrelated prices for the monitored product.
+    if _is_unpriced_coming_soon(page_text):
+        return ""
 
     for key in ("priceAmount", "price"):
         match = re.search(rf'"{key}"\s*:\s*"?(\d{{1,5}}[.,]\d{{1,2}})', html, re.I)
