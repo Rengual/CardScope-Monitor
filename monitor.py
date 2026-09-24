@@ -28,7 +28,7 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 TIMEOUT = (5, 15)
-DETECTION_VERSION = 2
+DETECTION_VERSION = 3
 
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
@@ -242,13 +242,30 @@ def _primary_product_context(soup, title):
     return " ".join(parts)
 
 
+def _strong_coming_soon(text):
+    t = str(text or "").lower()
+    return any(marker in t for marker in (
+        "demnächst vorbestellbar", "demnaechst vorbestellbar",
+        "vorbestellung öffnet in kürze", "vorbestellung offnet in kurze",
+        "vorbestellung startet bald", "verkauf startet bald",
+        "pre-order starts soon", "preorder starts soon", "pre order starts soon",
+        "verwachte leverdatum",
+    ))
+
+
 def _availability(soup, title, page_text):
+    primary = _primary_product_context(soup, title).lower()
+    title_text = str(title or "").lower()
+    page = str(page_text or "").lower()
+
+    # Explicit future-sale wording is more authoritative than storefront
+    # schema that often reports SoldOut until a scheduled preorder opens.
+    if _strong_coming_soon(f"{primary} {page}"):
+        return "COMING_SOON"
+
     schema_state = _schema_availability(soup)
     if schema_state:
         return schema_state
-
-    primary = _primary_product_context(soup, title).lower()
-    title_text = str(title or "").lower()
 
     preorder = ("pre-order", "preorder", "pre order", "vorbestell", "preventa", "précommande")
     coming = (
@@ -281,11 +298,10 @@ def _availability(soup, title, page_text):
     if primary_out:
         return "OUT_OF_STOCK"
 
-    t = str(page_text or "").lower()
-    has_pre = any(marker in t for marker in preorder)
-    has_out = any(marker in t for marker in out)
-    has_buy = any(marker in t for marker in buy)
-    has_coming = any(marker in t for marker in coming)
+    has_pre = any(marker in page for marker in preorder)
+    has_out = any(marker in page for marker in out)
+    has_buy = any(marker in page for marker in buy)
+    has_coming = any(marker in page for marker in coming)
     if has_coming and not (has_buy or has_out):
         return "COMING_SOON"
     if has_pre and not has_out:
@@ -370,10 +386,18 @@ def _offer_data_from_json_ld(value):
 
 def _is_unpriced_coming_soon(text):
     text = str(text or "").lower()
-    return any(marker in text for marker in (
+    return _strong_coming_soon(text) or any(marker in text for marker in (
         "pre-order soon", "preorder soon", "pre order soon",
         "available soon", "coming soon", "bald erhältlich", "bald erhaltlich",
         "demnächst", "demnaechst",
+    ))
+
+
+def _price_is_pending(text):
+    t = str(text or "").lower()
+    return any(marker in t for marker in (
+        "preis folgt", "price follows", "price to follow", "prijs volgt",
+        "price tba", "preis tba", "price: tba", "preis: tba",
     ))
 
 
@@ -421,7 +445,7 @@ def _extract_price(soup, html, page_text, primary_text):
         if price:
             return price, structured_currency or currency
 
-    if _is_unpriced_coming_soon(primary_text):
+    if _is_unpriced_coming_soon(primary_text) or _price_is_pending(f"{primary_text} {page_text}"):
         return "", currency
 
     for key in ("priceAmount", "price"):
@@ -461,6 +485,34 @@ def _extract_price(soup, html, page_text, primary_text):
     return "", currency
 
 
+def _detect_case_quantity(title, primary_text, page_text):
+    title_text = str(title or "").lower()
+    if not re.search(r"\b(?:sealed\s+)?case\b|\bkarton\b|\bmaster case\b", title_text, re.I):
+        return 0
+
+    # Some retailers put the case count in the title (e.g. "10 Stück").
+    for pattern in (
+        r"\b(\d{1,3})\s*(?:stück|stuck|stueck|pcs?|units?)\b",
+        r"\b(\d{1,3})\s*x\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
+        r"\b(\d{1,3})\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
+    ):
+        match = re.search(pattern, title_text, re.I)
+        if match:
+            return max(1, int(match.group(1)))
+
+    # On case detail pages the count is commonly disclosed in product content,
+    # e.g. "Inhalt: 10x ETBs" or "10 Elite Trainer Boxes".
+    detail = f"{primary_text} {page_text}".lower()
+    for pattern in (
+        r"\b(\d{1,3})\s*x\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
+        r"\b(\d{1,3})\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
+    ):
+        match = re.search(pattern, detail, re.I)
+        if match:
+            return max(1, int(match.group(1)))
+    return 0
+
+
 def inspect_product(shop, url, link_title):
     response, elapsed_ms = fetch(url)
     soup = BeautifulSoup(response.text, "html.parser")
@@ -474,6 +526,7 @@ def inspect_product(shop, url, link_title):
     primary_text = _primary_product_context(soup, title)
     price, currency = _extract_price(soup, response.text, page_text, primary_text)
     state = _availability(soup, title, page_text)
+    case_quantity = _detect_case_quantity(title, primary_text, page_text)
     product = {
         "shop_id": shop["id"],
         "shop": shop["name"],
@@ -483,9 +536,12 @@ def inspect_product(shop, url, link_title):
         "available": state in {"IN_STOCK", "PREORDER"},
         "price": price,
         "currency": currency,
+        "price_pending": bool(not price and _price_is_pending(f"{primary_text} {page_text}")),
         "last_checked": int(time.time()),
     }
     enriched = product_catalog.enrich_product(product)
+    if enriched and case_quantity > 0 and enriched.get("packaging") == "CASE":
+        enriched["pack_quantity"] = case_quantity
     return enriched, elapsed_ms
 
 
@@ -628,9 +684,20 @@ def main():
                 if isinstance(product, dict) and product.get("shop_id") == shop["id"]:
                     new_products[url] = product
 
+    pack_quantity_hints = {
+        url: int(product.get("pack_quantity", 0) or 0)
+        for url, product in new_products.items()
+        if isinstance(product, dict) and int(product.get("pack_quantity", 0) or 0) > 0
+    }
+
     status["shops"] = new_shops
     status["products"] = new_products
     enriched, _ = product_catalog.enrich_status(status)
+    for url, quantity in pack_quantity_hints.items():
+        product = enriched.get("products", {}).get(url)
+        if isinstance(product, dict) and product.get("packaging") == "CASE":
+            product["pack_quantity"] = quantity
+
     enriched["detection_version"] = DETECTION_VERSION
     if old_detection_version == DETECTION_VERSION:
         notify_changes(old_products, enriched.get("products", {}))
@@ -651,6 +718,14 @@ def main():
         if isinstance(product, dict)
     )
     priced = sum(1 for product in products.values() if isinstance(product, dict) and product.get("price"))
+    pending_prices = sum(
+        1 for product in products.values()
+        if isinstance(product, dict) and not product.get("price") and product.get("price_pending")
+    )
+    unexpected_unpriced = sum(
+        1 for product in products.values()
+        if isinstance(product, dict) and not product.get("price") and not product.get("price_pending")
+    )
     currency_counts = Counter(
         str(product.get("currency") or "UNKNOWN")
         for product in products.values()
@@ -660,6 +735,8 @@ def main():
         "listings": len(products),
         "states": dict(sorted(state_counts.items())),
         "priced": priced,
+        "price_pending": pending_prices,
+        "unexpected_without_price": unexpected_unpriced,
         "without_price": len(products) - priced,
         "currencies": dict(sorted(currency_counts.items())),
     }
@@ -681,6 +758,7 @@ def main():
     HEALTH_FILE.write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
         f"QUALITÄT: states={dict(state_counts)} | Preise={priced}/{len(products)} | "
+        f"Preis offen={pending_prices} | unerwartet ohne Preis={unexpected_unpriced} | "
         f"Währungen={dict(currency_counts)}",
         flush=True,
     )
