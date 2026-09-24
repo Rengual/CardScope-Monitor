@@ -34,7 +34,7 @@ DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
     "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
     "kingbreaktcg": "/collections/pokemon-displays-eng",
-    "playingcards": "/pokemon-sammelkartenspiel-top-trainer-box-30-jahre-englisch.html",
+    "playingcards": "/pokemon.html?serie=1300",
     "nettoonline": "/pokemon-tcg-30th-anniversary-celebration-elite-trainer-box-englisch/p-3203254000",
     "kaufland": "/product/573179383/",
 }
