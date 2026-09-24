@@ -75,10 +75,7 @@ def load_remote_state():
     r.raise_for_status()
     payload = r.json()
     if isinstance(payload.get("status"), dict):
-        # Remove the one-shot notification test marker from the persisted state.
-        state = dict(payload["status"])
-        state.pop("_ntfy_selftest_id", None)
-        Path("status.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path("status.json").write_text(json.dumps(payload["status"], ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def publish_state():
