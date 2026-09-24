@@ -1,18 +1,14 @@
 import hashlib
 import hmac
-import ipaddress
 import json
 import os
-import socket
 import threading
 import time
 from datetime import timedelta
 from functools import wraps
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
 
 import jwt
-import requests
 from flask import Flask, Response, jsonify, redirect, request, send_file, session
 from jwt import PyJWKClient
 
@@ -29,16 +25,6 @@ OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 OIDC_AUDIENCE = "pokemon-30th-control-center"
 ALLOWED_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "Rengual/Cardsrfun-monitor")
 JWKS = PyJWKClient("https://token.actions.githubusercontent.com/.well-known/jwks")
-
-RETAIL_RELAY_MAX_BYTES = 2_000_000
-RETAIL_RELAY_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
-    "Sec-Fetch-Dest": "document",
-    "Sec-Fetch-Mode": "navigate",
-    "Upgrade-Insecure-Requests": "1",
-}
 
 AUTH_SECRET = os.environ.get("CC_PASSWORD", "")
 if not AUTH_SECRET:
@@ -80,7 +66,7 @@ def _status():
 def _derive_health(status):
     shops = status.get("shops", {}) if isinstance(status, dict) else {}
     failed = []
-    watch = []
+    blocked = []
     ok = 0
     latest = 0
     for shop_id, item in shops.items():
@@ -88,10 +74,12 @@ def _derive_health(status):
         latest = max(latest, int(item.get("last_success") or 0), int(item.get("last_failure") or 0))
         if item.get("ok") is True:
             ok += 1
-        elif item.get("watch_only") is True:
-            watch.append({
+        elif item.get("external_blocked") is True:
+            blocked.append({
                 "id": shop_id,
                 "name": item.get("name", shop_id),
+                "reason": item.get("block_reason", "BLOCKED_BY_RETAILER"),
+                "http_status": item.get("block_http_status"),
                 "error": item.get("last_error", "extern blockiert"),
             })
         else:
@@ -100,22 +88,27 @@ def _derive_health(status):
                 "name": item.get("name", shop_id),
                 "error": item.get("last_error", "kein erfolgreicher Status"),
             })
-    total = ok + len(failed)
+    total = len(shops)
     ratio = ok / total if total else 1.0
-    health = "OK" if total and ok == total else ("FAILED" if not total or ratio < 0.5 else "DEGRADED")
+    if not total:
+        health = "FAILED"
+    elif blocked or failed:
+        health = "DEGRADED" if ratio >= 0.5 else "FAILED"
+    else:
+        health = "OK"
     return {
         "health": health,
         "mode": "private-control-center",
         "total_shops": total,
         "successful_shops": ok,
+        "blocked_shops": len(blocked),
         "failed_shops": len(failed),
-        "watch_shops": len(watch),
-        "tracked_shops": len(shops),
+        "tracked_shops": total,
         "success_ratio": round(ratio, 4),
         "products": len(status.get("products", {})) if isinstance(status, dict) else 0,
         "catalog_products": len(status.get("catalog", {})) if isinstance(status, dict) else 0,
+        "blocked": blocked,
         "failed": failed,
-        "watch": watch,
         "latest_shop_timestamp": latest,
     }
 
@@ -216,72 +209,6 @@ def magic_login(token):
 def logout():
     session.clear()
     return Response("Abgemeldet", 200)
-
-
-def _public_relay_host(hostname):
-    host = str(hostname or "").strip().rstrip(".").lower()
-    if not host or host == "localhost" or host.endswith(".local"):
-        return False
-    try:
-        infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-        addresses = {item[4][0] for item in infos if item and item[4]}
-        if not addresses:
-            return False
-        return all(ipaddress.ip_address(address).is_global for address in addresses)
-    except Exception:
-        return False
-
-
-def _valid_relay_url(url):
-    parsed = urlparse(str(url or ""))
-    if parsed.scheme != "https" or parsed.username or parsed.password:
-        return False
-    if parsed.port not in (None, 443):
-        return False
-    return _public_relay_host(parsed.hostname)
-
-
-@app.post("/api/retailer-fetch")
-def retailer_fetch():
-    try:
-        claims = _machine_claims()
-    except PermissionError as exc:
-        return jsonify({"ok": False, "error": str(exc)}), 401
-    except Exception as exc:
-        return jsonify({"ok": False, "error": f"invalid machine token: {exc}"}), 403
-
-    payload = request.get_json(silent=True) or {}
-    target = str(payload.get("url") or "").strip()
-    if not _valid_relay_url(target):
-        return jsonify({"ok": False, "error": "retailer URL not allowed"}), 400
-
-    session_http = requests.Session()
-    session_http.headers.update(RETAIL_RELAY_HEADERS)
-    current = target
-    try:
-        for _ in range(5):
-            upstream = session_http.get(current, timeout=(5, 15), allow_redirects=False)
-            if 300 <= upstream.status_code < 400 and upstream.headers.get("Location"):
-                next_url = urljoin(current, upstream.headers["Location"])
-                if not _valid_relay_url(next_url):
-                    return jsonify({"ok": False, "error": "redirect target not allowed"}), 502
-                current = next_url
-                continue
-            if upstream.status_code >= 400:
-                return jsonify({"ok": False, "error": "upstream blocked", "status": upstream.status_code}), 502
-            body = upstream.content
-            if not body:
-                return jsonify({"ok": False, "error": "empty upstream response"}), 502
-            if len(body) > RETAIL_RELAY_MAX_BYTES:
-                return jsonify({"ok": False, "error": "upstream response too large"}), 502
-            response = Response(body, status=200, content_type=upstream.headers.get("Content-Type", "text/html"))
-            response.headers["X-Relay-Upstream-Status"] = str(upstream.status_code)
-            response.headers["X-Relay-Final-Host"] = urlparse(current).hostname or ""
-            response.headers["X-Relay-Repository"] = claims.get("repository", "")
-            return response
-        return jsonify({"ok": False, "error": "too many upstream redirects"}), 502
-    except requests.RequestException as exc:
-        return jsonify({"ok": False, "error": f"upstream request failed: {exc}"}), 502
 
 
 def _read_monitor_lock():
@@ -391,7 +318,7 @@ def update_snapshot():
 
     index_html = payload.get("index_html")
     if index_html is not None:
-        if not isinstance(index_html, str) or "<html" not in index_html.lower() or "</html>" not in index_html.lower():
+        if not isinstance(index_html, str) or "<html" not in index_html.lower() or "</html" not in index_html.lower():
             return jsonify({"ok": False, "error": "invalid index_html payload"}), 400
         UI_FILE.write_text(index_html, encoding="utf-8")
 
