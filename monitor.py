@@ -43,7 +43,7 @@ DISCOVERY_OVERRIDES = {
 # not usable/reachable for normal customers or Railway, does not sell relevant
 # Pokémon TCG products, or is not an approved purchase source for this monitor.
 # Keep this explicit so old catalog data cannot silently re-activate the shop.
-INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt", "lootcave"}
+INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt", "lootcave", "spielwarenkroemer"}
 
 
 def _all_shops():
