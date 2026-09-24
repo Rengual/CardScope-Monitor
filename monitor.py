@@ -35,10 +35,14 @@ DISCOVERY_OVERRIDES = {
     "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
     "kingbreaktcg": "/collections/pokemon-displays-eng",
     "playingcards": "/pokemon-sammelkartenspiel-top-trainer-box-30-jahre-englisch.html",
-    "cherrytcg": "/collections/all",
     "nettoonline": "/pokemon-tcg-30th-anniversary-celebration-elite-trainer-box-englisch/p-3203254000",
     "kaufland": "/product/573179383/",
 }
+
+# Shops deliberately removed from the active monitor because the storefront is
+# not usable/reachable for normal customers or Railway. Keep this explicit so
+# old catalog data cannot silently re-activate the shop.
+INACTIVE_SHOP_IDS = {"cherrytcg"}
 
 
 def _all_shops():
@@ -46,6 +50,8 @@ def _all_shops():
     for source in (CORE_SHOPS, ALL_PROSPECTS):
         for raw in source:
             shop = dict(raw)
+            if shop.get("id") in INACTIVE_SHOP_IDS:
+                continue
             if shop["id"] in DISCOVERY_OVERRIDES:
                 shop["discovery"] = DISCOVERY_OVERRIDES[shop["id"]]
             # Baseline means exactly one configured discovery URL per shop.
