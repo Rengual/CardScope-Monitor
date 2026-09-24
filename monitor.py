@@ -40,9 +40,10 @@ DISCOVERY_OVERRIDES = {
 }
 
 # Shops deliberately removed from the active monitor because the storefront is
-# not usable/reachable for normal customers or Railway. Keep this explicit so
-# old catalog data cannot silently re-activate the shop.
-INACTIVE_SHOP_IDS = {"cherrytcg", "evocards"}
+# not usable/reachable for normal customers or Railway, or does not sell
+# relevant Pokémon TCG products. Keep this explicit so old catalog data cannot
+# silently re-activate the shop.
+INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt"}
 
 
 def _all_shops():
@@ -222,8 +223,6 @@ def _price_from_json_ld(value):
 
 
 def _extract_price(soup, html, page_text):
-    # Structured product-price metadata is the most reliable source and was
-    # used by the pre-baseline monitor as well.
     for attrs in (
         {"property": "product:price:amount"},
         {"property": "og:price:amount"},
@@ -241,8 +240,6 @@ def _extract_price(soup, html, page_text):
         if price:
             return price
 
-    # Common storefront JSON. Restrict this fallback to decimal values so a
-    # Shopify minor-unit value such as 12999 is not misread as €12,999.
     for key in ("priceAmount", "price"):
         match = re.search(rf'"{key}"\s*:\s*"?(\d{{1,5}}[.,]\d{{1,2}})', html, re.I)
         if match:
@@ -250,8 +247,6 @@ def _extract_price(soup, html, page_text):
             if price:
                 return price
 
-    # Last resort: a visible EUR amount. Prefer price-looking elements before
-    # considering the complete product text.
     for node in soup.find_all(attrs={"class": re.compile(r"price|preis|amount", re.I)}, limit=30):
         text = node.get_text(" ", strip=True)
         match = re.search(r"(?:€|EUR)\s*([0-9]{1,5}[.,][0-9]{1,2})|([0-9]{1,5}[.,][0-9]{1,2})\s*(?:€|EUR)", text, re.I)
@@ -299,8 +294,6 @@ def process_shop(shop, old_shop, known_urls):
     detail_ms = 0
     try:
         links, http_status, discovery_ms, final_url = discover(shop)
-        # Previously known target URLs remain observable, but they do not act as
-        # alternate discovery endpoints.
         for url in known_urls:
             if urlparse(url).netloc.lower().removeprefix("www.") == urlparse(shop["base"]).netloc.lower().removeprefix("www."):
                 links.setdefault(_clean_url(url), "")
@@ -355,7 +348,6 @@ def main():
         products, shop_status = process_shop(shop, old_shops.get(shop["id"], {}), known)
         new_shops[shop["id"]] = shop_status
         if shop_status.get("ok"):
-            # Replace this shop's old records only after a successful direct run.
             new_products.update(products)
         else:
             for url, product in old_products.items():
