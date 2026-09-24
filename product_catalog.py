@@ -4,7 +4,7 @@ from collections import Counter
 from copy import deepcopy
 from urllib.parse import urlsplit, urlunsplit
 
-CATALOG_VERSION = 6
+CATALOG_VERSION = 7
 SET_ID = "pokemon-tcg-30th-celebration"
 SET_NAME = "Pokémon TCG: 30th Celebration"
 
@@ -34,10 +34,10 @@ OFFICIAL_PRODUCTS = (
         "id": "ULTRA_PREMIUM_COLLECTION",
         "name": "Ultra-Premium Collection—Day & Night",
         "patterns": (
-            r"\bultra[ -]?premium[ -]?(?:collection|kollektionen?)\b",
+            r"\bultra[ -]?premium[ -]?(?:collection|kollektion(?:en)?)\b",
             r"\bupc\b",
-            r"\bpremium[ -]?(?:collection|kollektionen?)\b.*\b(?:day|night|tag|nacht)\b",
-            r"\b(?:day|night|tag|nacht)\b.*\bpremium[ -]?(?:collection|kollektionen?)\b",
+            r"\bpremium[ -]?(?:collection|kollektion(?:en)?)\b.*\b(?:day|night|tag|nacht)\b",
+            r"\b(?:day|night|tag|nacht)\b.*\bpremium[ -]?(?:collection|kollektion(?:en)?)\b",
         ),
     },
 )
@@ -458,5 +458,5 @@ def enrich_status(status):
         "canonical_products": len(status["catalog"]),
         "rejected_products": len(rejected),
     }
-    status["version"] = max(int(status.get("version", 0) or 0), 6)
+    status["version"] = max(int(status.get("version", 0) or 0), 7)
     return status, rejected
