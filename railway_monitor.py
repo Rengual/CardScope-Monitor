@@ -7,17 +7,11 @@ baseline without fallback workers or retry chains.
 import hashlib
 import json
 import os
-import socket
 import threading
 import uuid
 from pathlib import Path
 
 import requests
-import urllib3.util.connection as urllib3_connection
-
-# Railway outbound IPv6 is disabled for this service. Force requests onto IPv4
-# so hosts with an IPv6 DNS record cannot intermittently fail with ENETUNREACH.
-urllib3_connection.allowed_gai_family = lambda: socket.AF_INET
 
 CONTROL_CENTER_URL = os.environ.get("CONTROL_CENTER_URL", "https://private-control-center-production.up.railway.app").rstrip("/")
 SYNC_SECRET = os.environ.get("MONITOR_SYNC_SECRET", "").strip()
