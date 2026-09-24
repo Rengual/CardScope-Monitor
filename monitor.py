@@ -305,6 +305,71 @@ def send_ntfy(title, message, click_url=None):
     requests.post(f"https://ntfy.sh/{NTFY_TOPIC}", data=message.encode("utf-8"), headers=headers, timeout=10).raise_for_status()
 
 
+def _comparable_price(value):
+    text = str(value or "").strip().replace(",", ".")
+    if not text:
+        return ""
+    try:
+        return f"{float(text):.2f}"
+    except ValueError:
+        return text
+
+
+def notify_changes(old_products, current_products):
+    """Send at most one ntfy message per changed listing per run."""
+    if not NTFY_TOPIC or not isinstance(current_products, dict):
+        return
+
+    # A completely empty previous state is a bootstrap, not 100+ new alerts.
+    allow_new_listing_alerts = bool(old_products)
+    sent = 0
+
+    for url, product in current_products.items():
+        if not isinstance(product, dict):
+            continue
+        old = old_products.get(url) if isinstance(old_products, dict) else None
+        changes = []
+        new_price = _comparable_price(product.get("price"))
+        new_state = str(product.get("state") or "UNKNOWN")
+
+        if not isinstance(old, dict):
+            if not allow_new_listing_alerts:
+                continue
+            changes.append("Neues Listing")
+        else:
+            old_price = _comparable_price(old.get("price"))
+            old_state = str(old.get("state") or "UNKNOWN")
+
+            if new_price and new_price != old_price:
+                if old_price:
+                    changes.append(f"Preis: {old_price} EUR -> {new_price} EUR")
+                else:
+                    changes.append(f"Preis entdeckt: {new_price} EUR")
+
+            if new_state in {"IN_STOCK", "PREORDER"} and new_state != old_state:
+                label = "Jetzt verfügbar" if new_state == "IN_STOCK" else "Jetzt vorbestellbar"
+                changes.append(label)
+
+        if not changes:
+            continue
+
+        shop = str(product.get("shop") or product.get("shop_id") or "Shop")
+        product_title = str(product.get("title") or "Pokémon 30th Produkt")
+        details = " | ".join(changes)
+        message = f"{shop}\n{product_title}\n{details}"
+        if new_price and not any(change.startswith("Preis") for change in changes):
+            message += f"\nPreis: {new_price} EUR"
+
+        try:
+            send_ntfy("Pokemon 30th Monitor", message, click_url=product.get("url") or url)
+            sent += 1
+        except Exception as exc:
+            print(f"NTFY FEHLER | {shop} | {exc}", flush=True)
+
+    if sent:
+        print(f"NTFY: {sent} Benachrichtigung(en) gesendet", flush=True)
+
+
 def process_shop(shop, old_shop, known_urls):
     started = time.monotonic()
     detail_ms = 0
@@ -373,6 +438,7 @@ def main():
     status["shops"] = new_shops
     status["products"] = new_products
     enriched, _ = product_catalog.enrich_status(status)
+    notify_changes(old_products, enriched.get("products", {}))
     save_status(enriched)
 
     ok = sum(1 for s in new_shops.values() if s.get("ok"))
