@@ -1,8 +1,8 @@
 """Railway wrapper for the clean baseline monitor.
 
-Keeps only state synchronization and a short-lived renewable run lock. If a
-Railway container is interrupted, the lock now expires within a few minutes
-instead of blocking later cron/manual runs for a long time.
+Keeps only state synchronization, reliable notification delivery, and a short-
+lived renewable run lock. Shop monitoring itself stays in the clean sequential
+baseline without fallback workers or retry chains.
 """
 import hashlib
 import json
@@ -33,9 +33,7 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
-NTFY_TEST_ID = "2026-09-24-restocktcgmaster90-v2"
-NTFY_RETRY_ATTEMPTS = 4
-NTFY_RETRY_DELAY_SECONDS = 2
+NTFY_TEST_ID = "2026-09-24-control-center-relay-v1"
 
 
 def _set_run_lock(token):
@@ -67,8 +65,12 @@ def keep_run_lock_alive(token, stop_event):
 
 def release_run_lock(token):
     try:
-        requests.post(f"{CONTROL_CENTER_URL}/api/monitor-lock/release", headers=AUTH_HEADERS,
-                      json={"token": token}, timeout=(5, 15)).raise_for_status()
+        requests.post(
+            f"{CONTROL_CENTER_URL}/api/monitor-lock/release",
+            headers=AUTH_HEADERS,
+            json={"token": token},
+            timeout=(5, 15),
+        ).raise_for_status()
     except Exception as exc:
         print(f"Monitor-Lock konnte nicht freigegeben werden: {exc}", flush=True)
 
@@ -96,8 +98,12 @@ def load_remote_state():
 def publish_state():
     status = _read_status_file()
     health = json.loads(Path("monitor_health.json").read_text(encoding="utf-8"))
-    r = requests.post(f"{CONTROL_CENTER_URL}/api/update", headers=AUTH_HEADERS,
-                      json={"status": status, "health": health}, timeout=(5, 30))
+    r = requests.post(
+        f"{CONTROL_CENTER_URL}/api/update",
+        headers=AUTH_HEADERS,
+        json={"status": status, "health": health},
+        timeout=(5, 30),
+    )
     r.raise_for_status()
     payload = r.json()
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
@@ -116,51 +122,48 @@ def _notification_key(item):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def _send_via_control_center(title, message, click_url=None):
+    """Use the existing authenticated control-center connection as ntfy relay."""
+    r = requests.post(
+        f"{CONTROL_CENTER_URL}/api/notify",
+        headers=AUTH_HEADERS,
+        json={"title": title, "message": message, "click_url": click_url or ""},
+        timeout=(5, 45),
+    )
+    r.raise_for_status()
+    payload = r.json()
+    if payload.get("ok") is not True:
+        raise RuntimeError(payload.get("error") or "ntfy relay rejected notification")
+    return payload
+
+
 def install_reliable_ntfy(monitor_module):
-    """Retry transient ntfy failures and persist real alerts that still fail."""
-    original_send = monitor_module.send_ntfy
+    """Queue real alerts if the relay is unavailable and retry next cron run."""
     status = _read_status_file()
     existing = status.get("_ntfy_pending", [])
     pending = [item for item in existing if isinstance(item, dict)] if isinstance(existing, list) else []
 
-    def send_with_retry(title, message, click_url=None, queue_on_failure=True):
-        last_error = None
-        for attempt in range(1, NTFY_RETRY_ATTEMPTS + 1):
-            try:
-                result = original_send(title, message, click_url=click_url)
-                if attempt > 1:
-                    print(f"NTFY: Versand im Versuch {attempt} erfolgreich", flush=True)
-                return result
-            except Exception as exc:
-                last_error = exc
-                print(f"NTFY Versuch {attempt}/{NTFY_RETRY_ATTEMPTS} fehlgeschlagen | {exc}", flush=True)
-                if attempt < NTFY_RETRY_ATTEMPTS:
-                    time.sleep(NTFY_RETRY_DELAY_SECONDS)
-
-        if queue_on_failure:
-            pending.append({"title": title, "message": message, "click_url": click_url or ""})
-        raise last_error or RuntimeError("ntfy delivery failed")
-
-    # First retry any real notification that survived a previous run.
     previous = list(pending)
     pending.clear()
     for item in previous:
         try:
-            send_with_retry(
+            _send_via_control_center(
                 str(item.get("title") or "Pokemon 30th Monitor"),
                 str(item.get("message") or ""),
                 click_url=item.get("click_url") or None,
-                queue_on_failure=False,
             )
             print("NTFY: ausstehende Benachrichtigung nachgeliefert", flush=True)
-        except Exception:
+        except Exception as exc:
             pending.append(item)
+            print(f"NTFY: Nachlieferung noch nicht möglich | {exc}", flush=True)
 
     def reliable_send(title, message, click_url=None):
-        # Test messages are retried next cron via their marker, not added to the
-        # persistent real-alert queue.
-        is_test = "TEST" in str(title).upper()
-        return send_with_retry(title, message, click_url=click_url, queue_on_failure=not is_test)
+        try:
+            return _send_via_control_center(title, message, click_url=click_url)
+        except Exception:
+            if "TEST" not in str(title).upper():
+                pending.append({"title": title, "message": message, "click_url": click_url or ""})
+            raise
 
     monitor_module.send_ntfy = reliable_send
     return pending
@@ -187,9 +190,9 @@ def run_ntfy_test_once(monitor_module):
         return
 
     try:
-        monitor_module.send_ntfy(
+        result = monitor_module.send_ntfy(
             "Pokemon 30th Monitor - TEST",
-            "Test: Railway sendet jetzt an dein abonniertes Topic restocktcgmaster90.",
+            "Test: Benachrichtigungsweg Monitor -> Control Center -> ntfy funktioniert.",
         )
     except Exception as exc:
         print(f"NTFY TEST noch nicht zugestellt | {exc}", flush=True)
@@ -198,7 +201,7 @@ def run_ntfy_test_once(monitor_module):
     status = _read_status_file()
     status["_ntfy_test_id"] = NTFY_TEST_ID
     _write_status_file(status)
-    print("NTFY TEST: an restocktcgmaster90 gesendet", flush=True)
+    print(f"NTFY TEST: Relay erfolgreich | event_id={result.get('event_id') or '-'}", flush=True)
 
 
 def main():
@@ -225,7 +228,6 @@ def main():
         persist_ntfy_pending(pending)
         publish_state()
     finally:
-        # Never let an ntfy outage crash the monitor or lose a queued real alert.
         try:
             if pending:
                 persist_ntfy_pending(pending)
