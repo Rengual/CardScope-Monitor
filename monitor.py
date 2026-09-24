@@ -28,6 +28,7 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 TIMEOUT = (5, 15)
+DETECTION_VERSION = 2
 
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
@@ -472,12 +473,14 @@ def inspect_product(shop, url, link_title):
         return None, elapsed_ms
     primary_text = _primary_product_context(soup, title)
     price, currency = _extract_price(soup, response.text, page_text, primary_text)
+    state = _availability(soup, title, page_text)
     product = {
         "shop_id": shop["id"],
         "shop": shop["name"],
         "title": title or link_title or url,
         "url": _clean_url(url),
-        "state": _availability(soup, title, page_text),
+        "state": state,
+        "available": state in {"IN_STOCK", "PREORDER"},
         "price": price,
         "currency": currency,
         "last_checked": int(time.time()),
@@ -606,6 +609,7 @@ def main():
     status = load_status()
     old_products = status.get("products", {}) if isinstance(status.get("products"), dict) else {}
     old_shops = status.get("shops", {}) if isinstance(status.get("shops"), dict) else {}
+    old_detection_version = int(status.get("detection_version", 0) or 0)
     new_products = {}
     new_shops = {}
 
@@ -627,7 +631,15 @@ def main():
     status["shops"] = new_shops
     status["products"] = new_products
     enriched, _ = product_catalog.enrich_status(status)
-    notify_changes(old_products, enriched.get("products", {}))
+    enriched["detection_version"] = DETECTION_VERSION
+    if old_detection_version == DETECTION_VERSION:
+        notify_changes(old_products, enriched.get("products", {}))
+    else:
+        print(
+            f"NTFY: Detektor-Migration {old_detection_version}->{DETECTION_VERSION}; "
+            "Status wird einmalig ohne Änderungsalarme neu baselined",
+            flush=True,
+        )
     save_status(enriched)
 
     ok = sum(1 for s in new_shops.values() if s.get("ok"))
