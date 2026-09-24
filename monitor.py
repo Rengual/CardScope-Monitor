@@ -34,9 +34,10 @@ DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
     "sealedcardzz": "/collections/pokemon-elite-trainer-boxen",
     "kingbreaktcg": "/collections/pokemon-displays-eng",
-    "playingcards": "/pokemon.html?serie=1300",
+    "playingcards": "/pokemon.html",
     "nettoonline": "/pokemon-tcg-30th-anniversary-celebration-elite-trainer-box-englisch/p-3203254000",
     "kaufland": "/product/573179383/",
+    "galaxus": "/de/s5/product/pokemon-30th-anniversary-elite-trainer-box-en-englisch-box-set-collection-sammelkarten-72348007",
     "poketcgcenter": "/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/",
 }
 
@@ -223,10 +224,6 @@ def _primary_product_context(soup, title):
             parts.append(text[:12000])
         controls = selected.find_all(["button", "input"], limit=20)
     elif h1:
-        # Some storefronts use generic divs around the product. In that case,
-        # take a bounded text window immediately after the product heading and
-        # stop before recommendation sections so their stock buttons cannot
-        # contaminate the current product's availability.
         local_parts = []
         local_chars = 0
         for text_node in h1.find_all_next(string=True):
@@ -280,8 +277,6 @@ def _availability(soup, title, page_text):
     title_text = str(title or "").lower()
     page = str(page_text or "").lower()
 
-    # Explicit future-sale wording is more authoritative than storefront
-    # schema that often reports SoldOut until a scheduled preorder opens.
     if _strong_coming_soon(f"{primary} {page}"):
         return "COMING_SOON"
 
@@ -512,7 +507,6 @@ def _detect_case_quantity(title, primary_text, page_text):
     if not re.search(r"\b(?:sealed\s+)?case\b|\bkarton\b|\bmaster case\b", title_text, re.I):
         return 0
 
-    # Some retailers put the case count in the title (e.g. "10 Stück").
     for pattern in (
         r"\b(\d{1,3})\s*(?:stück|stuck|stueck|pcs?|units?)\b",
         r"\b(\d{1,3})\s*x\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
@@ -522,8 +516,6 @@ def _detect_case_quantity(title, primary_text, page_text):
         if match:
             return max(1, int(match.group(1)))
 
-    # On case detail pages the count is commonly disclosed in product content,
-    # e.g. "Inhalt: 10x ETBs" or "10 Elite Trainer Boxes".
     detail = f"{primary_text} {page_text}".lower()
     for pattern in (
         r"\b(\d{1,3})\s*x\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
@@ -587,7 +579,6 @@ def _price_label(product, price):
 
 
 def notify_changes(old_products, current_products):
-    """Send at most one ntfy message per changed listing per run."""
     if not NTFY_TOPIC or not isinstance(current_products, dict):
         return
 
