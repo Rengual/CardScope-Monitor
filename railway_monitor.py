@@ -107,6 +107,40 @@ def publish_state():
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
 
 
+def audit_listing_quality():
+    """Log only actionable listing-data anomalies from the completed full run."""
+    status = _read_status_file()
+    products = status.get("products", {}) if isinstance(status.get("products"), dict) else {}
+    issues = []
+    for url, product in products.items():
+        if not isinstance(product, dict):
+            continue
+        state = str(product.get("state") or "UNKNOWN")
+        price = str(product.get("price") or "").strip()
+        currency = str(product.get("currency") or "").strip()
+        available = bool(product.get("available"))
+        packaging = str(product.get("packaging") or "SINGLE")
+        quantity = int(product.get("pack_quantity", 1) or 0)
+        title = str(product.get("title") or "")
+        flags = []
+        if state == "UNKNOWN":
+            flags.append("state=UNKNOWN")
+        if not price:
+            flags.append("price=missing")
+        elif not currency:
+            flags.append("currency=missing")
+        if available != (state in {"IN_STOCK", "PREORDER"}):
+            flags.append("available-mismatch")
+        if packaging == "CASE" and quantity <= 0:
+            flags.append("case-quantity=unknown")
+        if flags:
+            issues.append((product.get("shop") or product.get("shop_id") or "?", flags, title, url))
+
+    print(f"DATENAUDIT: {len(issues)} auffällige Listings von {len(products)}", flush=True)
+    for shop, flags, title, url in issues:
+        print(f"DATENAUDIT | {shop} | {','.join(flags)} | {title} | {url}", flush=True)
+
+
 def _notification_key(item):
     raw = json.dumps(
         {
@@ -201,6 +235,7 @@ def main():
         import monitor
         pending = install_reliable_ntfy(monitor)
         monitor.main()
+        audit_listing_quality()
         persist_ntfy_pending(pending)
         publish_state()
     finally:
