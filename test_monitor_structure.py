@@ -8,8 +8,9 @@ import retailer_catalog
 
 
 class BaselineMonitorTests(unittest.TestCase):
-    def test_all_configured_shops_are_in_one_run(self):
-        expected = {s["id"] for s in retailer_catalog.CORE_SHOPS} | {s["id"] for s in retailer_catalog.ALL_PROSPECTS}
+    def test_all_active_configured_shops_are_in_one_run(self):
+        configured = {s["id"] for s in retailer_catalog.CORE_SHOPS} | {s["id"] for s in retailer_catalog.ALL_PROSPECTS}
+        expected = configured - monitor.INACTIVE_SHOP_IDS
         actual = {s["id"] for s in monitor.SHOPS}
         self.assertEqual(actual, expected)
         self.assertEqual(len(actual), len(monitor.SHOPS))
@@ -27,6 +28,12 @@ class BaselineMonitorTests(unittest.TestCase):
     def test_30th_filter(self):
         self.assertTrue(monitor._looks_30th("Pokemon 30th Celebration ETB"))
         self.assertFalse(monitor._looks_30th("Pokemon Journey Together ETB"))
+
+    def test_notification_price_labels_keep_real_currency(self):
+        self.assertEqual(monitor._price_label({"currency": "EUR"}, "199.99"), "199.99 EUR")
+        self.assertEqual(monitor._price_label({"currency": "CHF"}, "199.99"), "199.99 CHF")
+        self.assertEqual(monitor._price_label({"currency": "PLN"}, "799.00"), "799.00 PLN")
+        self.assertEqual(monitor._price_label({"currency": "USD"}, "249.99"), "249.99 USD")
 
 
 if __name__ == "__main__":
