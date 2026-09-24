@@ -27,6 +27,7 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
+NTFY_SELFTEST_ID = "2026-09-24-ntfy-path-v1"
 
 
 def _set_run_lock(token):
@@ -82,6 +83,30 @@ def publish_state():
     print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
 
 
+def run_ntfy_selftest_once(monitor_module):
+    """Exercise the real ntfy send path once and persist a marker in monitor state."""
+    try:
+        status = json.loads(Path("status.json").read_text(encoding="utf-8"))
+    except Exception:
+        status = {}
+
+    if status.get("_ntfy_selftest_id") == NTFY_SELFTEST_ID:
+        return
+
+    try:
+        monitor_module.send_ntfy(
+            "Pokemon 30th Monitor - TEST",
+            "Testbenachrichtigung: Wenn du diese Nachricht siehst, funktioniert der ntfy-Weg von Railway.",
+        )
+    except Exception as exc:
+        print(f"NTFY SELFTEST FEHLER | {exc}", flush=True)
+        return
+
+    status["_ntfy_selftest_id"] = NTFY_SELFTEST_ID
+    Path("status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("NTFY SELFTEST: Benachrichtigung gesendet", flush=True)
+
+
 def main():
     token = uuid.uuid4().hex
     if not acquire_run_lock(token):
@@ -99,6 +124,7 @@ def main():
     try:
         load_remote_state()
         import monitor
+        run_ntfy_selftest_once(monitor)
         monitor.main()
         publish_state()
     finally:
