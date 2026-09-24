@@ -26,6 +26,7 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
+SUPPORTED_CURRENCIES = {"EUR", "CHF", "PLN", "GBP", "USD", "CAD"}
 
 # These shops have been verified from the Railway runtime itself. Their public
 # shop pages (and, where available, official sitemaps) reject Railway egress.
@@ -96,8 +97,11 @@ def load_remote_state():
     r = requests.get(f"{CONTROL_CENTER_URL}/api/monitor-state", headers=AUTH_HEADERS, timeout=(5, 20))
     r.raise_for_status()
     payload = r.json()
-    if isinstance(payload.get("status"), dict):
-        _write_status_file(payload["status"])
+    remote_status = payload.get("status")
+    if isinstance(remote_status, dict):
+        _write_status_file(remote_status)
+        return remote_status
+    return {}
 
 
 def publish_state():
@@ -169,6 +173,34 @@ def classify_known_external_blocks():
     )
 
 
+def notify_recovered_external_blocks(previous_status, monitor_module):
+    """Send one alert when a previously Railway-blocked retailer is reachable again."""
+    previous_shops = previous_status.get("shops", {}) if isinstance(previous_status, dict) else {}
+    current_status = _read_status_file()
+    current_shops = current_status.get("shops", {}) if isinstance(current_status.get("shops"), dict) else {}
+
+    for shop_id in KNOWN_EXTERNAL_BLOCKS:
+        old_shop = previous_shops.get(shop_id)
+        new_shop = current_shops.get(shop_id)
+        if not isinstance(old_shop, dict) or not isinstance(new_shop, dict):
+            continue
+        if old_shop.get("external_blocked") is not True or new_shop.get("ok") is not True:
+            continue
+
+        name = str(new_shop.get("name") or old_shop.get("name") or shop_id)
+        message = (
+            f"{name}\n"
+            "Direkter Zugriff aus Railway ist wieder möglich.\n"
+            "Der Shop wird wieder vollständig überwacht."
+        )
+        click_url = str(new_shop.get("discovery_url") or "").strip() or None
+        try:
+            monitor_module.send_ntfy("Pokemon 30th Monitor", message, click_url=click_url)
+            print(f"NTFY: Händler wieder erreichbar | {name}", flush=True)
+        except Exception as exc:
+            print(f"NTFY FEHLER | Händler wieder erreichbar | {name} | {exc}", flush=True)
+
+
 def audit_listing_quality():
     """Log only actionable listing-data anomalies from the completed full run."""
     status = _read_status_file()
@@ -180,7 +212,7 @@ def audit_listing_quality():
         state = str(product.get("state") or "UNKNOWN")
         price = str(product.get("price") or "").strip()
         price_pending = bool(product.get("price_pending"))
-        currency = str(product.get("currency") or "").strip()
+        currency = str(product.get("currency") or "").strip().upper()
         available = bool(product.get("available"))
         packaging = str(product.get("packaging") or "SINGLE")
         quantity = int(product.get("pack_quantity", 1) or 0)
@@ -192,6 +224,8 @@ def audit_listing_quality():
             flags.append("price=missing")
         elif price and not currency:
             flags.append("currency=missing")
+        elif price and currency not in SUPPORTED_CURRENCIES:
+            flags.append(f"currency=unexpected:{currency}")
         if available != (state in {"IN_STOCK", "PREORDER"}):
             flags.append("available-mismatch")
         if packaging == "CASE" and quantity <= 0:
@@ -294,11 +328,12 @@ def main():
     pending = []
 
     try:
-        load_remote_state()
+        previous_status = load_remote_state()
         import monitor
         pending = install_reliable_ntfy(monitor)
         monitor.main()
         classify_known_external_blocks()
+        notify_recovered_external_blocks(previous_status, monitor)
         audit_listing_quality()
         persist_ntfy_pending(pending)
         publish_state()
