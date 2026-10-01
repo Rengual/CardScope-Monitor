@@ -206,7 +206,7 @@ def notify_recovered_external_blocks(previous_status, monitor_module):
             print(f"NTFY FEHLER | Händler wieder erreichbar | {name} | {exc}", flush=True)
 
 
-def audit_listing_quality():
+def audit_listing_quality(log_products=False):
     """Log only actionable listing-data anomalies from the completed full run."""
     status = _read_status_file()
     products = status.get("products", {}) if isinstance(status.get("products"), dict) else {}
@@ -214,6 +214,12 @@ def audit_listing_quality():
     for url, product in products.items():
         if not isinstance(product, dict):
             continue
+        if log_products:
+            # One snapshot per detector migration for comparison with retailer
+            # pages. Only public product fields, never credentials or tokens.
+            fields = ("shop_id", "title", "url", "state", "price", "currency",
+                      "packaging", "pack_quantity", "language", "stale", "last_checked")
+            print("LISTING_AUDIT " + json.dumps({key: product.get(key) for key in fields}, ensure_ascii=False), flush=True)
         state = str(product.get("state") or "UNKNOWN")
         price = str(product.get("price") or "").strip()
         price_pending = bool(product.get("price_pending"))
@@ -339,7 +345,7 @@ def main():
         monitor.main()
         classify_known_external_blocks()
         notify_recovered_external_blocks(previous_status, monitor)
-        audit_listing_quality()
+        audit_listing_quality(log_products=previous_status.get("detection_version") != monitor.DETECTION_VERSION)
         persist_ntfy_pending(pending)
         publish_state()
     finally:
