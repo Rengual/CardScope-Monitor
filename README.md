@@ -80,3 +80,8 @@ Ein Händler sollte möglichst:
 3. einen öffentlich erreichbaren Online-Katalog haben.
 
 Ein erreichbarer Shop ohne aktuelles 30th-UPC-/ETB-Listing ist kein Fehler.
+
+## Teilfehler bei Produktseiten
+
+Scheitert eine Produktabfrage, wird der Shop als fehlerhaft gemeldet. Erfolgreich geprüfte Produkte werden trotzdem aktualisiert; fehlgeschlagene bekannte Listings behalten ihren letzten Prüfzeitpunkt und werden mit `stale: true` markiert. Erfolgreich ausgeschlossene Listings werden entfernt. Der nächste erfolgreiche Abruf ersetzt den veralteten Stand automatisch.
+

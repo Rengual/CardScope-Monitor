@@ -642,6 +642,7 @@ def process_shop(shop, old_shop, known_urls):
 
         products = {}
         product_errors = []
+        failed_product_urls = []
         for url, link_title in links.items():
             try:
                 product, elapsed = inspect_product(shop, url, link_title)
@@ -650,16 +651,30 @@ def process_shop(shop, old_shop, known_urls):
                     products[product["url"]] = product
             except Exception as exc:
                 product_errors.append(f"{url}: {exc}")
+                failed_product_urls.append(url)
 
         elapsed_ms = int((time.monotonic() - started) * 1000)
         status = {
-            "name": shop["name"], "ok": True, "failures": 0,
-            "last_success": int(time.time()), "product_count": len(products),
+            "name": shop["name"], "ok": not product_errors,
+            "failures": int((old_shop or {}).get("failures", 0)) + 1 if product_errors else 0,
+            "product_count": len(products),
             "http_status": http_status, "discovery_url": final_url,
             "discovery_ms": discovery_ms, "detail_ms": detail_ms,
             "duration_ms": elapsed_ms, "product_errors": product_errors,
+            "failed_product_urls": failed_product_urls,
+            "discovery_ok": True,
         }
-        print(f"[{shop['name']}] OK HTTP {http_status} | links={len(links)} products={len(products)} | {elapsed_ms/1000:.2f}s", flush=True)
+        if product_errors:
+            status["last_error"] = f"{len(product_errors)}/{len(links)} Produktseiten fehlgeschlagen: " + "; ".join(product_errors)
+            status["last_failure"] = int(time.time())
+            if (old_shop or {}).get("last_success"):
+                status["last_success"] = old_shop["last_success"]
+        else:
+            status["last_success"] = int(time.time())
+        label = "FEHLER" if product_errors else "OK"
+        print(f"[{shop['name']}] {label} HTTP {http_status} | links={len(links)} products={len(products)} errors={len(product_errors)} | {elapsed_ms/1000:.2f}s", flush=True)
+        for error in product_errors:
+            print(f"[{shop['name']}] PRODUKTFEHLER | {error}", flush=True)
         return products, status
     except Exception as exc:
         elapsed_ms = int((time.monotonic() - started) * 1000)
@@ -669,9 +684,29 @@ def process_shop(shop, old_shop, known_urls):
             "last_error": str(exc), "last_failure": int(time.time()),
             "product_count": int((old_shop or {}).get("product_count", 0)),
             "duration_ms": elapsed_ms,
+            "discovery_ok": False,
         }
+        if (old_shop or {}).get("last_success"):
+            status["last_success"] = old_shop["last_success"]
         print(f"[{shop['name']}] FEHLER | {exc} | {elapsed_ms/1000:.2f}s", flush=True)
         return {}, status
+
+
+def merge_shop_products(shop_id, old_products, products, shop_status):
+    """Retain only failed reads, while accepting successful updates and removals."""
+    merged = dict(products)
+    if not shop_status.get("ok"):
+        failed_urls = set(shop_status.get("failed_product_urls", []))
+        discovery_failed = not shop_status.get("discovery_ok")
+        for url, product in old_products.items():
+            if not isinstance(product, dict) or product.get("shop_id") != shop_id:
+                continue
+            if discovery_failed or _clean_url(url) in failed_urls:
+                retained = dict(product)
+                retained["stale"] = True
+                merged.setdefault(url, retained)
+    shop_status["product_count"] = len(merged)
+    return merged
 
 
 def main():
@@ -690,12 +725,7 @@ def main():
         print(f"\n[{index}/{len(SHOPS)}] {shop['name']}", flush=True)
         products, shop_status = process_shop(shop, old_shops.get(shop["id"], {}), known)
         new_shops[shop["id"]] = shop_status
-        if shop_status.get("ok"):
-            new_products.update(products)
-        else:
-            for url, product in old_products.items():
-                if isinstance(product, dict) and product.get("shop_id") == shop["id"]:
-                    new_products[url] = product
+        new_products.update(merge_shop_products(shop["id"], old_products, products, shop_status))
 
     pack_quantity_hints = {
         url: int(product.get("pack_quantity", 0) or 0)
