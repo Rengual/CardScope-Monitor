@@ -4,7 +4,7 @@ from collections import Counter
 from copy import deepcopy
 from urllib.parse import urlsplit, urlunsplit
 
-CATALOG_VERSION = 7
+CATALOG_VERSION = 8
 SET_ID = "pokemon-tcg-30th-celebration"
 SET_NAME = "Pokémon TCG: 30th Celebration"
 
@@ -164,6 +164,11 @@ def looks_like_single_card(title):
 
 def is_target_standalone_product(title, url=""):
     context = compact_text(f"{title} {url}")
+    title_context = compact_text(title)
+    if re.search(r"\blive[- ]?break\b|\brip[- ]?(?:and|&)\s*ship\b|\bim live[- ]?stream offnen\b", title_context):
+        return False
+    if re.search(r"\bbooster bundle\b|\bposter collection\b|\bmini tin\b", title_context) and re.search(r"\bbundle\b|\+", title_context):
+        return False
     item = classify_official_product(title, url)
     if not item:
         return False
@@ -188,6 +193,10 @@ def candidate_allowed(title, url="", page_text=""):
         return False
     if detect_language(title, url) != "EN":
         return False
+    # A concrete product attribute overrides a language guessed from its URL.
+    language = re.search(r"\b(?:sprache|language|taal|jezyk)\s*[:\-]\s*([^|;\n]{1,35})", compact_text(page_text))
+    if language and detect_language(language.group(1)) != "EN":
+        return False
     if looks_like_single_card(title):
         return False
     if not _has_30th_marker(title, url, page_text):
@@ -198,14 +207,21 @@ def candidate_allowed(title, url="", page_text=""):
 def detect_packaging(title):
     text = compact_text(title)
     unit_words = (
-        r"etbs?|upcs?|boxes?|bundles?|tins?|blisters?|collections?|decks?|packs?|units?|pcs?|stuck|stueck"
+        r"elite[- ]trainer[- ]box(?:es)?|ultra[- ]premium[- ]collections?|etbs?|upcs?|box(?:es)?|bundles?|tins?|blisters?|collections?|decks?|packs?|units?|pcs?|stuck|stueck"
     )
     bulk_box = bool(re.search(
         rf"\bbox\s*(?:of\s*)?x?\s*\d{{1,3}}\s*(?:{unit_words})\b",
         text,
     ))
     is_case = bool(re.search(r"\b(?:sealed )?case\b|\bkarton\b|\bmaster case\b", text)) or bulk_box
-    quantity = 1
+    multipack = re.search(r"\bset of (\d{1,3})\b|\b(\d{1,3})er[- ]?set\b", text)
+    if multipack and not is_case:
+        return "MULTIPACK", int(multipack.group(1) or multipack.group(2))
+    paired_set = re.search(r"\b(\d{1,2})\s*x\s*(?:day|night)\s*\+\s*(\d{1,2})\s*x\s*(?:day|night)\b", text)
+    if paired_set and "set" in text and not is_case:
+        return "MULTIPACK", int(paired_set.group(1)) + int(paired_set.group(2))
+    labelled_quantity = re.search(r"(?:^| · )(\d{1,3})\s*[x×]\s+", text)
+    quantity = int(labelled_quantity.group(1)) if labelled_quantity else 1
 
     quantity_patterns = (
         rf"\b(?:case|karton|box)\s*(?:of\s*)?x?\s*(\d{{1,3}})(?=\s*(?:{unit_words})\b|\s*$)",
@@ -223,7 +239,7 @@ def detect_packaging(title):
 
     if is_case and quantity == 1:
         quantity = 0
-    return ("CASE" if is_case else "SINGLE"), quantity
+    return ("CASE" if is_case else "MULTIPACK" if quantity > 1 else "SINGLE"), quantity
 
 
 def collapse_shopify_collection_path(url):
@@ -339,11 +355,13 @@ def enrich_product(product):
         return None
     enriched = dict(product)
     enriched.update(canonical_identity(product.get("title", ""), product.get("url", "")))
+    if enriched.get("packaging") in {"CASE", "MULTIPACK"} and int(product.get("pack_quantity") or 0) > 0:
+        enriched["pack_quantity"] = int(product["pack_quantity"])
     return enriched
 
 
 def _aggregate_state(listings):
-    states = [item.get("state", "UNKNOWN") for item in listings]
+    states = [item.get("state", "UNKNOWN") for item in listings if not item.get("stale")]
     if not states:
         return "UNKNOWN"
     return min(states, key=lambda state: STATE_PRIORITY.get(state, 99))
@@ -379,6 +397,9 @@ def build_catalog(products):
                 "url": product.get("url") or url,
                 "state": state,
                 "price": product.get("price", ""),
+                "currency": product.get("currency", ""),
+                "stale": bool(product.get("stale")),
+                "last_checked": product.get("last_checked"),
                 "available": bool(product.get("available")),
                 "official_variant": variant,
                 "packaging": product.get("packaging", "SINGLE"),
@@ -438,6 +459,8 @@ def enrich_status(status):
         except ValueError:
             pass
         enriched.update(canonical_identity(product.get("title", ""), product.get("url", "")))
+        if enriched.get("packaging") in {"CASE", "MULTIPACK"} and int(product.get("pack_quantity") or 0) > 0:
+            enriched["pack_quantity"] = int(product["pack_quantity"])
         products[url] = enriched
 
     shops = status.get("shops", {}) if isinstance(status.get("shops"), dict) else {}

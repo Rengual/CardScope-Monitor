@@ -7,6 +7,7 @@ baseline without fallback workers or retry chains.
 import hashlib
 import json
 import os
+import re
 import threading
 import uuid
 from pathlib import Path
@@ -100,10 +101,11 @@ def load_remote_state():
     r.raise_for_status()
     payload = r.json()
     remote_status = payload.get("status")
-    if isinstance(remote_status, dict):
+    if (isinstance(remote_status, dict) and isinstance(remote_status.get("products"), dict)
+            and isinstance(remote_status.get("shops"), dict)):
         _write_status_file(remote_status)
         return remote_status
-    return {}
+    raise RuntimeError("Control Center lieferte keinen gültigen Monitorstatus; Lauf abgebrochen")
 
 
 def publish_state():
@@ -135,7 +137,8 @@ def classify_known_external_blocks():
         if not isinstance(shop, dict) or shop.get("ok"):
             continue
         error = str(shop.get("last_error") or "")
-        if expected_status not in error:
+        codes = re.findall(r"\b(\d{3}) Client Error\b", error)
+        if not codes or any(code != expected_status for code in codes):
             continue
         shop["external_blocked"] = True
         shop["block_reason"] = "BLOCKED_BY_RETAILER"

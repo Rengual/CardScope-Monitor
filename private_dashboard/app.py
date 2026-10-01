@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import os
+import tempfile
 import threading
 import time
 from datetime import timedelta
@@ -38,9 +39,6 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Strict",
 )
 
-print(f"CONTROL_CENTER_MAGIC_PATH=/magic/{MAGIC_TOKEN}", flush=True)
-
-
 def _load_json(primary: Path, fallback: Path, default):
     for path in (primary, fallback):
         try:
@@ -48,6 +46,18 @@ def _load_json(primary: Path, fallback: Path, default):
         except Exception:
             pass
     return default
+
+
+def _write_json_atomic(path, payload):
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(payload, stream, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def _status():
@@ -235,7 +245,7 @@ def acquire_monitor_lock():
             "acquired_at": now,
             "expires_at": now + ttl,
         }
-        MONITOR_LOCK_FILE.write_text(json.dumps(lock, ensure_ascii=False), encoding="utf-8")
+        _write_json_atomic(MONITOR_LOCK_FILE, lock)
         return jsonify({"ok": True, **lock})
 
 
@@ -300,8 +310,8 @@ def update_snapshot():
             return jsonify({"ok": False, "error": "invalid index_html payload"}), 400
         UI_FILE.write_text(index_html, encoding="utf-8")
 
-    STATUS_FILE.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
-    HEALTH_FILE.write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_json_atomic(STATUS_FILE, status)
+    _write_json_atomic(HEALTH_FILE, health)
     return jsonify({
         "ok": True,
         "repository": claims.get("repository"),
@@ -316,8 +326,9 @@ def update_snapshot():
 @app.get("/")
 @login_required
 def index():
-    ui = UI_FILE if UI_FILE.exists() else APP_DIR / "index.html"
-    return send_file(ui, mimetype="text/html")
+    # Deployments are the source of truth; a historical uploaded UI must not
+    # silently override fixes delivered in the repository.
+    return send_file(APP_DIR / "index.html", mimetype="text/html")
 
 
 @app.get("/status.json")

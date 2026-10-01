@@ -11,7 +11,7 @@ import re
 import time
 from collections import Counter
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, parse_qs
 
 import requests
 from bs4 import BeautifulSoup
@@ -28,7 +28,7 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 TIMEOUT = (5, 15)
-DETECTION_VERSION = 4
+DETECTION_VERSION = 5
 
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
@@ -101,14 +101,33 @@ def _looks_target(text):
     return bool(re.search(r"ultra[- ]?premium|\bupc\b|elite trainer box|\betb\b|top[- ]trainer[- ]box|pokemon center.*(?:etb|elite trainer)", text))
 
 
+def _product_heading(soup):
+    headings = soup.find_all("h1")
+    for heading in headings:
+        text = heading.get_text(" ", strip=True)
+        if _looks_30th(text) and _looks_target(text):
+            return heading
+    return headings[0] if headings else None
+
+
 def _page_title(soup):
-    h1 = soup.find("h1")
-    if h1:
-        text = " ".join(h1.stripped_strings).strip()
-        if text:
+    heading = _product_heading(soup)
+    if heading:
+        text = heading.get_text(" ", strip=True)
+        if _looks_30th(text) and _looks_target(text):
             return text
+    # Some themes have no h1 and truncate og:title to ~70 characters.
+    names = [obj.get("name", "") for root in _json_ld_objects(soup)
+             for obj in _walk_json(root) if obj.get("@type") == "Product"]
+    if len(names) == 1 and names[0]:
+        return str(names[0]).strip()
+    meta = soup.find("meta", property="og:title")
+    if meta and meta.get("content"):
+        return meta["content"].strip()
+    if heading:
+        return heading.get_text(" ", strip=True)
     title = soup.find("title")
-    return " ".join(title.stripped_strings).strip() if title else ""
+    return title.get_text(" ", strip=True) if title else ""
 
 
 def _anchor_context(a, absolute):
@@ -170,6 +189,25 @@ def _walk_json(value):
             yield from _walk_json(child)
 
 
+def _main_product_json(soup):
+    candidates = []
+    for root in _json_ld_objects(soup):
+        for obj in _walk_json(root):
+            types = obj.get("@type", [])
+            types = types if isinstance(types, list) else [types]
+            if "Product" in types:
+                candidates.append(obj)
+    if len(candidates) <= 1:
+        return candidates
+    title = product_catalog.compact_text(_page_title(soup))
+    canonical = soup.find("link", rel="canonical")
+    url = _clean_url(canonical.get("href", "")) if canonical else ""
+    matching = [obj for obj in candidates if
+                product_catalog.compact_text(obj.get("name")) == title or
+                (url and _clean_url(obj.get("url")) == url)]
+    return matching[:1]
+
+
 def _schema_availability(soup):
     mapping = {
         "instock": "IN_STOCK",
@@ -183,7 +221,7 @@ def _schema_availability(soup):
         "discontinued": "OUT_OF_STOCK",
     }
     fallback = ""
-    for root in _json_ld_objects(soup):
+    for root in _main_product_json(soup):
         for obj in _walk_json(root):
             availability = obj.get("availability")
             if not availability:
@@ -200,65 +238,61 @@ def _schema_availability(soup):
     return fallback
 
 
-def _primary_product_context(soup, title):
-    parts = [str(title or "")]
-    h1 = soup.find("h1")
-    selected = None
-    if h1:
-        for parent in list(h1.parents)[:6]:
-            if getattr(parent, "name", None) in {"body", "html"}:
+def _primary_product_scope(soup):
+    # Prefer the actual buy box; title-only wrappers and page navigation are
+    # not evidence for a product's availability.
+    for selector in (
+        "[id^='ProductInfo-']", "[id^='ProductInformation-']",
+        ".product-info__sticky", ".product__info-container",
+        ".product-detail-buy", ".product-details", ".hvc-summary-card",
+        ".bls__product-details-infor", "form.product-details-buy-form",
+        "product-info[id^='MainProduct']",
+    ):
+        node = soup.select_one(selector)
+        if node and node.get_text(" ", strip=True):
+            return node
+    heading = _product_heading(soup)
+    if heading:
+        for parent in list(heading.parents)[:10]:
+            if parent.name in {"body", "html", "main"}:
                 break
-            attrs = " ".join([
-                " ".join(parent.get("class", [])) if hasattr(parent, "get") else "",
-                str(parent.get("id", "")) if hasattr(parent, "get") else "",
-            ]).lower()
-            if any(marker in attrs for marker in (
-                "product", "summary", "detail", "purchase", "buy", "main-product", "product-info"
-            )):
-                selected = parent
-                break
-
-    if selected is not None:
-        text = " ".join(selected.stripped_strings)
-        if text:
-            parts.append(text[:12000])
-        controls = selected.find_all(["button", "input"], limit=20)
-    elif h1:
-        local_parts = []
-        local_chars = 0
-        for text_node in h1.find_all_next(string=True):
-            text = " ".join(str(text_node or "").split())
-            if not text:
+            if len(parent.get_text(" ", strip=True)) < len(heading.get_text(" ", strip=True)) + 50:
                 continue
-            lowered = text.lower()
-            if local_chars > 200 and any(marker in lowered for marker in (
-                "ähnliche artikel", "ahnliche artikel", "similar products",
-                "related products", "you may also like", "empfohlene artikel",
-            )):
-                break
-            local_parts.append(text)
-            local_chars += len(text) + 1
-            if local_chars >= 7000:
-                break
-        if local_parts:
-            parts.append(" ".join(local_parts))
-        controls = h1.find_all_next(["button", "input"], limit=12)
-    else:
-        controls = soup.find_all(["button", "input"], limit=6)
+            if parent.find(["button", "input"]) or parent.name in {"article", "section"}:
+                return parent
+    return None
 
-    for node in controls:
-        text = node.get("value", "") if node.name == "input" else " ".join(node.stripped_strings)
-        attrs = " ".join([
-            str(text or ""),
-            node.get("aria-label", ""),
-            node.get("title", ""),
-            " ".join(node.get("class", [])),
-            node.get("id", ""),
-            "disabled" if node.has_attr("disabled") else "",
-        ])
-        if attrs.strip():
-            parts.append(attrs)
+
+def _primary_product_context(soup, title):
+    scope = _primary_product_scope(soup)
+    parts = [str(title or "")]
+    if scope is not None:
+        # Exclude suggestions and FAQs even when nested in the main container.
+        copy = BeautifulSoup(str(scope), "html.parser")
+        for node in copy.select("script, style, nav, product-recommendations, .related, .related-products, .product-recommendations, .opc-Accordion, [itemtype*='FAQPage']"):
+            node.decompose()
+        parts.append(copy.get_text(" ", strip=True)[:14000])
+    for product in _main_product_json(soup):
+        description = product.get("description")
+        if isinstance(description, str):
+            parts.append(BeautifulSoup(description, "html.parser").get_text(" ", strip=True)[:10000])
     return " ".join(parts)
+
+
+def _purchase_controls(soup):
+    scope = _primary_product_scope(soup)
+    if scope is None:
+        return []
+    controls = []
+    for node in scope.find_all(["button", "input"]):
+        if node.get("type") == "hidden":
+            continue
+        text = node.get("value", "") if node.name == "input" else node.get_text(" ", strip=True)
+        attrs = " ".join([text, str(node.get("name", "")), str(node.get("class", "")), str(node.get("id", ""))]).lower()
+        if re.search(r"add.to.cart|add.to.basket|warenkorb|winkelwagen|pre.?order|vorbestell|single_add_to_cart|productsubmitbutton|buy.button|\bkaufen\b|\bkopen\b", attrs) or node.get("name") == "add":
+            disabled = node.has_attr("disabled") or node.get("aria-disabled") == "true"
+            controls.append((text.lower(), disabled))
+    return controls
 
 
 def _strong_coming_soon(text):
@@ -268,65 +302,36 @@ def _strong_coming_soon(text):
         "vorbestellung öffnet in kürze", "vorbestellung offnet in kurze",
         "vorbestellung startet bald", "verkauf startet bald",
         "pre-order starts soon", "preorder starts soon", "pre order starts soon",
-        "verwachte leverdatum",
     ))
 
 
 def _availability(soup, title, page_text):
     primary = _primary_product_context(soup, title).lower()
-    title_text = str(title or "").lower()
-    page = str(page_text or "").lower()
-
-    if _strong_coming_soon(f"{primary} {page}"):
-        return "COMING_SOON"
-
+    controls = _purchase_controls(soup)
+    enabled_buy = any(not disabled for _, disabled in controls)
+    disabled_buy = bool(controls) and all(disabled for _, disabled in controls)
     schema_state = _schema_availability(soup)
-    if schema_state:
-        return schema_state
-
-    preorder = ("pre-order", "preorder", "pre order", "vorbestell", "preventa", "précommande")
-    coming = (
-        "pre-order soon", "preorder soon", "pre order soon", "available soon",
-        "coming soon", "bald erhältlich", "bald erhaltlich", "demnächst", "demnaechst",
-    )
+    # A preorder title never overrides an unavailable offer.
+    if schema_state == "OUT_OF_STOCK" or disabled_buy:
+        return "OUT_OF_STOCK"
+    if _strong_coming_soon(primary) and not enabled_buy:
+        return "COMING_SOON"
     out = (
         "sold out", "out of stock", "ausverkauft", "nicht verfügbar",
         "nicht verfugbar", "niet op voorraad", "épuisé", "epuise",
+        "laat het me weten wanneer het beschikbaar is", "benachrichtigen wenn verfügbar",
     )
-    buy = (
-        "add to cart", "add to basket", "in den warenkorb", "jetzt kaufen",
-        "auf lager", "in stock", "direct leverbaar", "toevoegen aan winkelwagen",
-    )
-
-    if any(marker in primary for marker in coming):
+    if any(marker in primary for marker in out) and not enabled_buy and schema_state not in {"IN_STOCK", "PREORDER"}:
+        return "OUT_OF_STOCK"
+    preorder = bool(re.search(r"pre[- ]?order|vorbestell|vorverkauf|preventa|précommande", primary))
+    if schema_state in {"IN_STOCK", "PREORDER"}:
+        return "PREORDER" if schema_state == "PREORDER" or preorder else "IN_STOCK"
+    if enabled_buy:
+        return "PREORDER" if preorder else "IN_STOCK"
+    if any(marker in primary for marker in ("coming soon", "available soon", "bald erhältlich", "demnächst")):
         return "COMING_SOON"
-
-    title_preorder = any(marker in title_text for marker in preorder)
-    primary_preorder = any(marker in primary for marker in preorder)
-    primary_out = any(marker in primary for marker in out)
-    primary_buy = any(marker in primary for marker in buy)
-
-    if primary_out and not primary_buy:
-        return "OUT_OF_STOCK"
-    if title_preorder or primary_preorder:
-        return "PREORDER"
-    if primary_buy:
+    if re.search(r"\b(?:auf lager|in stock|direct leverbaar)\b", primary):
         return "IN_STOCK"
-    if primary_out:
-        return "OUT_OF_STOCK"
-
-    has_pre = any(marker in page for marker in preorder)
-    has_out = any(marker in page for marker in out)
-    has_buy = any(marker in page for marker in buy)
-    has_coming = any(marker in page for marker in coming)
-    if has_coming and not (has_buy or has_out):
-        return "COMING_SOON"
-    if has_pre and not has_out:
-        return "PREORDER"
-    if has_buy and not has_out:
-        return "IN_STOCK"
-    if has_out and not (has_pre or has_buy):
-        return "OUT_OF_STOCK"
     return "UNKNOWN"
 
 
@@ -448,7 +453,6 @@ def _extract_price(soup, html, page_text, primary_text):
     for attrs in (
         {"property": "product:price:amount"},
         {"property": "og:price:amount"},
-        {"itemprop": "price"},
     ):
         node = soup.find(attrs=attrs)
         if node:
@@ -457,18 +461,19 @@ def _extract_price(soup, html, page_text, primary_text):
             if price:
                 return price, currency
 
-    for obj in _json_ld_objects(soup):
+    for obj in _main_product_json(soup):
         price, structured_currency = _offer_data_from_json_ld(obj)
         if price:
             return price, structured_currency or currency
 
-    if _is_unpriced_coming_soon(primary_text) or _price_is_pending(f"{primary_text} {page_text}"):
+    if _is_unpriced_coming_soon(primary_text) or _price_is_pending(primary_text):
         return "", currency
 
-    for key in ("priceAmount", "price"):
-        match = re.search(rf'"{key}"\s*:\s*"?(\d{{1,6}}(?:[.,]\d{{1,2}})?)', html, re.I)
-        if match:
-            price = _normalize_price(match.group(1))
+    scope = _primary_product_scope(soup)
+    if scope is not None:
+        node = scope.find(attrs={"itemprop": "price"})
+        if node:
+            price = _normalize_price(node.get("content") or node.get("value") or node.get_text(" ", strip=True))
             if price:
                 return price, currency
 
@@ -484,7 +489,7 @@ def _extract_price(soup, html, page_text, primary_text):
         if price:
             return price, _normalize_currency(symbol) or currency
 
-    for node in soup.find_all(attrs={"class": re.compile(r"price|preis|amount", re.I)}, limit=30):
+    for node in (scope.find_all(attrs={"class": re.compile(r"price|preis|amount", re.I)}, limit=30) if scope is not None else []):
         text = node.get_text(" ", strip=True)
         match = price_pattern.search(text)
         if match:
@@ -493,12 +498,6 @@ def _extract_price(soup, html, page_text, primary_text):
             if price:
                 return price, _normalize_currency(symbol) or currency
 
-    match = price_pattern.search(page_text)
-    if match:
-        symbol = match.group(1) or match.group(4)
-        price = _normalize_price(match.group(2) or match.group(3))
-        if price:
-            return price, _normalize_currency(symbol) or currency
     return "", currency
 
 
@@ -516,7 +515,7 @@ def _detect_case_quantity(title, primary_text, page_text):
         if match:
             return max(1, int(match.group(1)))
 
-    detail = f"{primary_text} {page_text}".lower()
+    detail = str(primary_text or "").lower()
     for pattern in (
         r"\b(\d{1,3})\s*x\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
         r"\b(\d{1,3})\s*(?:etbs?|elite trainer boxes?|upcs?|ultra[- ]premium collections?)\b",
@@ -527,17 +526,73 @@ def _detect_case_quantity(title, primary_text, page_text):
     return 0
 
 
+def _expand_offer_variants(soup, product, primary_text):
+    """Read separately priced variants from the same public page, without extra requests."""
+    objects = _main_product_json(soup)
+    offers = objects[0].get("offers") if objects else None
+    if not isinstance(offers, list) or len(offers) < 2:
+        return product
+    labels = {}
+    for option in soup.select('select[name="id"] option[value]'):
+        labels[str(option.get("value"))] = option.get_text(" ", strip=True)
+    for script in soup.select('script[type="application/json"]'):
+        try:
+            data = json.loads(script.string or script.get_text())
+        except (ValueError, TypeError):
+            continue
+        if isinstance(data, dict) and isinstance(data.get("variants"), list):
+            for variant in data["variants"]:
+                if isinstance(variant, dict) and variant.get("id") and variant.get("title"):
+                    labels[str(variant["id"])] = str(variant["title"])
+    variants = []
+    preorder = bool(re.search(r"pre[- ]?order|vorbestell|vorverkauf", primary_text, re.I))
+    for index, offer in enumerate(offers):
+        if not isinstance(offer, dict):
+            continue
+        variant_id = parse_qs(urlparse(str(offer.get("url", ""))).query).get("variant", [""])[0]
+        if not variant_id or not variant_id.isdigit():
+            continue
+        label = labels.get(variant_id, "") or str(offer.get("name") or "")
+        for attribute in offer.get("additionalProperty", []):
+            if isinstance(attribute, dict) and attribute.get("name") in {"size", "Size", "variant", "Version"}:
+                label = str(attribute.get("value") or label)
+        if not label:
+            continue
+        title = str(product["title"]) + " · " + label
+        if not product_catalog.candidate_allowed(title, product["url"], primary_text):
+            continue
+        item = dict(product, title=title, variant_id=variant_id, variant_label=label)
+        item.pop("pack_quantity", None)
+        if index:
+            item["url"] = _clean_url(product["url"]) + "?variant=" + variant_id
+        state = str(offer.get("availability", "")).rsplit("/", 1)[-1].lower()
+        item["state"] = {"instock": "PREORDER" if preorder else "IN_STOCK",
+                         "preorder": "PREORDER", "backorder": "PREORDER",
+                         "outofstock": "OUT_OF_STOCK", "soldout": "OUT_OF_STOCK"}.get(state, "UNKNOWN")
+        item["available"] = item["state"] in {"IN_STOCK", "PREORDER"}
+        item["price"] = _normalize_price(offer.get("price"))
+        item["currency"] = _normalize_currency(offer.get("priceCurrency"))
+        item = product_catalog.enrich_product(item)
+        if item:
+            variants.append(item)
+    if variants and variants[0]["url"] == product["url"]:
+        first = variants[0]
+        if len(variants) > 1:
+            first["_variants"] = variants[1:]
+        return first
+    return product
+
+
 def inspect_product(shop, url, link_title):
     response, elapsed_ms = fetch(url)
     soup = BeautifulSoup(response.text, "html.parser")
-    h1 = soup.find("h1")
-    title = " ".join(h1.stripped_strings) if h1 else link_title
+    title = _page_title(soup) or link_title
     page_text = " ".join(soup.stripped_strings)
     if not _looks_30th(f"{title} {url}") or not _looks_target(f"{title} {url}"):
         return None, elapsed_ms
-    if not product_catalog.candidate_allowed(title, url=url, page_text=page_text):
-        return None, elapsed_ms
     primary_text = _primary_product_context(soup, title)
+    if not product_catalog.candidate_allowed(title, url=url, page_text=primary_text):
+        return None, elapsed_ms
     price, currency = _extract_price(soup, response.text, page_text, primary_text)
     state = _availability(soup, title, page_text)
     case_quantity = _detect_case_quantity(title, primary_text, page_text)
@@ -550,12 +605,15 @@ def inspect_product(shop, url, link_title):
         "available": state in {"IN_STOCK", "PREORDER"},
         "price": price,
         "currency": currency,
-        "price_pending": bool(not price and _price_is_pending(f"{primary_text} {page_text}")),
+        "price_pending": bool(not price and (_price_is_pending(primary_text) or
+                                             (state == "COMING_SOON" and _strong_coming_soon(primary_text)))),
         "last_checked": int(time.time()),
     }
     enriched = product_catalog.enrich_product(product)
     if enriched and case_quantity > 0 and enriched.get("packaging") == "CASE":
         enriched["pack_quantity"] = case_quantity
+    if enriched:
+        enriched = _expand_offer_variants(soup, enriched, primary_text)
     return enriched, elapsed_ms
 
 
@@ -648,7 +706,9 @@ def process_shop(shop, old_shop, known_urls):
                 product, elapsed = inspect_product(shop, url, link_title)
                 detail_ms += elapsed
                 if product:
+                    variants = product.pop("_variants", [])
                     products[product["url"]] = product
+                    products.update({item["url"]: item for item in variants})
             except Exception as exc:
                 product_errors.append(f"{url}: {exc}")
                 failed_product_urls.append(url)

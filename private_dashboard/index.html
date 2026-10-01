@@ -64,9 +64,10 @@ const prio={IN_STOCK:0,LOW_STOCK:1,PREORDER:2,COMING_SOON:3,OUT_OF_STOCK:4,UNKNO
 let data={products:{},shops:{}}, health={}, products=[], shops=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 const time=v=>Number(v)?new Date(Number(v)*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'—';
-const money=p=>{const n=Number(String(p?.price??'').replace(',','.'));if(!Number.isFinite(n))return '—';const c=String(p?.currency||'').trim().toUpperCase();if(/^[A-Z]{3}$/.test(c)){try{return new Intl.NumberFormat('de-DE',{style:'currency',currency:c}).format(n)}catch(e){}}const number=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);return c?`${number} ${c}`:number};
+const money=p=>{const raw=String(p?.price??'').trim();if(!raw)return p?.price_pending?'Preis folgt':'—';const n=Number(raw.replace(',','.'));if(!Number.isFinite(n)||n<=0)return '—';const c=String(p?.currency||'').trim().toUpperCase();if(/^[A-Z]{3}$/.test(c)){try{return new Intl.NumberFormat('de-DE',{style:'currency',currency:c}).format(n)}catch(e){}}const number=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);return c?`${number} ${c}`:number};
+const stale=p=>p.stale===true||(Number(p.last_checked)>0&&Date.now()/1000-Number(p.last_checked)>900);
 const tag=s=>`<span class="tag ${esc(s||'UNKNOWN')}">${esc(s||'UNKNOWN')}</span>`;
-const prow=p=>`<tr><td><b>${esc(p.title||'Ohne Titel')}</b></td><td>${esc(p.shop||p.shop_id||'—')}</td><td>${tag(p.state)}</td><td>${money(p)}</td><td><a class="link" target="_blank" rel="noopener" href="${esc(p.url||'#')}">Öffnen ↗</a></td></tr>`;
+const prow=p=>`<tr><td><b>${esc(p.title||'Ohne Titel')}</b></td><td>${esc(p.shop||p.shop_id||'—')}</td><td>${tag(p.state)}${stale(p)?'<div class="yellow">Veralteter Stand · '+time(p.last_checked)+'</div>':''}</td><td>${money(p)}</td><td><a class="link" target="_blank" rel="noopener" href="${esc(p.url||'#')}">Öffnen ↗</a></td></tr>`;
 async function load(){
   $('#loading').classList.remove('hide');
   try{
@@ -76,11 +77,11 @@ async function load(){
   }catch(e){alert('Control Center: '+e.message)}finally{$('#loading').classList.add('hide')}
 }
 function render(){
-  const ok=shops.filter(s=>s.ok===true).length,bad=shops.length-ok,c=s=>products.filter(p=>p.state===s).length;
+  const ok=shops.filter(s=>s.ok===true).length,bad=shops.length-ok,c=s=>products.filter(p=>!stale(p)&&p.state===s).length;
   $('#shops').textContent=shops.length;$('#ok').textContent=ok;$('#bad').textContent=bad;$('#products').textContent=products.length;$('#stock').textContent=c('IN_STOCK')+c('LOW_STOCK');$('#pre').textContent=c('PREORDER');$('#soon').textContent=c('COMING_SOON');
   const hb=$('#health'),hn=health.health||'UNKNOWN';hb.textContent=hn;hb.className='pill '+hn.toLowerCase();
   const latest=Math.max(Number(health.latest_shop_timestamp)||0,...shops.flatMap(s=>[Number(s.last_success)||0,Number(s.last_failure)||0]));$('#last').textContent='Letzter Check: '+time(latest);
-  const hot=products.filter(p=>['IN_STOCK','LOW_STOCK','PREORDER'].includes(p.state)).sort((a,b)=>(prio[a.state]??9)-(prio[b.state]??9));$('#hotCount').textContent=hot.length+' Produkte';$('#hot').innerHTML=hot.length?hot.slice(0,30).map(prow).join(''):'<tr><td colspan="5" class="empty">Aktuell nichts bestellbar.</td></tr>';
+  const hot=products.filter(p=>!stale(p)&&['IN_STOCK','LOW_STOCK','PREORDER'].includes(p.state)).sort((a,b)=>(prio[a.state]??9)-(prio[b.state]??9));$('#hotCount').textContent=hot.length+' Produkte';$('#hot').innerHTML=hot.length?hot.slice(0,30).map(prow).join(''):'<tr><td colspan="5" class="empty">Aktuell nichts bestellbar.</td></tr>';
   const probs=shops.filter(s=>s.ok!==true).sort((a,b)=>(Number(b.failures)||0)-(Number(a.failures)||0));$('#problemCount').textContent=probs.length+' Shops';$('#problems').innerHTML=probs.length?probs.slice(0,20).map(s=>{const blocked=s.external_blocked===true;const label=blocked?'Extern blockiert':`${Number(s.failures)||0} Fehler`;const detail=blocked?`BLOCKED_BY_RETAILER · ${s.last_error||''}`:(s.last_error||'Kein Fehlertext');return `<div class="problem"><b><span>${esc(s.name||s.id)}</span><span class="${blocked?'yellow':'red'}">${esc(label)}</span></b><div class="err" title="${esc(detail)}">${esc(detail)}</div></div>`}).join(''):'<div class="empty">Alle Shops OK.</div>';
   const opts=[...new Map(products.filter(p=>p.shop_id).map(p=>[p.shop_id,p.shop||p.shop_id])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'de'));$('#shop').innerHTML='<option value="">Alle Shops</option>'+opts.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(''); renderProducts(); renderShops();
 }

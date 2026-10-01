@@ -85,3 +85,15 @@ Ein erreichbarer Shop ohne aktuelles 30th-UPC-/ETB-Listing ist kein Fehler.
 
 Scheitert eine Produktabfrage, wird der Shop als fehlerhaft gemeldet. Erfolgreich geprüfte Produkte werden trotzdem aktualisiert; fehlgeschlagene bekannte Listings behalten ihren letzten Prüfzeitpunkt und werden mit `stale: true` markiert. Erfolgreich ausgeschlossene Listings werden entfernt. Der nächste erfolgreiche Abruf ersetzt den veralteten Stand automatisch.
 
+## Prüfung gegen Händlerseiten (1. Oktober 2026)
+
+Die Extraktion wurde gegen 67 gespeicherte Produktseiten aus einer Prüfung von 44 Shops sowie 12 zusätzliche frische Seitenabrufe geprüft. Das ersetzt keinen vollständigen Checkout-Test und ist kein Nachweis, dass alle 157 Shops vollständig erfasst sind.
+
+- Titel und strukturierte Angebote werden dem Hauptprodukt zugeordnet; Cookie-Überschriften, Empfehlungen und allgemeine FAQs liefern keinen Produktstatus.
+- Ein bestellbares Produkt mit ausdrücklichem Vorbestellhinweis wird als `PREORDER` erkannt. Ausverkaufte Vorbestellungen bleiben `OUT_OF_STOCK`.
+- Preise werden nur aus produktbezogenen Quellen übernommen. Ohne belastbaren Preis bleibt das Feld leer; ein angekündigter Preis wird entsprechend markiert.
+- Explizite Sprachangaben am Produkt werden berücksichtigt. Live-Break-Angebote und gemischte UPC-/Booster-Bundles sind ausgeschlossen. Ohne explizite Sprachangabe bleibt die historische Englisch-Annahme bestehen; das ist kein unabhängiger Sprachnachweis.
+- Eindeutig benannte Varianten mit eigenen strukturierten Angeboten werden aus derselben Seite getrennt erfasst, einschließlich eigener Preise, Bestände und Mengen. Nicht identifizierbare Varianten werden nicht geraten.
+- Das Dashboard zeigt fehlende Preise nicht als null an und schließt veraltete Bestände aus der Übersicht aktuell bestellbarer Angebote aus.
+
+Regressionstests: `python -m unittest discover -v`.
