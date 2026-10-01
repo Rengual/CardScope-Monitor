@@ -39,6 +39,8 @@ KNOWN_EXTERNAL_BLOCKS = {
     "playingcards": "424",
     "galaxus": "403",
     "galeria": "403",
+    # Verified in Railway on 2026-10-01: discovery succeeds, product page is blocked.
+    "saturn": "403",
 }
 
 
