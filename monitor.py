@@ -702,6 +702,11 @@ def process_shop(shop, old_shop, known_urls):
         product_errors = []
         failed_product_urls = []
         for url, link_title in links.items():
+            # Explicitly excluded listings need no detail request. In particular,
+            # a failing German product must not mark an English-only shop scan bad.
+            if (link_title and _looks_30th(link_title) and _looks_target(link_title)
+                    and not product_catalog.candidate_allowed(link_title, url=url)):
+                continue
             try:
                 product, elapsed = inspect_product(shop, url, link_title)
                 detail_ms += elapsed

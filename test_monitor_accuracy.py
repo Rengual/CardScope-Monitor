@@ -130,6 +130,14 @@ class ProductAccuracyTests(unittest.TestCase):
         self.assertEqual(set(merged),set(old))
         self.assertTrue(all(x['stale'] for x in merged.values()))
 
+    def test_explicit_german_listing_does_not_trigger_a_detail_request(self):
+        shop = {'id':'a','name':'A','base':'https://example.test'}
+        with patch.object(monitor, 'discover', return_value=({'https://example.test/de-etb':'Pokemon 30th ETB Deutsch'},200,1,shop['base'])), patch.object(monitor, 'inspect_product') as inspect:
+            products, status = monitor.process_shop(shop,{},[])
+        inspect.assert_not_called()
+        self.assertTrue(status['ok'])
+        self.assertEqual(products,{})
+
 
 class RemoteStateTests(unittest.TestCase):
     @classmethod
