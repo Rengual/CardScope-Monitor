@@ -27,7 +27,7 @@ AUTH_HEADERS = {"Authorization": f"Bearer {SYNC_SECRET}"}
 
 LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
-SUPPORTED_CURRENCIES = {"EUR", "CHF", "PLN", "GBP", "USD", "CAD"}
+SUPPORTED_CURRENCIES = {"EUR", "CHF", "PLN", "GBP", "USD", "CAD", "DKK", "SEK", "NOK"}
 
 # These shops have been verified from the Railway runtime itself. Their public
 # shop pages (and, where available, official sitemaps) reject Railway egress.

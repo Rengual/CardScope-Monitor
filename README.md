@@ -97,3 +97,24 @@ Die Extraktion wurde gegen 67 gespeicherte Produktseiten aus einer Prüfung von 
 - Das Dashboard zeigt fehlende Preise nicht als null an und schließt veraltete Bestände aus der Übersicht aktuell bestellbarer Angebote aus.
 
 Regressionstests: `python -m unittest discover -v`.
+
+
+## Neue europäische Handelsketten (20. Oktober 2026)
+
+Zusätzlich zu den bisherigen Shops sind Smyths NL, bol.com (nur Eigenverkauf),
+DreamLand BE, Intertoys NL, King Jouet FR, føtex, Bilka, BR, Prisma,
+Verkkokauppa.com und Webhallen registriert. Outland NO wird ebenfalls
+beobachtet, gehört aber **nicht** zur EU.
+
+Die Produktauswahl bleibt bewusst unverändert: nur englische 30th Celebration
+UPCs (Day/Night/alle UPC-Varianten und Cases) sowie ETBs einschließlich
+Pokémon-Center-Version und Cases. Für belegte 30th-ETB-Produktseiten werden
+fest eingetragene Produkt-URLs zusätzlich zu Händlerseiten geprüft, weil manche
+Kataloge im Client gerendert werden. Das ist kein separater Worker.
+
+Wichtig: Neu eingetragen heißt nicht automatisch erfolgreich aus Railway
+erreichbar oder nach Deutschland lieferbar. Die Shops werden nach dem ersten
+Lauf anhand ihrer HTTP-Statuswerte bewertet. Bol-Angebote ohne eindeutigen
+Nachweis des Eigenverkaufs werden konservativ verworfen. Preise sind tatsächliche
+Händlerpreise; aus dem bloßen Eintrag wird keine UVP-Garantie abgeleitet.
+Für skandinavische Händler werden DKK, SEK und NOK getrennt gespeichert.

@@ -955,6 +955,53 @@ DIRECT_SEEDS = {'nettoonline': ['https://www.netto-online.de/pokemon-tcg-30th-an
  'elitcg': ['https://elitcg.com/products/pokemon-tcg-30th-celebration-greninja-ex-box-4-boosters-english'],
  'plugstars': ['https://plugstarsath.com/collections/pokemon-tcg-30th-celebration']}
 
+
+# Large retail chains with English Pokémon TCG stock. Separate shop IDs for
+# country-specific storefronts; do not replace the German Smyths entry.
+# product_urls are known target products, not a fallback crawl or a worker.
+# They also make client-rendered category pages observable by the plain HTTP monitor.
+EU_RETAIL_CHAINS = [
+    {'id': 'smythstoys_nl', 'name': 'Smyths Toys NL', 'base': 'https://www.smythstoys.com',
+     'discovery': '/nl/nl-nl/speelgoed/actiespeelgoed/pokemon/pokemon-kaarten/c/SM1501022401',
+     'currency': 'EUR', 'product_urls': [
+         '/nl/nl-nl/speelgoed/actiespeelgoed/pokemon/pokemon-kaarten/pokemon-trading-card-game-tcg-30th-celebration-celebration-elite-trainer-box/p/263924']},
+    {'id': 'bol_nl', 'name': 'bol.com (Eigenverkauf)', 'base': 'https://www.bol.com',
+     'discovery': '/nl/nl/l/pokemon-kaarten-2026/55042/75810/',
+     'currency': 'EUR', 'require_seller': 'bol', 'product_urls': [
+         '/nl/nl/p/pokemon-tcg-30th-celebration-elite-trainer-box-us-uitgave-ruilkaarten/9300000401923906/']},
+    {'id': 'dreamland_be', 'name': 'DreamLand BE', 'base': 'https://www.dreamland.be',
+     'discovery': '/nl/c/gezelschapsspellen-en-puzzels/ruilkaarten/producten',
+     'currency': 'EUR', 'product_urls': [
+         '/nl/producten/pokemon-30th-celebration-elite-trainer-box/02416786']},
+    {'id': 'intertoys_nl', 'name': 'Intertoys NL', 'base': 'https://www.intertoys.nl',
+     'discovery': '/pokemon-tcg', 'currency': 'EUR', 'product_urls': [
+         '/pokemon-tcg-30th-celebration-elite-trainer-box']},
+    {'id': 'kingjouet_fr', 'name': 'King Jouet FR', 'base': 'https://www.king-jouet.com',
+     'discovery': '/jeux-jouets-pokemon.htm', 'currency': 'EUR'},
+    {'id': 'foetex_dk', 'name': 'føtex DK', 'base': 'https://www.foetex.dk',
+     'discovery': '/produkter/pokemon-elite-trainer-box-30th-samlekort/200392202/',
+     'currency': 'DKK'},
+    {'id': 'bilka_dk', 'name': 'Bilka DK', 'base': 'https://www.bilka.dk',
+     'discovery': '/produkter/pokemon-elite-trainer-box-30th-samlekort/200392202/',
+     'currency': 'DKK'},
+    {'id': 'br_dk', 'name': 'BR DK', 'base': 'https://www.br.dk',
+     'discovery': '/produkter/pokemon-elite-trainer-box-30th-samlekort/200392202/',
+     'currency': 'DKK'},
+    {'id': 'prisma_fi', 'name': 'Prisma FI', 'base': 'https://www.prisma.fi',
+     'discovery': '/tuotemerkit/pokemon-tcg', 'currency': 'EUR', 'product_urls': [
+         '/tuotteet/111388829/pokemon-elite-trainer-box-30th-111388829']},
+    {'id': 'verkkokauppa_fi', 'name': 'Verkkokauppa.com FI', 'base': 'https://www.verkkokauppa.com',
+     'discovery': '/en/product/1069670/Pokemon-TCG-30th-Elite-Trainer-Box-trading-cards',
+     'currency': 'EUR'},
+    {'id': 'webhallen_se', 'name': 'Webhallen SE', 'base': 'https://www.webhallen.com',
+     'discovery': '/se/category/4661', 'currency': 'SEK', 'product_urls': [
+         '/se/product/402000']},
+    # Norway is not an EU member but was in the requested original shortlist.
+    {'id': 'outland_no', 'name': 'Outland NO', 'base': 'https://www.outland.no',
+     'discovery': '/p/p-mega-evolutions-30th-celebration-pikachu-toxtricity-mini-tin-mega-evolution-30th-celebration-pokemon-22715',
+     'currency': 'NOK'},
+]
+
 # Prospects migrated from the former embedded registry, then deduplicated by ID.
 _MIGRATED_PROSPECTS = [{'id': 'cardbuddys',
   'name': 'CardBuddys',
@@ -1015,7 +1062,7 @@ _MIGRATED_PROSPECTS = [{'id': 'cardbuddys',
                            {'path': '/?qs=30th'}]}]
 ALL_PROSPECTS = list({
     shop["id"]: shop
-    for shop in [*ALL_PROSPECTS, *_MIGRATED_PROSPECTS]
+    for shop in [*ALL_PROSPECTS, *_MIGRATED_PROSPECTS, *EU_RETAIL_CHAINS]
     if shop.get("id") not in RETIRED_SHOP_IDS
 }.values())
 del _MIGRATED_PROSPECTS

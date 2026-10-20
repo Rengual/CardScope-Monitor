@@ -163,6 +163,13 @@ def discover(shop):
         title = " ".join(a.stripped_strings).strip() or a.get("aria-label", "") or a.get("title", "")
         found.setdefault(clean, title)
 
+    # Explicit, verified product paths supplement JS-rendered category listings.
+    # This is still the same direct shop request path, without fallback/worker.
+    for seed in shop.get("product_urls", ()):
+        absolute = urljoin(shop["base"], seed)
+        if urlparse(absolute).netloc.lower().removeprefix("www.") == base_host:
+            found.setdefault(_clean_url(absolute), "")
+
     return found, response.status_code, elapsed_ms, response.url
 
 
@@ -372,6 +379,7 @@ def _normalize_currency(value):
         "€": "EUR", "EUR": "EUR", "CHF": "CHF", "FR.": "CHF", "SFR": "CHF",
         "PLN": "PLN", "ZŁ": "PLN", "ZL": "PLN", "GBP": "GBP", "£": "GBP",
         "USD": "USD", "US$": "USD", "CAD": "CAD", "C$": "CAD",
+        "DKK": "DKK", "SEK": "SEK", "NOK": "NOK",
     }
     return aliases.get(text, text if re.fullmatch(r"[A-Z]{3}", text) else "")
 
@@ -436,7 +444,7 @@ def _currency_from_soup(soup, text=""):
                 return currency
 
     haystack = str(text or "")
-    explicit = re.search(r"\b(EUR|CHF|PLN|GBP|USD|CAD)\b", haystack, re.I)
+    explicit = re.search(r"\b(EUR|CHF|PLN|GBP|USD|CAD|DKK|SEK|NOK)\b", haystack, re.I)
     if explicit:
         return _normalize_currency(explicit.group(1))
     if "€" in haystack:
@@ -583,6 +591,34 @@ def _expand_offer_variants(soup, product, primary_text):
     return product
 
 
+def _seller_allowed(shop, soup):
+    """Keep bol.com first-party offers; reject third-party and unverified ones."""
+    required = str(shop.get("require_seller") or "").strip().lower()
+    if not required:
+        return True
+
+    names = []
+    for product in _main_product_json(soup):
+        offers = product.get("offers", ())
+        for obj in _walk_json(offers):
+            seller = obj.get("seller")
+            if isinstance(seller, dict):
+                seller = seller.get("name", "")
+            if seller:
+                names.append(str(seller).strip().lower())
+    if names:
+        return all(name in {"bol", "bol.com", "bol b.v."} for name in names) if required == "bol" else all(name == required for name in names)
+
+    # Only trust the primary buy box, never a third-party recommendation.
+    scope = _primary_product_scope(soup)
+    if scope is None:
+        return False
+    seller_text = scope.get_text(" ", strip=True).lower()
+    if required == "bol":
+        return bool(re.search(r"\bverkoop door\s+(?:verkoop door\s+)?bol(?:\.com)?\b", seller_text))
+    return False
+
+
 def inspect_product(shop, url, link_title):
     response, elapsed_ms = fetch(url)
     soup = BeautifulSoup(response.text, "html.parser")
@@ -593,7 +629,15 @@ def inspect_product(shop, url, link_title):
     primary_text = _primary_product_context(soup, title)
     if not product_catalog.candidate_allowed(title, url=url, page_text=primary_text):
         return None, elapsed_ms
+    if not _seller_allowed(shop, soup):
+        return None, elapsed_ms
     price, currency = _extract_price(soup, response.text, page_text, primary_text)
+    currency = currency or shop.get("currency", "")
+    if not price and shop.get("currency") in {"DKK", "SEK", "NOK"}:
+        # Nordic price displays often use "799,-" or "999 kr" without a symbol.
+        match = re.search(r"\b(\d{2,5}(?:[ .]\d{3})*)\s*(?:kr\b|,-|:-)", primary_text, re.I)
+        if match:
+            price = _normalize_price(match.group(1))
     state = _availability(soup, title, page_text)
     case_quantity = _detect_case_quantity(title, primary_text, page_text)
     product = {

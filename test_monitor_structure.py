@@ -75,6 +75,43 @@ class BaselineMonitorTests(unittest.TestCase):
         for shop in monitor.SHOPS:
             self.assertTrue(forbidden.isdisjoint(shop), shop["id"])
 
+    def test_european_chain_shops_are_registered_once(self):
+        chain_ids = {
+            "smythstoys_nl", "bol_nl", "dreamland_be", "intertoys_nl",
+            "kingjouet_fr", "foetex_dk", "bilka_dk", "br_dk",
+            "prisma_fi", "verkkokauppa_fi", "webhallen_se", "outland_no",
+        }
+        ids = [shop["id"] for shop in monitor.SHOPS]
+        self.assertEqual(chain_ids.intersection(ids), chain_ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("smythstoys", ids)  # retain original DE site
+        self.assertEqual(next(s for s in monitor.SHOPS if s["id"] == "bol_nl")["require_seller"], "bol")
+
+    def test_direct_product_seeds_keep_same_shop_domain(self):
+        from urllib.parse import urljoin, urlparse
+        for shop in monitor.SHOPS:
+            for seed in shop.get("product_urls", ()):
+                self.assertEqual(urlparse(urljoin(shop["base"], seed)).netloc, urlparse(shop["base"]).netloc)
+
+    def test_bol_only_first_party_buybox(self):
+        from bs4 import BeautifulSoup
+        shop = {"require_seller": "bol"}
+        own = BeautifulSoup('<div id="product-buy-block">Verkoop door bol</div>', 'html.parser')
+        third_party = BeautifulSoup('<div id="product-buy-block">Verkoop door Andere Winkel</div>', 'html.parser')
+        # No seller verification is safer than accepting a marketplace listing.
+        self.assertFalse(monitor._seller_allowed(shop, third_party))
+        self.assertFalse(monitor._seller_allowed(shop, BeautifulSoup('<h1>30th ETB</h1>', 'html.parser')))
+        # An explicitly identified bol seller in structured product data is valid.
+        own_json = BeautifulSoup('<script type="application/ld+json">'
+                                 '{"@type":"Product","name":"Pokemon 30th ETB","offers":'
+                                 '{"@type":"Offer","seller":{"@type":"Organization","name":"bol.com"}}}'
+                                 '</script>', 'html.parser')
+        self.assertTrue(monitor._seller_allowed(shop, own_json))
+
+    def test_nordic_currencies(self):
+        for code in ("DKK", "SEK", "NOK"):
+            self.assertEqual(monitor._normalize_currency(code), code)
+
     def test_target_filter_accepts_only_etb_upc_families(self):
         self.assertTrue(monitor._looks_target("Pokemon 30th Elite Trainer Box"))
         self.assertTrue(monitor._looks_target("Pokemon 30th Ultra Premium Collection"))
