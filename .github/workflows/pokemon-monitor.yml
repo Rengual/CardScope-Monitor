@@ -5,6 +5,14 @@ on:
     # Alle 30 Minuten. GitHub kann geplante Läufe verzögern.
     - cron: "7,37 * * * *"
   workflow_dispatch:
+  # Codeänderungen gezielt automatisch testen; Status-Commits lösen keinen neuen Lauf aus.
+  push:
+    branches: [main]
+    paths:
+      - "monitor.py"
+      - "retailer_catalog.py"
+      - "product_catalog.py"
+      - ".github/workflows/pokemon-monitor.yml"
 
 permissions:
   contents: write
