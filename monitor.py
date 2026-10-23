@@ -48,8 +48,8 @@ DISCOVERY_OVERRIDES = {
     "kaufland": "/product/573179383/",
     "galaxus": "/de/s5/product/pokemon-30th-anniversary-elite-trainer-box-en-englisch-box-set-collection-sammelkarten-72348007",
     "poketcgcenter": "/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/",
-    # Gezielte Suche statt der langsamen, aber produktleeren Startseite.
-    "bulkparadise": "/?s=30th&post_type=product",
+    # Pokémon-Produktarchiv statt der Startseite oder einer zu engen 30th-Suche.
+    "bulkparadise": "/product-tag/pokemon/",
 }
 
 INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt", "lootcave", "spielwarenkroemer"}
