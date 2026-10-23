@@ -31,7 +31,7 @@ HEADERS = {
 TIMEOUT = (5, 15)
 # Begrenzte Parallelität auf Shop-Ebene: schnellere Gesamtlaufzeit ohne
 # unbegrenzte Anfragen an einzelne Händler.
-MAX_SHOP_WORKERS = 10
+MAX_SHOP_WORKERS = 8
 DISCOVERY_TIMEOUTS = {
     "comicattack": (3, 7),
     "bulkparadise": (4, 8),
