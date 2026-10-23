@@ -1,0 +1,62 @@
+name: Pokémon 30th Monitor (Free)
+
+on:
+  schedule:
+    # Alle 30 Minuten. GitHub kann geplante Läufe verzögern.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pokemon-30th-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Python installieren
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Abhängigkeiten installieren
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Benachrichtigungsthema konfigurieren
+        env:
+          NTFY_TOPIC_SECRET: ${{ secrets.NTFY_TOPIC }}
+          MONITOR_SYNC_SECRET: ${{ secrets.MONITOR_SYNC_SECRET }}
+        run: |
+          if [ -n "$NTFY_TOPIC_SECRET" ]; then
+            echo "NTFY_TOPIC=$NTFY_TOPIC_SECRET" >> "$GITHUB_ENV"
+          elif [ -n "$MONITOR_SYNC_SECRET" ]; then
+            TOPIC=$(python -c 'import hashlib,os; print("pokemon30-" + hashlib.sha256(("pokemon-30th-ntfy:" + os.environ["MONITOR_SYNC_SECRET"]).encode()).hexdigest()[:24])')
+            echo "NTFY_TOPIC=$TOPIC" >> "$GITHUB_ENV"
+          else
+            echo "::error::Bitte in GitHub unter Settings > Secrets and variables > Actions entweder NTFY_TOPIC oder MONITOR_SYNC_SECRET hinterlegen, damit Benachrichtigungen funktionieren."
+            exit 1
+          fi
+
+      - name: Monitor ausführen
+        run: python -u monitor.py
+
+      - name: Aktualisierten Produktstatus speichern
+        run: |
+          if git diff --quiet -- status.json; then
+            echo "Status unverändert; kein Commit nötig."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          git commit -m "Update Pokémon monitor status [skip ci]"
+          git push
