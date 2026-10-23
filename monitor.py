@@ -9,6 +9,7 @@ import json
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, parse_qs
@@ -28,6 +29,14 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,de;q=0.7",
 }
 TIMEOUT = (5, 15)
+# Begrenzte Parallelität auf Shop-Ebene: schnellere Gesamtlaufzeit ohne
+# unbegrenzte Anfragen an einzelne Händler.
+MAX_SHOP_WORKERS = 10
+DISCOVERY_TIMEOUTS = {
+    "comicattack": (3, 7),
+    "bulkparadise": (4, 8),
+    "gamesisland": (3, 5),
+}
 DETECTION_VERSION = 5
 
 DISCOVERY_OVERRIDES = {
@@ -39,6 +48,8 @@ DISCOVERY_OVERRIDES = {
     "kaufland": "/product/573179383/",
     "galaxus": "/de/s5/product/pokemon-30th-anniversary-elite-trainer-box-en-englisch-box-set-collection-sammelkarten-72348007",
     "poketcgcenter": "/shop/pokemon-tcg/pokemon-tcg-30th-celebration-ultra-premium-collection-day-night/",
+    # Gezielte Suche statt der langsamen, aber produktleeren Startseite.
+    "bulkparadise": "/?s=30th&post_type=product",
 }
 
 INACTIVE_SHOP_IDS = {"cherrytcg", "evocards", "fantasywelt", "lootcave", "spielwarenkroemer"}
@@ -77,9 +88,9 @@ def save_status(status):
     STATUS_FILE.write_text(json.dumps(status, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
 
 
-def fetch(url):
+def fetch(url, timeout=TIMEOUT):
     started = time.monotonic()
-    response = requests.get(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=True)
+    response = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True)
     elapsed_ms = int((time.monotonic() - started) * 1000)
     response.raise_for_status()
     if not response.text.strip():
@@ -140,7 +151,7 @@ def _anchor_context(a, absolute):
 
 def discover(shop):
     url = urljoin(shop["base"], shop["discovery"])
-    response, elapsed_ms = fetch(url)
+    response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT))
     soup = BeautifulSoup(response.text, "html.parser")
     found = {}
     base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
@@ -826,15 +837,35 @@ def main():
     new_products = {}
     new_shops = {}
 
-    print(f"BASELINE START: {len(SHOPS)} Shops | sequenziell | keine Fallbacks | keine Worker | keine Retries", flush=True)
+    print(
+        f"BASELINE START: {len(SHOPS)} Shops | parallel bis zu {min(MAX_SHOP_WORKERS, len(SHOPS))} Shops "
+        "| begrenzte Händler-Timeouts | keine Fallbacks/Proxies",
+        flush=True,
+    )
     run_started = time.monotonic()
 
-    for index, shop in enumerate(SHOPS, 1):
-        known = [url for url, p in old_products.items() if isinstance(p, dict) and p.get("shop_id") == shop["id"]]
+    def run_one(index, shop):
+        known = [
+            url for url, product in old_products.items()
+            if isinstance(product, dict) and product.get("shop_id") == shop["id"]
+        ]
         print(f"\n[{index}/{len(SHOPS)}] {shop['name']}", flush=True)
         products, shop_status = process_shop(shop, old_shops.get(shop["id"], {}), known)
-        new_shops[shop["id"]] = shop_status
-        new_products.update(merge_shop_products(shop["id"], old_products, products, shop_status))
+        return shop, products, shop_status
+
+    # Shop-Aufrufe parallelisieren, Ergebnisse aber ausschließlich im Hauptthread
+    # zusammenführen. Dadurch gibt es keine konkurrierenden Änderungen am Status.
+    with ThreadPoolExecutor(max_workers=min(MAX_SHOP_WORKERS, len(SHOPS))) as executor:
+        futures = {
+            executor.submit(run_one, index, shop): index
+            for index, shop in enumerate(SHOPS, 1)
+        }
+        for future in as_completed(futures):
+            shop, products, shop_status = future.result()
+            new_shops[shop["id"]] = shop_status
+            new_products.update(
+                merge_shop_products(shop["id"], old_products, products, shop_status)
+            )
 
     pack_quantity_hints = {
         url: int(product.get("pack_quantity", 0) or 0)
