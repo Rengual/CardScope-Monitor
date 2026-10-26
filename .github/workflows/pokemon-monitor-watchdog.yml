@@ -31,7 +31,7 @@ jobs:
           NOW=$(date -u +%s)
 
           # Nicht dispatchen, wenn bereits ein Monitorlauf läuft.
-          IN_PROGRESS=$(echo "$RUNS" | jq '[.workflow_runs[] | select(.status == "in_progress" || .status == "queued")] | length')
+          IN_PROGRESS=$(echo "$RUNS" | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued")] | length')
           if [ "$IN_PROGRESS" -gt 0 ]; then
             echo "Monitorlauf läuft bereits oder ist eingereiht; kein zusätzlicher Lauf."
             exit 0
