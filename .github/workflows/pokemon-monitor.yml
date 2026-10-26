@@ -2,8 +2,8 @@ name: Pokémon 30th Monitor (Free)
 
 on:
   schedule:
-    # Alle 30 Minuten. GitHub kann geplante Läufe verzögern.
-    - cron: "7,37 * * * *"
+    # Alle 10 Minuten. GitHub kann geplante Läufe verzögern.
+    - cron: "*/10 * * * *"
   workflow_dispatch:
   # Codeänderungen gezielt automatisch testen; Status-Commits lösen keinen neuen Lauf aus.
   push:
