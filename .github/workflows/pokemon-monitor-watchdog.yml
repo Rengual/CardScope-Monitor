@@ -1,6 +1,10 @@
 name: Pokémon Monitor Watchdog
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pokemon-monitor-watchdog.yml"
   schedule:
     # Kontrolliert unabhängig vom Monitor-Workflow regelmäßig auf veraltete Läufe.
     - cron: "3,18,33,48 * * * *"
