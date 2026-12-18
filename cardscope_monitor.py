@@ -31,7 +31,7 @@ LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
 SUPPORTED_CURRENCIES = {"EUR", "CHF", "PLN", "GBP", "USD", "CAD", "DKK", "SEK", "NOK"}
 
-# Railway-specific block observations do not automatically apply to GitHub Actions.
+# Historical Railway-specific block observations do not automatically apply to GitHub Actions.
 # Keep this empty until a retailer block is verified from the new runtime.
 KNOWN_EXTERNAL_BLOCKS = {}
 
