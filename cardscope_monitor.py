@@ -35,16 +35,7 @@ SUPPORTED_CURRENCIES = {"EUR", "CHF", "PLN", "GBP", "USD", "CAD", "DKK", "SEK", 
 # shop pages (and, where available, official sitemaps) reject Railway egress.
 # Keep them in the single normal run, but distinguish that external block from
 # a monitor defect. If their response changes, the normal failure path applies.
-KNOWN_EXTERNAL_BLOCKS = {
-    "duoshop": "403",
-    "nettoonline": "403",
-    "kaufland": "403",
-    "playingcards": "424",
-    "galaxus": "403",
-    "galeria": "403",
-    # Verified in Railway on 2026-10-01: discovery succeeds, product page is blocked.
-    "saturn": "403",
-}
+KNOWN_EXTERNAL_BLOCKS = {}  # Re-validate network blocks from GitHub Actions before classifying them.
 
 
 def _set_run_lock(token):
@@ -121,7 +112,7 @@ def publish_state():
     )
     r.raise_for_status()
     payload = r.json()
-    print(f"Control Center aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
+    print(f"CardScope aktualisiert: {payload.get('shops')} Shops, {payload.get('products')} Produkte", flush=True)
 
 
 def classify_known_external_blocks():
@@ -202,7 +193,7 @@ def notify_recovered_external_blocks(previous_status, monitor_module):
         )
         click_url = str(new_shop.get("discovery_url") or "").strip() or None
         try:
-            monitor_module.send_ntfy("Pokemon 30th Monitor", message, click_url=click_url)
+            monitor_module.send_ntfy("CardScope Monitor", message, click_url=click_url)
             print(f"NTFY: Händler wieder erreichbar | {name}", flush=True)
         except Exception as exc:
             print(f"NTFY FEHLER | Händler wieder erreichbar | {name} | {exc}", flush=True)
@@ -290,7 +281,7 @@ def install_reliable_ntfy(monitor_module):
     for item in previous:
         try:
             _send_via_control_center(
-                str(item.get("title") or "Pokemon 30th Monitor"),
+                str(item.get("title") or "CardScope Monitor"),
                 str(item.get("message") or ""),
                 click_url=item.get("click_url") or None,
             )
