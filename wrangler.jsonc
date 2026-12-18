@@ -3,6 +3,7 @@
   "name": "cardscope-monitor",
   "main": "src/index.js",
   "compatibility_date": "2026-12-18",
+  "keep_vars": true,
   "assets": {
     "directory": "./private_dashboard",
     "binding": "ASSETS",
