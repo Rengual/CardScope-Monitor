@@ -1,0 +1,15 @@
+{
+  "name": "cardscope-monitor",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create cardscope-monitor",
+    "db:migrate:local": "wrangler d1 execute cardscope-monitor --local --file=./cloudflare/schema.sql",
+    "db:migrate:remote": "wrangler d1 execute cardscope-monitor --remote --file=./cloudflare/schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
