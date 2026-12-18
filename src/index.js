@@ -12,31 +12,6 @@ export default {
     }
   },
 
-  async scheduled(controller, env, ctx) {
-    if (!env.GITHUB_TOKEN) {
-      console.error("Scheduled monitor dispatch skipped: GITHUB_TOKEN is missing");
-      return;
-    }
-    const response = await fetch(
-      "https://api.github.com/repos/Rengual/CardScope-Monitor/actions/workflows/cardscope-monitor.yml/dispatches",
-      {
-        method: "POST",
-        headers: {
-          "Accept": "application/vnd.github+json",
-          "Authorization": "Bearer " + env.GITHUB_TOKEN,
-          "X-GitHub-Api-Version": "2022-11-28",
-          "Content-Type": "application/json",
-          "User-Agent": "CardScope-Monitor-Cloudflare-Cron"
-        },
-        body: JSON.stringify({ ref: "main" })
-      }
-    );
-    if (!response.ok) {
-      console.error("Scheduled monitor dispatch failed:", response.status, await response.text());
-    } else {
-      console.log("Scheduled monitor workflow dispatched successfully.");
-    }
-  },
 };
 
 async function handle(request, env) {
@@ -57,6 +32,32 @@ async function handle(request, env) {
         GITHUB_TOKEN: !!env.GITHUB_TOKEN,
       },
     });
+  }
+
+  if (path === "/api/cron/trigger" && method === "POST") {
+    const auth = await machineAuth(request, env);
+    if (auth) return auth;
+    if (!env.GITHUB_TOKEN) return json({ ok: false, error: "GITHUB_TOKEN secret is missing" }, 503);
+    const response = await fetch(
+      "https://api.github.com/repos/Rengual/CardScope-Monitor/actions/workflows/cardscope-monitor.yml/dispatches",
+      {
+        method: "POST",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer " + env.GITHUB_TOKEN,
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json",
+          "User-Agent": "CardScope-Monitor-cron-job-org"
+        },
+        body: JSON.stringify({ ref: "main" })
+      }
+    );
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error("cron-job.org dispatch failed:", response.status, detail);
+      return json({ ok: false, error: "GitHub dispatch failed", status: response.status }, 502);
+    }
+    return json({ ok: true, dispatched: true, workflow: "cardscope-monitor.yml" }, 202);
   }
 
   if (!env.DB) return json({ ok: false, error: "D1 binding DB is missing" }, 500);
