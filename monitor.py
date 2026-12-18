@@ -735,7 +735,7 @@ def notify_changes(old_products, current_products):
             message += f"\nPreis: {_price_label(product, new_price)}"
 
         try:
-            send_ntfy("Pokemon 30th Monitor", message, click_url=product.get("url") or url)
+            send_ntfy("CardScope Monitor", message, click_url=product.get("url") or url)
             sent += 1
         except Exception as exc:
             print(f"NTFY FEHLER | {shop} | {exc}", flush=True)
