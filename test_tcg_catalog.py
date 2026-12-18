@@ -13,9 +13,9 @@ class MultiGameCatalogTests(unittest.TestCase):
         self.assertFalse(tcg_catalog.candidate_allowed(
             "Disney Lorcana: Into the Inkdark Booster Display"
         ))
-        self.assertFalse(tcg_catalog.candidate_allowed(
+        self.assertTrue(tcg_catalog.candidate_allowed(
             "Disney Lorcana: Into the Inkdark Collector Booster Display (German)"
-        ) is False)  # Lorcana language check was intentionally removed.
+        ))  # Lorcana language check was intentionally removed.
 
     def test_one_piece_peb01_english_pack_display_and_case(self):
         accepted = (
