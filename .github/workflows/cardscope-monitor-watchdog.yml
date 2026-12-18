@@ -42,7 +42,7 @@ jobs:
           LAST_SUCCESS=$(echo "$RUNS" | jq -r '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")] | sort_by(.updated_at) | last | .updated_at // empty')
           if [ -z "$LAST_SUCCESS" ]; then
             echo "::warning::Noch kein erfolgreicher Monitorlauf gefunden; löse einen Lauf aus."
-            gh api --method POST "repos/$GH_REPO/actions/workflows/pokemon-monitor.yml/dispatches" -f ref=main
+            gh api --method POST "repos/$GH_REPO/actions/workflows/$WORKFLOW/dispatches" -f ref=main
             exit 0
           fi
 
