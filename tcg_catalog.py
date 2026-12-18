@@ -47,10 +47,14 @@ def candidate_allowed(title, url="", page_text=""):
             return False
         if not _english(f"{title} {url} {page_text}"):
             return False
-        # Track English sealed products, not sleeves, playmats or accessories.
-        if not re.search(r"\b(?:display|booster box|collector booster|booster pack|booster|trove|illumineer.?s trove|prerelease)\b", context):
+        # Lorcana tracking is intentionally limited to the English
+        # Collector Booster product family. Exclude regular boosters,
+        # Illumineer's Troves, prerelease kits and accessories.
+        if not re.search(r"\bcollector\s+booster\b", context):
             return False
-        if re.search(r"\b(?:sleeve|playmat|deck box|binder|accessor)\b", _text(title)):
+        if not re.search(r"\b(?:display|booster box|booster pack|pack|box)\b", context):
+            return False
+        if re.search(r"\b(?:sleeve|playmat|deck box|binder|accessor|trove|prerelease)\b", _text(title)):
             return False
         return True
     if franchise == "ONE_PIECE":
