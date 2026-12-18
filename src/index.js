@@ -26,7 +26,7 @@ async function handle(request, env) {
   if (path === "/health" && method === "GET") return json({ ok: true, service: BRAND });
 
   if (path.startsWith("/magic/") && method === "GET") {
-    const expected = await sha256Hex("cardscope-monitor-magic:" + env.CC_PASSWORD);
+    const expected = await sha256Hex("pokemon-30th-magic:" + env.CC_PASSWORD);
     if (!constantTimeEqual(path.slice("/magic/".length), expected)) {
       return text("Invalid login link", 403);
     }
