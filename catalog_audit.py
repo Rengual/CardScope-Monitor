@@ -44,6 +44,8 @@ def main():
     for franchise in FRANCHISES:
         print(f"CATALOG_AUDIT {franchise.lower()}_present={report['franchise_counts'].get(franchise, 0) > 0}")
     if report["rejected"]:
+        for item in report["rejected"][:20]:
+            print("CATALOG_AUDIT rejected_item=" + str(item.get("shop_id")) + " | " + str(item.get("title")) + " | " + str(item.get("reason")) + " | " + str(item.get("url")))
         reasons = Counter(item.get("reason", "") for item in report["rejected"])
         print("CATALOG_AUDIT rejection_reasons=" + json.dumps(dict(sorted(reasons.items())), ensure_ascii=False))
     if report["inconsistencies"]:
