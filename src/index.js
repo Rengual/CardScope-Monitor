@@ -11,6 +11,32 @@ export default {
       return json({ ok: false, error: "internal server error" }, 500);
     }
   },
+
+  async scheduled(controller, env, ctx) {
+    if (!env.GITHUB_TOKEN) {
+      console.error("Scheduled monitor dispatch skipped: GITHUB_TOKEN is missing");
+      return;
+    }
+    const response = await fetch(
+      "https://api.github.com/repos/Rengual/CardScope-Monitor/actions/workflows/cardscope-monitor.yml/dispatches",
+      {
+        method: "POST",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer " + env.GITHUB_TOKEN,
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json",
+          "User-Agent": "CardScope-Monitor-Cloudflare-Cron"
+        },
+        body: JSON.stringify({ ref: "main" })
+      }
+    );
+    if (!response.ok) {
+      console.error("Scheduled monitor dispatch failed:", response.status, await response.text());
+    } else {
+      console.log("Scheduled monitor workflow dispatched successfully.");
+    }
+  },
 };
 
 async function handle(request, env) {
