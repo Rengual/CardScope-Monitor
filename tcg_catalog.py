@@ -22,7 +22,7 @@ def _franchise(title, url="", page_text=""):
     context = _text(f"{title} {url} {page_text}")
     if re.search(r"\b(?:one piece|onepiece|peb[- ]?01|premium extra booster)\b", context):
         return "ONE_PIECE"
-    if re.search(r"\b(?:disney )?lorcana\b|\binto the inkdark\b|\bin die dunkeltinte\b", context):
+    if re.search(r"\b(?:disney )?lorcana\b|\binto the inkdark\b|\binto the inklands?\b|\bin die dunkeltinte\b", context):
         return "LORCANA"
     if re.search(r"\bpokemon\b|\bpokémon\b|30th celebration|30th anniversary", context):
         return "POKEMON"
