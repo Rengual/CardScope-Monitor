@@ -5,7 +5,7 @@ import product_catalog as catalog
 
 class ProductCatalogTests(unittest.TestCase):
     def test_official_family_count(self):
-        self.assertEqual(len(catalog.OFFICIAL_PRODUCTS), 3)
+        self.assertEqual(len(catalog.OFFICIAL_PRODUCTS), 4)
 
     def test_etb_synonyms_share_identity(self):
         a = catalog.canonical_identity(
@@ -71,6 +71,30 @@ class ProductCatalogTests(unittest.TestCase):
         }
         self.assertIsNone(catalog.enrich_product(product))
         self.assertFalse(catalog.candidate_allowed(product["title"], product["url"]))
+
+    def test_30th_booster_bundle_is_official_family(self):
+        title = "Pokemon 30th Celebration Booster Bundle English"
+        item = catalog.canonical_identity(title)
+        self.assertEqual(item["product_type"], "BOOSTER_BUNDLE")
+        self.assertEqual(item["canonical_id"], "p30-booster-bundle")
+        self.assertTrue(catalog.candidate_allowed(title))
+        product = {
+            "shop": "Example", "shop_id": "example", "title": title,
+            "url": "https://example.test/products/pokemon-30th-booster-bundle-en",
+            "state": "PREORDER", "available": False, "price": "39.99",
+        }
+        enriched = catalog.enrich_product(product)
+        self.assertIsNotNone(enriched)
+        self.assertEqual(enriched["official_product_id"], "BOOSTER_BUNDLE")
+
+    def test_booster_display_and_single_booster_pack_remain_excluded(self):
+        for title in (
+            "Pokemon 30th Celebration Booster Display English",
+            "Pokemon 30th Celebration Booster Pack English",
+        ):
+            with self.subTest(title=title):
+                self.assertFalse(catalog.candidate_allowed(title))
+                self.assertIsNone(catalog.enrich_product({"title": title}))
 
     def test_single_booster_pack_is_not_official_family(self):
         product = {
@@ -202,7 +226,7 @@ class ProductCatalogTests(unittest.TestCase):
         self.assertEqual(group["aggregate_state"], "IN_STOCK")
         self.assertEqual(group["variants"], ["DAY", "NIGHT"])
         self.assertEqual(set(group["variant_groups"]), {"DAY", "NIGHT"})
-        self.assertEqual(enriched["catalog_meta"]["official_family_count"], 3)
+        self.assertEqual(enriched["catalog_meta"]["official_family_count"], 4)
 
 
     def test_ex_tin_is_not_an_official_family(self):
@@ -220,7 +244,6 @@ class ProductCatalogTests(unittest.TestCase):
 
     def test_old_30th_products_are_rejected(self):
         for title in (
-            "Pokemon 30th Celebration Booster Bundle EN",
             "Pokemon 30th Celebration Poster Collection EN",
             "Pokemon 30th Celebration Greninja ex Box EN",
             "Pokemon 30th Celebration Mini Tin EN",
