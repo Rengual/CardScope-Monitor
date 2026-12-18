@@ -131,10 +131,19 @@ def enrich_product(product):
         enriched["packaging"] = {"CASE": "CASE", "DISPLAY": "DISPLAY", "BOOSTER_PACK": "SINGLE"}[kind]
         if kind == "DISPLAY":
             enriched["pack_quantity"] = 12
+    elif identity.get("franchise") == "LORCANA":
+        kind = identity["product_type"]
+        if kind in {"BOOSTER_DISPLAY", "COLLECTOR_BOOSTER_DISPLAY"}:
+            enriched["packaging"] = "DISPLAY"
+            enriched["pack_quantity"] = 24 if kind == "BOOSTER_DISPLAY" else 12
+        elif kind == "BOOSTER_PACK":
+            enriched["packaging"] = "SINGLE"
+            enriched["pack_quantity"] = 1
+        else:
+            enriched["packaging"] = "BOX"
+            enriched["pack_quantity"] = 1
     else:
         enriched.setdefault("packaging", "DISPLAY")
-        if identity.get("franchise") == "LORCANA":
-            enriched["pack_quantity"] = 12
     return enriched
 
 def build_catalog(products):
