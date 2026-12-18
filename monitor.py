@@ -76,6 +76,11 @@ def _all_shops():
             shop.pop("fallback_product_urls", None)
             shop.pop("reader_fallback", None)
             shop.pop("max_workers", None)
+            # Retain only normal catalogued category/search URLs for a 404
+            # recovery; never treat them as general fallbacks or retry 403/429.
+            if shop.get("prospect_discoveries"):
+                shop["discovery_404_alternates"] = list(shop["prospect_discoveries"])
+            shop.pop("prospect_discoveries", None)
             shops[shop["id"]] = shop
     return list(shops.values())
 
@@ -174,7 +179,7 @@ def discover(shop, session=None):
         candidates = [url]
         # Only a genuine 404 permits trying a catalogued alternative. Never
         # retry 400/403/429 or otherwise attempt to work around access controls.
-        for alternative in shop.get("prospect_discoveries", ()):
+        for alternative in shop.get("discovery_404_alternates", ()):
             alt_path = alternative.get("path") if isinstance(alternative, dict) else alternative
             if alt_path:
                 alt_url = urljoin(shop["base"], alt_path)
