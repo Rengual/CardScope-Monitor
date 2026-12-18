@@ -19,6 +19,25 @@ class MultiGameCatalogTests(unittest.TestCase):
             "Disney Lorcana – Into the Inkdark Playmat English"
         ))
 
+    def test_lorcana_product_types_are_not_merged(self):
+        titles = (
+            "Disney Lorcana Into the Inkdark Booster Display English",
+            "Disney Lorcana Into the Inkdark Collector Booster Display English",
+            "Disney Lorcana Into the Inkdark Booster Pack English",
+        )
+        identities = [tcg_catalog.canonical_identity({"title": title}) for title in titles]
+        self.assertEqual(len({item["canonical_id"] for item in identities}), 3)
+
+    def test_lorcana_packaging_quantities(self):
+        display = tcg_catalog.enrich_product({
+            "title": "Disney Lorcana Into the Inkdark Booster Display English"
+        })
+        pack = tcg_catalog.enrich_product({
+            "title": "Disney Lorcana Into the Inkdark Booster Pack English"
+        })
+        self.assertEqual((display["packaging"], display["pack_quantity"]), ("DISPLAY", 24))
+        self.assertEqual((pack["packaging"], pack["pack_quantity"]), ("SINGLE", 1))
+
     def test_one_piece_peb01_english_products(self):
         accepted = (
             "One Piece Card Game – Premium Extra Booster PEB-01 Booster Display (12 Booster) (EN)",
