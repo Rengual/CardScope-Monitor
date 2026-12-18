@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ -n "$CONTROL_CENTER_URL" ]; then WORKFLOW="cardscope-monitor.yml"; else WORKFLOW="pokemon-monitor.yml"; fi
+          if [ -n "$CONTROL_CENTER_URL" ]; then WORKFLOW="cardscope-monitor.yml"; else WORKFLOW="cardscope-monitor-fallback.yml"; fi
           RUNS=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?per_page=30")
           NOW=$(date -u +%s)
 
