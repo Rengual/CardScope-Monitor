@@ -771,9 +771,9 @@ def process_shop(shop, old_shop, known_urls):
     try:
         # Keep ordinary first-party cookies from category/search pages for the
         # subsequent product requests. No proxies, retries, or access-control bypass.
-        with requests.Session() as session:
-            session.headers.update(HEADERS)
-            links, http_status, discovery_ms, final_url = discover(shop, session=session)
+        session = requests.Session()
+        session.headers.update(HEADERS)
+        links, http_status, discovery_ms, final_url = discover(shop, session=session)
         for url in known_urls:
             if urlparse(url).netloc.lower().removeprefix("www.") == urlparse(shop["base"]).netloc.lower().removeprefix("www."):
                 links.setdefault(_clean_url(url), "")
@@ -798,6 +798,7 @@ def process_shop(shop, old_shop, known_urls):
                 product_errors.append(f"{url}: {exc}")
                 failed_product_urls.append(url)
 
+        session.close()
         elapsed_ms = int((time.monotonic() - started) * 1000)
         status = {
             "name": shop["name"], "ok": not product_errors,
