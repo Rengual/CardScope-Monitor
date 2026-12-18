@@ -9,6 +9,7 @@ import json
 import os
 import re
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -102,7 +103,7 @@ def load_remote_state():
                 seed = requests.post(
                     f"{CONTROL_CENTER_URL}/api/update",
                     headers=AUTH_HEADERS,
-                    json={"status": local_status},
+                    json={"status": local_status, "index_html": Path("private_dashboard/index.html").read_text(encoding="utf-8")},
                     timeout=(5, 30),
                 )
                 seed.raise_for_status()
@@ -116,10 +117,13 @@ def load_remote_state():
 def publish_state():
     status = _read_status_file()
     health = json.loads(Path("monitor_health.json").read_text(encoding="utf-8"))
+    health["last_run_at"] = int(time.time())
+    Path("monitor_health.json").write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
+    index_html = Path("private_dashboard/index.html").read_text(encoding="utf-8")
     r = requests.post(
         f"{CONTROL_CENTER_URL}/api/update",
         headers=AUTH_HEADERS,
-        json={"status": status, "health": health},
+        json={"status": status, "health": health, "index_html": index_html},
         timeout=(5, 30),
     )
     r.raise_for_status()
