@@ -748,6 +748,19 @@ def _price_label(product, price):
     return f"{price} {currency}".strip()
 
 
+def _material_price_change(old_price, new_price):
+    """Ignore tiny price noise; alert on changes of at least 0.50 or 1%."""
+    try:
+        old_value = float(str(old_price).replace(",", "."))
+        new_value = float(str(new_price).replace(",", "."))
+    except (TypeError, ValueError):
+        return str(old_price or "") != str(new_price or "")
+    if old_value <= 0 or new_value <= 0:
+        return old_value != new_value
+    return abs(new_value - old_value) >= max(0.50, old_value * 0.01)
+
+
+
 def notify_changes(old_products, current_products):
     if not NTFY_TOPIC or not isinstance(current_products, dict):
         return
@@ -771,7 +784,9 @@ def notify_changes(old_products, current_products):
             old_price = _comparable_price(old.get("price"))
             old_state = str(old.get("state") or "UNKNOWN")
 
-            if new_price and new_price != old_price:
+            old_currency = _normalize_currency(old.get("currency")) or ""
+            new_currency = _normalize_currency(product.get("currency")) or ""
+            if new_price and (old_currency != new_currency or _material_price_change(old_price, new_price)):
                 if old_price:
                     changes.append(f"Preis: {_price_label(old, old_price)} -> {_price_label(product, new_price)}")
                 else:
