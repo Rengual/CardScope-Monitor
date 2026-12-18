@@ -6,7 +6,7 @@ class MultiGameCatalogAuditTests(unittest.TestCase):
     def test_audit_reports_all_three_franchises_separately(self):
         products = {
             "https://shop.example/pokemon": {"shop_id": "shop", "shop": "Shop", "title": "Pokémon 30th Anniversary Ultra Premium Collection English", "url": "https://shop.example/pokemon", "state": "IN_STOCK", "price": "199.99", "currency": "EUR", "available": True},
-            "https://shop.example/lorcana": {"shop_id": "shop", "shop": "Shop", "title": "Disney Lorcana Into the Inkdark Booster Display English", "url": "https://shop.example/lorcana", "state": "PREORDER", "price": "99.99", "currency": "EUR", "available": True},
+            "https://shop.example/lorcana": {"shop_id": "shop", "shop": "Shop", "title": "Disney Lorcana Into the Inkdark Collector Booster Display English", "url": "https://shop.example/lorcana", "state": "PREORDER", "price": "99.99", "currency": "EUR", "available": True},
             "https://shop.example/one-piece": {"shop_id": "shop", "shop": "Shop", "title": "One Piece PEB-01 Premium Extra Booster Display EN", "url": "https://shop.example/one-piece", "state": "IN_STOCK", "price": "119.99", "currency": "EUR", "available": True},
         }
         report = audit_snapshot({"products": products, "shops": {"shop": {"ok": True}}})
