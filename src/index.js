@@ -54,6 +54,7 @@ async function handle(request, env) {
         CC_PASSWORD: !!env.CC_PASSWORD,
         MONITOR_SYNC_SECRET: !!env.MONITOR_SYNC_SECRET,
         NTFY_TOPIC: !!env.NTFY_TOPIC,
+        GITHUB_TOKEN: !!env.GITHUB_TOKEN,
       },
     });
   }
