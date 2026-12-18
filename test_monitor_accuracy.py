@@ -19,6 +19,15 @@ def page(title, body='', state=None, price='199.99'):
 
 
 class ProductAccuracyTests(unittest.TestCase):
+    def test_tiny_price_movements_do_not_trigger_alerts(self):
+        self.assertFalse(monitor._material_price_change("100.00", "100.25"))
+        self.assertFalse(monitor._material_price_change("100.00", "100.49"))
+
+    def test_material_price_movements_trigger_alerts(self):
+        self.assertTrue(monitor._material_price_change("100.00", "101.00"))
+        self.assertTrue(monitor._material_price_change("20.00", "19.40"))
+        self.assertTrue(monitor._material_price_change("0.50", "1.00"))
+
     def test_preorder_label_overrides_generic_instock_schema(self):
         title = 'Pokemon 30th UPC English | Pre-order'
         soup = page(title, '<button name="add">Add to cart</button>', 'InStock')
