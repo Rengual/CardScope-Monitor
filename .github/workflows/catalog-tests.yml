@@ -2,6 +2,14 @@ name: Pokémon Product Catalog Tests
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "monitor.py"
+      - "cardscope_monitor.py"
+      - "product_catalog.py"
+      - "retailer_catalog.py"
+      - "test_*.py"
 
 permissions:
   contents: read
