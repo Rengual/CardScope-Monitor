@@ -54,7 +54,7 @@ Das private Dashboard und die API laufen auf Cloudflare Workers + D1. Der Shop-M
 
 Die Worker-Adresse ist üblicherweise `https://cardscope-monitor.<account>.workers.dev`. Die exakte Adresse zeigt Wrangler nach dem Deployment.
 
-**Wichtig:** Das Dashboard zeigt erst nach dem ersten erfolgreichen Monitorlauf Daten. Die bisherigen Statusdateien im Repository werden nicht automatisch nach D1 importiert; der erste Cloudflare-Lauf legt den aktuellen Status neu an. Zugangsdaten und Tokens niemals ins Repository committen.
+**Wichtig:** Das Dashboard zeigt erst nach dem ersten erfolgreichen Monitorlauf Daten. Beim ersten Cloudflare-Lauf wird der vorhandene `status.json`-Snapshot aus dem Repository automatisch nach D1 übernommen. Zugangsdaten und Tokens niemals ins Repository committen.
 
 ## Statuswerte
 
