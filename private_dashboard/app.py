@@ -103,7 +103,7 @@ def _derive_health(status):
         health = "OK"
     return {
         "health": health,
-        "mode": "private-control-center",
+        "mode": "cardscope-monitor",
         "total_shops": total,
         "successful_shops": ok,
         "blocked_shops": len(blocked),
@@ -147,7 +147,7 @@ def login_required(fn):
             return Response(
                 "Anmeldung erforderlich",
                 401,
-                {"WWW-Authenticate": 'Basic realm="Pokémon 30th Control Center", charset="UTF-8"'},
+                {"WWW-Authenticate": 'Basic realm="CardScope Monitor", charset="UTF-8"'},
             )
         return fn(*args, **kwargs)
     return wrapped
