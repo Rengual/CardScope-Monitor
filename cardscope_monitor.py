@@ -96,6 +96,20 @@ def load_remote_state():
     remote_status = payload.get("status")
     if (isinstance(remote_status, dict) and isinstance(remote_status.get("products"), dict)
             and isinstance(remote_status.get("shops"), dict)):
+        # On the first Cloudflare run, seed D1 from the checked-in snapshot
+        # rather than replacing the existing monitor history with an empty state.
+        if not remote_status.get("products") and not remote_status.get("shops"):
+            local_status = _read_status_file()
+            if isinstance(local_status.get("products"), dict) and isinstance(local_status.get("shops"), dict):
+                seed = requests.post(
+                    f"{CONTROL_CENTER_URL}/api/update",
+                    headers=AUTH_HEADERS,
+                    json={"status": local_status},
+                    timeout=(5, 30),
+                )
+                seed.raise_for_status()
+                print("CardScope: vorhandenen Repository-Status erstmals nach D1 übernommen", flush=True)
+                return local_status
         _write_status_file(remote_status)
         return remote_status
     raise RuntimeError("Control Center lieferte keinen gültigen Monitorstatus; Lauf abgebrochen")
@@ -123,6 +137,14 @@ def classify_known_external_blocks():
         health = json.loads(Path("monitor_health.json").read_text(encoding="utf-8"))
     except Exception:
         return
+
+    # Clear historical Railway-only labels; the GitHub Actions egress must be
+    # evaluated independently before any retailer is called externally blocked.
+    for shop in shops.values():
+        if isinstance(shop, dict):
+            shop.pop("external_blocked", None)
+            shop.pop("block_reason", None)
+            shop.pop("block_http_status", None)
 
     blocked = []
     for shop_id, expected_status in KNOWN_EXTERNAL_BLOCKS.items():
