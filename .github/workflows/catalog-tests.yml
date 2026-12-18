@@ -8,6 +8,7 @@ on:
       - "monitor.py"
       - "cardscope_monitor.py"
       - "product_catalog.py"
+      - "tcg_catalog.py"
       - "retailer_catalog.py"
       - "test_*.py"
 
