@@ -38,7 +38,7 @@ DISCOVERY_TIMEOUTS = {
     "bulkparadise": (4, 8),
     "gamesisland": (3, 5),
 }
-DETECTION_VERSION = 6
+DETECTION_VERSION = 7
 
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
