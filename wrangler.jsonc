@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "cardscope-monitor",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "4a58a0ee-edda-4b84-b350-c94878dcdf63"
     }
   ]
 }
