@@ -20,9 +20,9 @@ def _english(text):
 
 def _franchise(title, url="", page_text=""):
     context = _text(f"{title} {url} {page_text}")
-    if re.search(r"\b(?:one piece|onepiece)\b", context):
+    if re.search(r"\b(?:one piece|onepiece|peb[- ]?01|premium extra booster)\b", context):
         return "ONE_PIECE"
-    if re.search(r"\b(?:disney )?lorcana\b", context):
+    if re.search(r"\b(?:disney )?lorcana\b|\binto the inkdark\b|\bin die dunkeltinte\b", context):
         return "LORCANA"
     if re.search(r"\bpokemon\b|\bpokémon\b|30th celebration|30th anniversary", context):
         return "POKEMON"
@@ -58,7 +58,7 @@ def candidate_allowed(title, url="", page_text=""):
     if franchise == "ONE_PIECE":
         if not re.search(r"\b(?:peb[- ]?01|premium extra booster)\b", context):
             return False
-        if not _english(f"{title} {page_text}"):
+        if not _english(f"{title} {url} {page_text}"):
             return False
         return bool(_one_piece_type(context))
     return False
