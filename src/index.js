@@ -18,12 +18,24 @@ async function handle(request, env) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
 
+  if (path === "/health" && method === "GET") {
+    return json({
+      ok: true,
+      service: BRAND,
+      bindings: {
+        DB: !!env.DB,
+        CC_USER: !!env.CC_USER,
+        CC_PASSWORD: !!env.CC_PASSWORD,
+        MONITOR_SYNC_SECRET: !!env.MONITOR_SYNC_SECRET,
+        NTFY_TOPIC: !!env.NTFY_TOPIC,
+      },
+    });
+  }
+
   if (!env.DB) return json({ ok: false, error: "D1 binding DB is missing" }, 500);
   if (!env.CC_PASSWORD || !env.MONITOR_SYNC_SECRET) {
     return json({ ok: false, error: "Worker secrets are not configured" }, 503);
   }
-
-  if (path === "/health" && method === "GET") return json({ ok: true, service: BRAND });
 
   if (path.startsWith("/magic/") && method === "GET") {
     const expected = await sha256Hex("pokemon-30th-magic:" + env.CC_PASSWORD);
