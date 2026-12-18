@@ -31,11 +31,9 @@ LOCK_TTL = 240
 LOCK_HEARTBEAT_SECONDS = 60
 SUPPORTED_CURRENCIES = {"EUR", "CHF", "PLN", "GBP", "USD", "CAD", "DKK", "SEK", "NOK"}
 
-# These shops have been verified from the Railway runtime itself. Their public
-# shop pages (and, where available, official sitemaps) reject Railway egress.
-# Keep them in the single normal run, but distinguish that external block from
-# a monitor defect. If their response changes, the normal failure path applies.
-KNOWN_EXTERNAL_BLOCKS = {}  # Re-validate network blocks from GitHub Actions before classifying them.
+# Railway-specific block observations do not automatically apply to GitHub Actions.
+# Keep this empty until a retailer block is verified from the new runtime.
+KNOWN_EXTERNAL_BLOCKS = {}
 
 
 def _set_run_lock(token):
