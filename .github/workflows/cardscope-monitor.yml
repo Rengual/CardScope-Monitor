@@ -12,6 +12,7 @@ on:
       - "cardscope_monitor.py"
       - "retailer_catalog.py"
       - "product_catalog.py"
+      - "tcg_catalog.py"
       - ".github/workflows/cardscope-monitor.yml"
 
 permissions:
