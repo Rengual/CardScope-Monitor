@@ -165,7 +165,7 @@ async function handle(request, env) {
     if (!message) return json({ ok: false, error: "message missing" }, 400);
     if (!env.NTFY_TOPIC) return json({ ok: false, error: "NTFY_TOPIC not configured" }, 502);
     const headers = { Priority: "urgent" };
-    headers.Title = "base64:" + utf8Base64(title);
+    headers.Title = "=?UTF-8?B?" + utf8Base64(title) + "?=";
     if (/^https?:\/\//i.test(clickUrl)) headers.Click = clickUrl;
     let lastError = "ntfy delivery failed";
     for (let attempt = 1; attempt <= 3; attempt++) {
