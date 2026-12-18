@@ -142,9 +142,9 @@ class ProductAccuracyTests(unittest.TestCase):
 class RemoteStateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.dict(os.environ, {'MONITOR_SYNC_SECRET': 'test-only'}):
-            import railway_monitor
-        cls.wrapper = railway_monitor
+        with patch.dict(os.environ, {'MONITOR_SYNC_SECRET': 'test-only', 'CONTROL_CENTER_URL': 'https://cardscope-monitor.test'}):
+            import cardscope_monitor
+        cls.wrapper = cardscope_monitor
 
     def test_invalid_remote_snapshot_stops_run(self):
         with patch.object(self.wrapper.requests, 'get') as request:
