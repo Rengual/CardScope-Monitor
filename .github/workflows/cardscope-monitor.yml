@@ -1,9 +1,6 @@
 name: CardScope Monitor (Free)
 
 on:
-  schedule:
-    # Alle 10 Minuten. GitHub kann geplante Läufe verzögern.
-    - cron: "*/10 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
