@@ -16,24 +16,24 @@ def _text(value):
     return pokemon.compact_text(str(value or ""))
 
 def _english(text):
-    return bool(re.search(r"\\b(?:english|englisch|eng|en)\\b|\\[(?:en|eng)\\]", _text(text), re.I))
+    return bool(re.search(r"\b(?:english|englisch|eng|en)\b|\[(?:en|eng)\]", _text(text), re.I))
 
 def _franchise(title, url="", page_text=""):
     context = _text(f"{title} {url} {page_text}")
-    if re.search(r"\\b(?:one piece|onepiece)\\b", context):
+    if re.search(r"\b(?:one piece|onepiece)\b", context):
         return "ONE_PIECE"
-    if re.search(r"\\b(?:disney )?lorcana\\b", context):
+    if re.search(r"\b(?:disney )?lorcana\b", context):
         return "LORCANA"
-    if re.search(r"\\bpokemon\\b|\\bpokémon\\b|30th celebration|30th anniversary", context):
+    if re.search(r"\bpokemon\b|\bpokémon\b|30th celebration|30th anniversary", context):
         return "POKEMON"
     return ""
 
 def _one_piece_type(context):
-    if re.search(r"\\b(?:case|master case|karton)\\b", context):
+    if re.search(r"\b(?:case|master case|karton)\b", context):
         return "CASE"
-    if re.search(r"\\b(?:display|booster box|box)\\b", context):
+    if re.search(r"\b(?:display|booster box|box)\b", context):
         return "DISPLAY"
-    if re.search(r"\\bbooster\\s*(?:pack)?\\b|\\bpack\\b", context):
+    if re.search(r"\bbooster\s*(?:pack)?\b|\bpack\b", context):
         return "BOOSTER_PACK"
     return ""
 
@@ -43,20 +43,20 @@ def candidate_allowed(title, url="", page_text=""):
         return pokemon.candidate_allowed(title, url=url, page_text=page_text)
     context = _text(f"{title} {url} {page_text}")
     if franchise == "LORCANA":
-        if not re.search(r"\\b(?:into the inkdark|in die dunkeltinte)\\b", context):
+        if not re.search(r"\b(?:into the inkdark|in die dunkeltinte)\b", context):
             return False
         if not re.search(r"collector booster", context):
             return False
         # The agreed target is the sealed 12-pack Collector Booster Display.
-        if not re.search(r"\\b(?:display|booster box|box)\\b", context):
+        if not re.search(r"\b(?:display|booster box|box)\b", context):
             return False
-        if re.search(r"\\b(?:single|individual|einzel|booster pack)\\b", _text(title)):
+        if re.search(r"\b(?:single|individual|einzel|booster pack)\b", _text(title)):
             # "Collector Booster Display" is fine; a standalone pack is not.
             if not re.search(r"collector booster (?:display|box)|display.*collector booster", _text(title)):
                 return False
         return True
     if franchise == "ONE_PIECE":
-        if not re.search(r"\\b(?:peb[- ]?01|premium extra booster)\\b", context):
+        if not re.search(r"\b(?:peb[- ]?01|premium extra booster)\b", context):
             return False
         if not _english(f"{title} {page_text}"):
             return False
