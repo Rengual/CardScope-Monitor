@@ -176,6 +176,13 @@ def is_target_standalone_product(title, url=""):
         return False
     if re.search(r"\bposter collection\b|\bmini tin\b", title_context) and re.search(r"\bbundle\b|\+", title_context):
         return False
+    # A genuine Booster Bundle is a standalone official family. Reject retailer
+    # mixed bundles that combine it with a UPC/ETB or another product (+).
+    if re.search(r"\bbooster[ -]?bundle\b", title_context) and (
+        "+" in title_context
+        or re.search(r"\b(?:upc|ultra[ -]?premium[ -]?collection|elite[ -]?trainer[ -]?box|etb)\b", title_context)
+    ):
+        return False
     item = classify_official_product(title, url)
     if not item:
         return False
