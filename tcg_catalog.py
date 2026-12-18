@@ -83,13 +83,29 @@ def canonical_identity(product):
     if franchise == "POKEMON":
         return pokemon.canonical_identity(title, url)
     if franchise == "LORCANA":
+        context = _text(f"{title} {url}")
+        if "collector booster" in context and re.search(r"\b(?:display|box)\b", context):
+            product_type, suffix = "COLLECTOR_BOOSTER_DISPLAY", "collector-display"
+            label = "Collector Booster Display"
+        elif re.search(r"\b(?:display|booster box)\b", context):
+            product_type, suffix = "BOOSTER_DISPLAY", "booster-display"
+            label = "Booster Display"
+        elif "trove" in context:
+            product_type, suffix = "ILLUMINEERS_TROVE", "trove"
+            label = "Illumineer's Trove"
+        elif "prerelease" in context:
+            product_type, suffix = "PRERELEASE_BOX", "prerelease"
+            label = "Prerelease Box"
+        else:
+            product_type, suffix = "BOOSTER_PACK", "booster-pack"
+            label = "Booster Pack"
         return {
-            "canonical_id": "lorcana-into-the-inkdark-sealed-display",
-            "canonical_title": "Disney Lorcana – Into the Inkdark English Sealed Product",
+            "canonical_id": f"lorcana-into-the-inkdark-{suffix}",
+            "canonical_title": f"Disney Lorcana – Into the Inkdark {label} (English)",
             "franchise": "LORCANA", "set_id": "INTO-THE-INKDARK",
             "set_name": "Into the Inkdark", "language": "EN",
-            "product_type": "SEALED_PRODUCT",
-            "official_product": True, "sealed": True, "catalog_version": CATALOG_VERSION,
+            "product_type": product_type, "official_product": True, "sealed": True,
+            "catalog_version": CATALOG_VERSION,
         }
     context = _text(f"{title} {url}")
     kind = _one_piece_type(context)
