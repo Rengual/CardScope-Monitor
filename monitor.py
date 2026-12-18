@@ -652,9 +652,9 @@ def inspect_product(shop, url, link_title):
     soup = BeautifulSoup(response.text, "html.parser")
     title = _page_title(soup) or link_title
     page_text = " ".join(soup.stripped_strings)
-    if not _looks_30th(f"{title} {url}") or not _looks_target(f"{title} {url}"):
-        return None, elapsed_ms
     primary_text = _primary_product_context(soup, title)
+    # Product-family filtering now belongs to the multi-game catalog. A
+    # Pokémon-only 30th/ETB guard here would silently discard Lorcana and OP.
     if not tcg_catalog.candidate_allowed(title, url=url, page_text=primary_text):
         return None, elapsed_ms
     if not _seller_allowed(shop, soup):
