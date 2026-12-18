@@ -3,21 +3,25 @@ import tcg_catalog
 
 
 class MultiGameCatalogTests(unittest.TestCase):
-    def test_lorcana_english_sealed_products(self):
+    def test_lorcana_collector_boosters_only(self):
         accepted = (
             "Disney Lorcana – Into the Inkdark Collector Booster Display English",
-            "Disney Lorcana – Into the Inkdark Booster Display (24 Booster) – Englisch",
-            "Disney Lorcana – Into the Inkdark Illumineer's Trove – English",
+            "Disney Lorcana – Into the Inkdark Collector Booster Pack English",
         )
         for title in accepted:
             with self.subTest(title=title):
                 self.assertTrue(tcg_catalog.candidate_allowed(title))
-        self.assertFalse(tcg_catalog.candidate_allowed(
-            "Disney Lorcana – In die Dunkeltinte Booster Display Deutsch"
-        ))
-        self.assertFalse(tcg_catalog.candidate_allowed(
-            "Disney Lorcana – Into the Inkdark Playmat English"
-        ))
+        rejected = (
+            "Disney Lorcana – Into the Inkdark Booster Display (24 Booster) English",
+            "Disney Lorcana – Into the Inkdark Booster Pack English",
+            "Disney Lorcana – Into the Inkdark Illumineer's Trove English",
+            "Disney Lorcana – Into the Inkdark Prerelease Kit English",
+            "Disney Lorcana – In die Dunkeltinte Collector Booster Display Deutsch",
+            "Disney Lorcana – Into the Inkdark Collector Booster Playmat English",
+        )
+        for title in rejected:
+            with self.subTest(title=title):
+                self.assertFalse(tcg_catalog.candidate_allowed(title))
 
     def test_lorcana_product_types_are_not_merged(self):
         titles = (
