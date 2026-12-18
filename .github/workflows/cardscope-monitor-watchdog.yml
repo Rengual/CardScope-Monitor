@@ -5,9 +5,6 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/cardscope-monitor-watchdog.yml"
-  schedule:
-    # Kontrolliert unabhängig vom Monitor-Workflow regelmäßig auf veraltete Läufe.
-    - cron: "3,18,33,48 * * * *"
   workflow_dispatch:
 
 permissions:
