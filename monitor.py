@@ -89,9 +89,13 @@ def save_status(status):
     STATUS_FILE.write_text(json.dumps(status, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
 
 
-def fetch(url, timeout=TIMEOUT):
+def fetch(url, timeout=TIMEOUT, session=None):
+    """Fetch directly; reuse a shop session when supplied to retain first-party cookies."""
     started = time.monotonic()
-    response = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True)
+    if session is None:
+        response = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True)
+    else:
+        response = session.get(url, timeout=timeout, allow_redirects=True)
     elapsed_ms = int((time.monotonic() - started) * 1000)
     response.raise_for_status()
     if not response.text.strip():
@@ -150,8 +154,8 @@ def _anchor_context(a, absolute):
     return " ".join(str(part or "") for part in parts).strip()
 
 
-def discover(shop):
-    """Discover Pokémon, Lorcana and One Piece candidates on configured shop pages."""
+def discover(shop, session=None):
+    """Discover candidates while retaining cookies from the shop's discovery pages."""
     paths = [shop["discovery"], *shop.get("game_discoveries", ())]
     found = {}
     base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
@@ -162,7 +166,7 @@ def discover(shop):
     for path in paths:
         url = urljoin(shop["base"], path)
         try:
-            response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT))
+            response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT), session=session)
         except Exception as exc:
             print(f"[{shop['name']}] DISCOVERY-HINWEIS | {path} | {exc}", flush=True)
             continue
@@ -647,8 +651,8 @@ def _seller_allowed(shop, soup):
     return False
 
 
-def inspect_product(shop, url, link_title):
-    response, elapsed_ms = fetch(url)
+def inspect_product(shop, url, link_title, session=None):
+    response, elapsed_ms = fetch(url, timeout=TIMEOUT, session=session)
     soup = BeautifulSoup(response.text, "html.parser")
     title = _page_title(soup) or link_title
     page_text = " ".join(soup.stripped_strings)
@@ -765,7 +769,11 @@ def process_shop(shop, old_shop, known_urls):
     started = time.monotonic()
     detail_ms = 0
     try:
-        links, http_status, discovery_ms, final_url = discover(shop)
+        # Keep ordinary first-party cookies from category/search pages for the
+        # subsequent product requests. No proxies, retries, or access-control bypass.
+        with requests.Session() as session:
+            session.headers.update(HEADERS)
+            links, http_status, discovery_ms, final_url = discover(shop, session=session)
         for url in known_urls:
             if urlparse(url).netloc.lower().removeprefix("www.") == urlparse(shop["base"]).netloc.lower().removeprefix("www."):
                 links.setdefault(_clean_url(url), "")
@@ -780,7 +788,7 @@ def process_shop(shop, old_shop, known_urls):
                     and not tcg_catalog.candidate_allowed(link_title, url=url)):
                 continue
             try:
-                product, elapsed = inspect_product(shop, url, link_title)
+                product, elapsed = inspect_product(shop, url, link_title, session=session)
                 detail_ms += elapsed
                 if product:
                     variants = product.pop("_variants", [])
