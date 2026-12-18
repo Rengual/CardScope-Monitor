@@ -37,6 +37,13 @@ DISCOVERY_TIMEOUTS = {
     "comicattack": (3, 7),
     "bulkparadise": (4, 8),
     "gamesisland": (3, 5),
+    "lotticards": (5, 8),
+    "goblinsgnomes": (5, 20),
+}
+# Longer product-page read timeouts only for shops with a documented slow response.
+PRODUCT_TIMEOUTS = {
+    "lotticards": (5, 8),
+    "goblinsgnomes": (5, 20),
 }
 DETECTION_VERSION = 7
 
@@ -69,7 +76,6 @@ def _all_shops():
             shop.pop("fallback_product_urls", None)
             shop.pop("reader_fallback", None)
             shop.pop("max_workers", None)
-            shop.pop("prospect_discoveries", None)
             shops[shop["id"]] = shop
     return list(shops.values())
 
@@ -165,10 +171,35 @@ def discover(shop, session=None):
     successful_pages = 0
     for path in paths:
         url = urljoin(shop["base"], path)
-        try:
-            response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT), session=session)
-        except Exception as exc:
-            print(f"[{shop['name']}] DISCOVERY-HINWEIS | {path} | {exc}", flush=True)
+        candidates = [url]
+        # Only a genuine 404 permits trying a catalogued alternative. Never
+        # retry 400/403/429 or otherwise attempt to work around access controls.
+        for alternative in shop.get("prospect_discoveries", ()):
+            alt_path = alternative.get("path") if isinstance(alternative, dict) else alternative
+            if alt_path:
+                alt_url = urljoin(shop["base"], alt_path)
+                if alt_url not in candidates:
+                    candidates.append(alt_url)
+        response = None
+        for candidate_url in candidates:
+            try:
+                response, elapsed_ms = fetch(
+                    candidate_url,
+                    timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT),
+                    session=session,
+                )
+                url = candidate_url
+                break
+            except requests.HTTPError as exc:
+                if exc.response is None or exc.response.status_code != 404:
+                    print(f"[{shop['name']}] DISCOVERY-HINWEIS | {path} | {exc}", flush=True)
+                    break
+                if candidate_url != candidates[-1]:
+                    print(f"[{shop['name']}] DISCOVERY 404 | teste reguläre Alternativ-URL", flush=True)
+            except Exception as exc:
+                print(f"[{shop['name']}] DISCOVERY-HINWEIS | {path} | {exc}", flush=True)
+                break
+        if response is None:
             continue
         successful_pages += 1
         if not first_status:
@@ -652,7 +683,7 @@ def _seller_allowed(shop, soup):
 
 
 def inspect_product(shop, url, link_title, session=None):
-    response, elapsed_ms = fetch(url, timeout=TIMEOUT, session=session)
+    response, elapsed_ms = fetch(url, timeout=PRODUCT_TIMEOUTS.get(shop["id"], TIMEOUT), session=session)
     soup = BeautifulSoup(response.text, "html.parser")
     title = _page_title(soup) or link_title
     page_text = " ".join(soup.stripped_strings)
