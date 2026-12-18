@@ -15,5 +15,10 @@
       "database_name": "cardscope-monitor",
       "database_id": "4a58a0ee-edda-4b84-b350-c94878dcdf63"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  }
 }
