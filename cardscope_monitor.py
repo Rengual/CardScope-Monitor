@@ -340,6 +340,30 @@ def persist_ntfy_pending(pending):
         print(f"NTFY: {len(unique)} Benachrichtigung(en) für nächsten Lauf vorgemerkt", flush=True)
 
 
+
+def audit_live_catalog():
+    """Rebuild and report the full multi-game catalog from this completed run."""
+    import tcg_catalog
+
+    status = _read_status_file()
+    audited, rejected = tcg_catalog.enrich_status(status)
+    _write_status_file(audited)
+    franchise_counts = audited.get("catalog_meta", {}).get("franchise_counts", {})
+    groups = audited.get("catalog", {})
+    report = {"listings": len(audited.get("products", {})), "groups": len(groups),
+              "franchise_listings": franchise_counts, "rejected": len(rejected)}
+    print("LIVE_CATALOG_AUDIT " + json.dumps(report, ensure_ascii=False, sort_keys=True), flush=True)
+    for franchise in ("POKEMON", "LORCANA", "ONE_PIECE"):
+        count = sum(1 for group in groups.values() if group.get("franchise") == franchise)
+        print(f"LIVE_CATALOG_AUDIT {franchise.lower()}_groups={count}", flush=True)
+    if rejected:
+        print("LIVE_CATALOG_AUDIT rejected_sample=" + json.dumps(rejected[:10], ensure_ascii=False), flush=True)
+    inconsistent = [key for key, group in groups.items()
+                    if int(group.get("listing_count", -1)) != len(group.get("listings", []))
+                    or not group.get("official_product") or not group.get("sealed")]
+    if inconsistent:
+        print("::warning::LIVE_CATALOG_AUDIT inconsistent_groups=" + json.dumps(inconsistent), flush=True)
+
 def main():
     token = uuid.uuid4().hex
     if not acquire_run_lock(token):
@@ -360,6 +384,7 @@ def main():
         import monitor
         pending = install_reliable_ntfy(monitor)
         monitor.main()
+        audit_live_catalog()
         classify_known_external_blocks()
         notify_recovered_external_blocks(previous_status, monitor)
         audit_listing_quality(log_products=previous_status.get("detection_version") != monitor.DETECTION_VERSION)
