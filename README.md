@@ -27,7 +27,7 @@ GitHub Actions startet `cardscope_monitor.py` alle zehn Minuten. Dieser Wrapper 
 1. Status vom privaten Control Center laden,
 2. Run-Lock setzen,
 3. `monitor.py` einmal vollständig ausführen,
-4. Datenqualität und bekannte externe Händlerblockaden klassifizieren,
+4. Datenqualität prüfen und Shop-Fehler erfassen,
 5. echte ntfy-Benachrichtigungen zuverlässig über das Control Center zustellen,
 6. den neuen Status wieder ins Control Center schreiben.
 
@@ -80,9 +80,7 @@ Unterstützte Währungen sind derzeit `EUR`, `CHF`, `PLN`, `GBP`, `USD` und `CAD
 
 ## Extern blockierte Händler
 
-Einige Händler blockieren GitHub-Actions-/Datacenter-Traffic trotz normalem Direktzugriff. Diese Shops bleiben im normalen Gesamtlauf und werden als `BLOCKED_BY_RETAILER` gekennzeichnet. Sie zählen getrennt von echten Monitorfehlern.
-
-Wenn ein zuvor extern blockierter Händler wieder direkt aus GitHub Actions erreichbar ist, wird einmalig eine ntfy-Meldung gesendet und der Shop automatisch wieder normal überwacht.
+Die früher in Railway beobachteten externen Händlerblockaden werden nach dem Umzug nicht ungeprüft übernommen. Die bisherige Blockliste ist zunächst deaktiviert, weil GitHub Actions eine andere Netzwerk-Egress-Umgebung verwendet. Ein Shop wird erst dann als `BLOCKED_BY_RETAILER` klassifiziert, wenn die Blockade aus der neuen Laufzeit erneut verifiziert wurde.
 
 ## Relevante Dateien
 
