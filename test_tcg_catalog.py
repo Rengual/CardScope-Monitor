@@ -32,6 +32,10 @@ class MultiGameCatalogTests(unittest.TestCase):
         self.assertFalse(tcg_catalog.candidate_allowed(
             "One Piece Card Game OP-17 Booster Display (EN)"
         ))
+        self.assertTrue(tcg_catalog.candidate_allowed(
+            "Premium Extra Booster PEB-01 Booster Display (EN)",
+            "https://shop.example/products/premium-extra-booster-peb-01-display"
+        ))
 
     def test_enrichment_assigns_separate_game_catalogs(self):
         products = {
