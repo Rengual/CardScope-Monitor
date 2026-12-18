@@ -54,7 +54,7 @@ Das private Dashboard und die API laufen auf Cloudflare Workers + D1. Der Shop-M
 
 Die Worker-Adresse ist üblicherweise `https://cardscope-monitor.<account>.workers.dev`. Die exakte Adresse zeigt Wrangler nach dem Deployment.
 
-**Wichtig:** Das Dashboard zeigt erst nach dem ersten erfolgreichen Monitorlauf Daten. Die bisherigen Railway-Statusdateien werden nicht automatisch nach D1 importiert; der erste Lauf legt den aktuellen Status neu an. Zugangsdaten und Tokens niemals ins Repository committen.
+**Wichtig:** Das Dashboard zeigt erst nach dem ersten erfolgreichen Monitorlauf Daten. Die bisherigen Statusdateien im Repository werden nicht automatisch nach D1 importiert; der erste Cloudflare-Lauf legt den aktuellen Status neu an. Zugangsdaten und Tokens niemals ins Repository committen.
 
 ## Statuswerte
 
@@ -137,7 +137,7 @@ Pokémon-Center-Version und Cases. Für belegte 30th-ETB-Produktseiten werden
 fest eingetragene Produkt-URLs zusätzlich zu Händlerseiten geprüft, weil manche
 Kataloge im Client gerendert werden. Das ist kein separater Worker.
 
-Wichtig: Neu eingetragen heißt nicht automatisch erfolgreich aus Railway
+Wichtig: Neu eingetragen heißt nicht automatisch erfolgreich aus GitHub Actions
 erreichbar oder nach Deutschland lieferbar. Die Shops werden nach dem ersten
 Lauf anhand ihrer HTTP-Statuswerte bewertet. Bol-Angebote ohne eindeutigen
 Nachweis des Eigenverkaufs werden konservativ verworfen. Preise sind tatsächliche
