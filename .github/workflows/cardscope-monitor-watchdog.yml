@@ -52,7 +52,7 @@ jobs:
 
           if [ "$AGE_MINUTES" -ge 25 ]; then
             echo "::warning::Monitor ist seit mindestens 25 Minuten nicht erfolgreich gelaufen; starte ihn erneut."
-            gh api --method POST "repos/$GH_REPO/actions/workflows/pokemon-monitor.yml/dispatches" -f ref=main
+            gh api --method POST "repos/$GH_REPO/actions/workflows/$WORKFLOW/dispatches" -f ref=main
           else
             echo "Monitor ist aktuell genug; kein zusätzlicher Lauf nötig."
           fi
