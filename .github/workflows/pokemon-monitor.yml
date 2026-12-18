@@ -1,4 +1,4 @@
-name: CardScope Monitor (Free)
+name: CardScope Monitor (Fallback)
 
 on:
   schedule:
@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   monitor:
+    if: vars.CONTROL_CENTER_URL == ''
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
