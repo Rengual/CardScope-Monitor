@@ -12,7 +12,7 @@ from pathlib import Path
 from flask import Flask, Response, jsonify, redirect, request, send_file, session
 
 APP_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path(os.environ.get("CONTROL_CENTER_DATA_DIR", "/tmp/pokemon-30th-control-center"))
+DATA_DIR = Path(os.environ.get("CONTROL_CENTER_DATA_DIR", "/tmp/cardscope-monitor"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 STATUS_FILE = DATA_DIR / "status.json"
 HEALTH_FILE = DATA_DIR / "monitor_health.json"
@@ -347,13 +347,13 @@ def health_json():
 @login_required
 def manifest():
     return jsonify({
-        "name": "Pokémon 30th Control Center",
+        "name": "CardScope Monitor",
         "short_name": "30th Control",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#08111f",
         "theme_color": "#08111f",
-        "description": "Privates Pokémon 30th Control Center",
+        "description": "Privates CardScope Monitor Dashboard",
     })
 
 
