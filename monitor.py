@@ -18,6 +18,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import product_catalog
+import tcg_catalog
 from retailer_catalog import CORE_SHOPS, ALL_PROSPECTS
 
 STATUS_FILE = Path("status.json")
@@ -37,7 +38,7 @@ DISCOVERY_TIMEOUTS = {
     "bulkparadise": (4, 8),
     "gamesisland": (3, 5),
 }
-DETECTION_VERSION = 5
+DETECTION_VERSION = 6
 
 DISCOVERY_OVERRIDES = {
     "imperialcards": "/collections/all",
@@ -150,38 +151,45 @@ def _anchor_context(a, absolute):
 
 
 def discover(shop):
-    url = urljoin(shop["base"], shop["discovery"])
-    response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT))
-    soup = BeautifulSoup(response.text, "html.parser")
+    """Discover Pokémon, Lorcana and One Piece candidates on configured shop pages."""
+    paths = [shop["discovery"], *shop.get("game_discoveries", ())]
     found = {}
     base_host = urlparse(shop["base"]).netloc.lower().removeprefix("www.")
+    first_status = 0
+    total_elapsed = 0
+    final_url = ""
+    for path in paths:
+        url = urljoin(shop["base"], path)
+        response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT))
+        if not first_status:
+            first_status = response.status_code
+        total_elapsed += elapsed_ms
+        final_url = response.url
+        soup = BeautifulSoup(response.text, "html.parser")
 
-    current_title = _page_title(soup)
-    current_context = f"{current_title} {response.url}"
-    if _looks_30th(current_context) and _looks_target(current_context):
-        found[_clean_url(response.url)] = current_title
+        current_title = _page_title(soup)
+        if tcg_catalog.candidate_allowed(current_title, url=response.url):
+            found[_clean_url(response.url)] = current_title
 
-    for a in soup.find_all("a", href=True):
-        href = a.get("href", "")
-        absolute = urljoin(response.url, href)
-        host = urlparse(absolute).netloc.lower().removeprefix("www.")
-        if host != base_host:
-            continue
-        context = _anchor_context(a, absolute)
-        if not _looks_30th(context) or not _looks_target(context):
-            continue
-        clean = _clean_url(absolute)
-        title = " ".join(a.stripped_strings).strip() or a.get("aria-label", "") or a.get("title", "")
-        found.setdefault(clean, title)
+        for a in soup.find_all("a", href=True):
+            absolute = urljoin(response.url, a.get("href", ""))
+            host = urlparse(absolute).netloc.lower().removeprefix("www.")
+            if host != base_host:
+                continue
+            context = _anchor_context(a, absolute)
+            if not tcg_catalog.candidate_allowed(context, url=absolute):
+                continue
+            clean = _clean_url(absolute)
+            title = " ".join(a.stripped_strings).strip() or a.get("aria-label", "") or a.get("title", "")
+            found.setdefault(clean, title)
 
-    # Explicit, verified product paths supplement JS-rendered category listings.
-    # This is still the same direct shop request path, without fallback/worker.
+    # Explicit, verified product paths supplement category/search listings.
     for seed in shop.get("product_urls", ()):
         absolute = urljoin(shop["base"], seed)
         if urlparse(absolute).netloc.lower().removeprefix("www.") == base_host:
             found.setdefault(_clean_url(absolute), "")
 
-    return found, response.status_code, elapsed_ms, response.url
+    return found, first_status, total_elapsed, final_url
 
 
 def _json_ld_objects(soup):
@@ -578,7 +586,7 @@ def _expand_offer_variants(soup, product, primary_text):
         if not label:
             continue
         title = str(product["title"]) + " · " + label
-        if not product_catalog.candidate_allowed(title, product["url"], primary_text):
+        if not tcg_catalog.candidate_allowed(title, product["url"], primary_text):
             continue
         item = dict(product, title=title, variant_id=variant_id, variant_label=label)
         item.pop("pack_quantity", None)
@@ -591,7 +599,7 @@ def _expand_offer_variants(soup, product, primary_text):
         item["available"] = item["state"] in {"IN_STOCK", "PREORDER"}
         item["price"] = _normalize_price(offer.get("price"))
         item["currency"] = _normalize_currency(offer.get("priceCurrency"))
-        item = product_catalog.enrich_product(item)
+        item = tcg_catalog.enrich_product(item)
         if item:
             variants.append(item)
     if variants and variants[0]["url"] == product["url"]:
@@ -638,7 +646,7 @@ def inspect_product(shop, url, link_title):
     if not _looks_30th(f"{title} {url}") or not _looks_target(f"{title} {url}"):
         return None, elapsed_ms
     primary_text = _primary_product_context(soup, title)
-    if not product_catalog.candidate_allowed(title, url=url, page_text=primary_text):
+    if not tcg_catalog.candidate_allowed(title, url=url, page_text=primary_text):
         return None, elapsed_ms
     if not _seller_allowed(shop, soup):
         return None, elapsed_ms
@@ -664,7 +672,7 @@ def inspect_product(shop, url, link_title):
                                              (state == "COMING_SOON" and _strong_coming_soon(primary_text)))),
         "last_checked": int(time.time()),
     }
-    enriched = product_catalog.enrich_product(product)
+    enriched = tcg_catalog.enrich_product(product)
     if enriched and case_quantity > 0 and enriched.get("packaging") == "CASE":
         enriched["pack_quantity"] = case_quantity
     if enriched:
@@ -760,7 +768,7 @@ def process_shop(shop, old_shop, known_urls):
             # Explicitly excluded listings need no detail request. In particular,
             # a failing German product must not mark an English-only shop scan bad.
             if (link_title and _looks_30th(link_title) and _looks_target(link_title)
-                    and not product_catalog.candidate_allowed(link_title, url=url)):
+                    and not tcg_catalog.candidate_allowed(link_title, url=url)):
                 continue
             try:
                 product, elapsed = inspect_product(shop, url, link_title)
@@ -875,7 +883,7 @@ def main():
 
     status["shops"] = new_shops
     status["products"] = new_products
-    enriched, _ = product_catalog.enrich_status(status)
+    enriched, _ = tcg_catalog.enrich_status(status)
     for url, quantity in pack_quantity_hints.items():
         product = enriched.get("products", {}).get(url)
         if isinstance(product, dict) and product.get("packaging") == "CASE":
