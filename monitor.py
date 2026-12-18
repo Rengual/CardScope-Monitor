@@ -158,9 +158,15 @@ def discover(shop):
     first_status = 0
     total_elapsed = 0
     final_url = ""
+    successful_pages = 0
     for path in paths:
         url = urljoin(shop["base"], path)
-        response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT))
+        try:
+            response, elapsed_ms = fetch(url, timeout=DISCOVERY_TIMEOUTS.get(shop["id"], TIMEOUT))
+        except Exception as exc:
+            print(f"[{shop['name']}] DISCOVERY-HINWEIS | {path} | {exc}", flush=True)
+            continue
+        successful_pages += 1
         if not first_status:
             first_status = response.status_code
         total_elapsed += elapsed_ms
@@ -182,6 +188,9 @@ def discover(shop):
             clean = _clean_url(absolute)
             title = " ".join(a.stripped_strings).strip() or a.get("aria-label", "") or a.get("title", "")
             found.setdefault(clean, title)
+
+    if successful_pages == 0:
+        raise RuntimeError("Alle konfigurierten Discovery-Seiten fehlgeschlagen")
 
     # Explicit, verified product paths supplement category/search listings.
     for seed in shop.get("product_urls", ()):
