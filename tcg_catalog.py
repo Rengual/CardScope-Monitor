@@ -43,17 +43,15 @@ def candidate_allowed(title, url="", page_text=""):
         return pokemon.candidate_allowed(title, url=url, page_text=page_text)
     context = _text(f"{title} {url} {page_text}")
     if franchise == "LORCANA":
-        if not re.search(r"\b(?:into the inkdark|in die dunkeltinte)\b", context):
+        if not re.search(r"\b(?:into the inkdark|into the inklands?|in die dunkeltinte)\b", context):
             return False
-        if not re.search(r"collector booster", context):
+        if not _english(f"{title} {url} {page_text}"):
             return False
-        # The agreed target is the sealed 12-pack Collector Booster Display.
-        if not re.search(r"\b(?:display|booster box|box)\b", context):
+        # Track English sealed products, not sleeves, playmats or accessories.
+        if not re.search(r"\b(?:display|booster box|collector booster|booster pack|booster|trove|illumineer.?s trove|prerelease)\b", context):
             return False
-        if re.search(r"\b(?:single|individual|einzel|booster pack)\b", _text(title)):
-            # "Collector Booster Display" is fine; a standalone pack is not.
-            if not re.search(r"collector booster (?:display|box)|display.*collector booster", _text(title)):
-                return False
+        if re.search(r"\b(?:sleeve|playmat|deck box|binder|accessor)\b", _text(title)):
+            return False
         return True
     if franchise == "ONE_PIECE":
         if not re.search(r"\b(?:peb[- ]?01|premium extra booster)\b", context):
@@ -74,7 +72,7 @@ def rejection_reason(product):
     if candidate_allowed(title, url, page_text):
         return ""
     if franchise == "LORCANA":
-        return "not the agreed Into the Inkdark Collector Booster Display"
+        return "not an English Into the Inkdark sealed product"
     if franchise == "ONE_PIECE":
         return "not an English PEB-01 sealed booster product"
     return "unsupported TCG franchise or product"
@@ -86,11 +84,11 @@ def canonical_identity(product):
         return pokemon.canonical_identity(title, url)
     if franchise == "LORCANA":
         return {
-            "canonical_id": "lorcana-into-the-inkdark-collector-booster-display",
-            "canonical_title": "Disney Lorcana – Into the Inkdark Collector Booster Display (12 Packs)",
+            "canonical_id": "lorcana-into-the-inkdark-sealed-display",
+            "canonical_title": "Disney Lorcana – Into the Inkdark English Sealed Product",
             "franchise": "LORCANA", "set_id": "INTO-THE-INKDARK",
             "set_name": "Into the Inkdark", "language": "EN",
-            "product_type": "COLLECTOR_BOOSTER_DISPLAY",
+            "product_type": "SEALED_PRODUCT",
             "official_product": True, "sealed": True, "catalog_version": CATALOG_VERSION,
         }
     context = _text(f"{title} {url}")
